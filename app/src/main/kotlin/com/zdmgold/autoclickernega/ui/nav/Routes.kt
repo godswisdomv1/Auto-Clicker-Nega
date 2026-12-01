@@ -9,6 +9,7 @@ sealed interface Route {
     /** The editor for one script, or a new one when [scriptId] is null. */
     data class Editor(
         val scriptId: String?,
+        val smart: Boolean = false,
     ) : Route
 
     data object QuickScenario : Route

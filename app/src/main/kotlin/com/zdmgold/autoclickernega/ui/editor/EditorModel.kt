@@ -25,6 +25,8 @@ data class EditorUiState(
     val confirmDelete: Boolean = false,
     val finished: Boolean = false,
     val defaults: AppSettings = AppSettings(),
+    val countdown: Int? = null,
+    val capturedTemplate: String? = null,
 ) {
     val dirty: Boolean get() = script != baseline
 
