@@ -6,12 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -22,11 +18,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zdmgold.autoclickernega.R
+import com.zdmgold.autoclickernega.core.error.AppError
 import com.zdmgold.autoclickernega.core.model.Action
+import com.zdmgold.autoclickernega.core.model.RunConfig
 import com.zdmgold.autoclickernega.core.model.ScreenSpec
 import com.zdmgold.autoclickernega.core.model.ScriptBody
-import com.zdmgold.autoclickernega.ui.components.EmptyState
-import com.zdmgold.autoclickernega.ui.components.Metrics
 import com.zdmgold.autoclickernega.ui.components.NavBar
 import com.zdmgold.autoclickernega.ui.components.NavBarBack
 import com.zdmgold.autoclickernega.ui.components.NegaCard
@@ -37,7 +33,6 @@ import com.zdmgold.autoclickernega.ui.components.NegaText
 import com.zdmgold.autoclickernega.ui.components.NegaTextField
 import com.zdmgold.autoclickernega.ui.components.PrimaryButton
 import com.zdmgold.autoclickernega.ui.components.SecondaryButton
-import com.zdmgold.autoclickernega.ui.components.SectionHeader
 import com.zdmgold.autoclickernega.ui.components.UndoBanner
 import com.zdmgold.autoclickernega.ui.icons.AppIcons
 import com.zdmgold.autoclickernega.ui.messageRes
@@ -45,8 +40,8 @@ import com.zdmgold.autoclickernega.ui.theme.NegaTheme
 import com.zdmgold.autoclickernega.ui.theme.Tokens
 
 /**
- * The Simple script editor: name, run settings, the list of steps with up and down controls, and a Save button that
- * stays at the bottom. There is no ad anywhere in the editor.
+ * The script editor, for both kinds of script: name, run settings, then the steps of a Simple script or the events of
+ * a Smart one, and a Save button that stays at the bottom. There is no ad anywhere in the editor.
  */
 @Composable
 fun EditorScreen(
@@ -60,7 +55,10 @@ fun EditorScreen(
     var openStep by remember { mutableStateOf<Int?>(null) }
     var choosingKind by remember { mutableStateOf(false) }
     var pickingWait by remember { mutableStateOf(false) }
+    var smartSheet by remember { mutableStateOf<SmartSheet>(SmartSheet.None) }
     val script = state.script
+    val smart = script?.body is ScriptBody.Smart
+    val newEventName = stringResource(R.string.smart_event_default, (script?.let { SmartEditing.events(it).size } ?: 0) + 1)
 
     Column(Modifier.fillMaxSize()) {
         NavBar(
@@ -68,15 +66,6 @@ fun EditorScreen(
             leading = { NavBarBack(viewModel::onBack) },
         )
         if (script == null) return@Column
-        if (script.body !is ScriptBody.Simple) {
-            EmptyState(
-                title = stringResource(R.string.pending_title),
-                message = stringResource(R.string.editor_smart_unavailable),
-                icon = AppIcons.Info,
-            )
-            return@Column
-        }
-        val steps = SimpleEditing.steps(script)
         state.message?.let { message ->
             Column(Modifier.padding(horizontal = Tokens.Spacing.m)) { EditorBanner(message, viewModel::dismissMessage) }
         }
@@ -93,41 +82,27 @@ fun EditorScreen(
                     label = stringResource(R.string.editor_name),
                 )
             }
-            item(
-                key = "run",
-            ) { RunSettingsCard(script.run, viewModel::setRun, onOpenStartWait = { pickingWait = true }) }
-            item(key = "header") { SectionHeader(stringResource(R.string.editor_steps_header)) }
-            if (steps.isEmpty()) {
-                item(key = "empty") {
-                    EmptyState(title = stringResource(R.string.editor_no_steps), icon = AppIcons.Tap)
-                }
+            item(key = "run") {
+                RunSettingsCard(script.run, viewModel::setRun, onOpenStartWait = { pickingWait = true }, showLoops = !smart)
             }
-            itemsIndexed(steps, key = { index, _ -> "step-$index" }) { index, step ->
-                StepRow(
-                    step = step,
-                    first = index == 0,
-                    last = index == steps.lastIndex,
-                    onOpen = { openStep = index },
-                    onMove = { delta -> viewModel.moveStep(index, delta) },
+            if (smart) {
+                smartItems(
+                    script = script,
+                    onSheet = { smartSheet = it },
+                    onAddEvent = {
+                        val id = SmartEditing.nextEventId(script)
+                        viewModel.update { SmartEditing.addEvent(it, newEventName) }
+                        smartSheet = SmartSheet.Event(id)
+                    },
+                    onMoveEvent = { id, delta -> viewModel.update { SmartEditing.moveEvent(it, id, delta) } },
                 )
-            }
-            item(key = "add") {
-                SecondaryButton(
-                    label = stringResource(R.string.editor_add_step),
-                    onClick = { choosingKind = true },
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = SimpleEditing.canAdd(script),
-                    icon = AppIcons.Add,
+            } else {
+                simpleItems(
+                    script = script,
+                    onOpenStep = { openStep = it },
+                    onMoveStep = { index, delta -> viewModel.update { SimpleEditing.move(it, index, delta) } },
+                    onAddStep = { choosingKind = true },
                 )
-            }
-            if (!SimpleEditing.canAdd(script)) {
-                item(key = "full") {
-                    NegaText(
-                        stringResource(R.string.editor_full),
-                        style = NegaTheme.typography.footnote,
-                        color = NegaTheme.colors.textSecondary,
-                    )
-                }
             }
             if (!state.isNew) {
                 item(key = "delete") {
@@ -144,37 +119,77 @@ fun EditorScreen(
         SaveBar(state, onSave = viewModel::save)
     }
 
+    EditorSheets(
+        viewModel = viewModel,
+        state = state,
+        screen = screen,
+        openStep = openStep,
+        onOpenStep = { openStep = it },
+        choosingKind = choosingKind,
+        onChoosingKind = { choosingKind = it },
+        pickingWait = pickingWait,
+        onPickingWait = { pickingWait = it },
+        smartSheet = smartSheet,
+        onSmartSheet = { smartSheet = it },
+    )
+    EditorDialogs(viewModel, state)
+}
+
+/** Every sheet of the editor, drawn over the whole screen. */
+@Composable
+private fun EditorSheets(
+    viewModel: EditorViewModel,
+    state: EditorUiState,
+    screen: ScreenSpec,
+    openStep: Int?,
+    onOpenStep: (Int?) -> Unit,
+    choosingKind: Boolean,
+    onChoosingKind: (Boolean) -> Unit,
+    pickingWait: Boolean,
+    onPickingWait: (Boolean) -> Unit,
+    smartSheet: SmartSheet,
+    onSmartSheet: (SmartSheet) -> Unit,
+) {
+    val script = state.script
     StartWaitSheet(
         visible = pickingWait,
-        run =
-            script?.run ?: com.zdmgold.autoclickernega.core.model
-                .RunConfig(),
+        run = script?.run ?: RunConfig(),
         onPick = { ms -> viewModel.setRun { RunSettingsEditing.startWait(it, ms) } },
-        onDismiss = { pickingWait = false },
+        onDismiss = { onPickingWait(false) },
     )
     KindSheet(
         visible = choosingKind,
         onPick = { kind ->
-            choosingKind = false
-            viewModel.addStep(SimpleEditing.blankStep(kind, screen, state.defaults))
+            onChoosingKind(false)
+            viewModel.update { SimpleEditing.add(it, SimpleEditing.blankStep(kind, screen, state.defaults)) }
         },
-        onDismiss = { choosingKind = false },
+        onDismiss = { onChoosingKind(false) },
     )
     val current = openStep?.let { index -> script?.let { SimpleEditing.steps(it).getOrNull(index) } }
     StepSheet(
         step = current,
         index = openStep ?: 0,
-        onChange = { changed -> openStep?.let { viewModel.replaceStep(it, changed) } },
+        onChange = { changed -> openStep?.let { i -> viewModel.update { SimpleEditing.replace(it, i, changed) } } },
         onDuplicate = {
-            openStep?.let { viewModel.duplicateStep(it) }
-            openStep = null
+            openStep?.let { i -> viewModel.update { SimpleEditing.duplicate(it, i) } }
+            onOpenStep(null)
         },
         onDelete = {
-            openStep?.let { viewModel.removeStep(it) }
-            openStep = null
+            openStep?.let { i -> viewModel.update { SimpleEditing.remove(it, i) } }
+            onOpenStep(null)
         },
-        onDismiss = { openStep = null },
+        onDismiss = { onOpenStep(null) },
     )
+    if (script != null && script.body is ScriptBody.Smart) {
+        SmartSheets(viewModel, state, script, smartSheet, onSmartSheet)
+    }
+}
+
+@Composable
+private fun EditorDialogs(
+    viewModel: EditorViewModel,
+    state: EditorUiState,
+) {
     NegaDialog(
         visible = state.confirmDiscard,
         title = stringResource(R.string.editor_discard_title),
@@ -218,12 +233,9 @@ private fun SaveBar(
 ) {
     Column(Modifier.padding(Tokens.Spacing.m), verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.s)) {
         state.problem?.let { problem ->
-            val detail = (problem as? com.zdmgold.autoclickernega.core.error.AppError.MalformedImport)?.detail.orEmpty()
+            val detail = (problem as? AppError.MalformedImport)?.detail.orEmpty()
             NegaText(
-                stringResource(
-                    R.string.editor_problem,
-                    if (detail.isBlank()) stringResource(problem.messageRes()) else detail,
-                ),
+                stringResource(R.string.editor_problem, if (detail.isBlank()) stringResource(problem.messageRes()) else detail),
                 style = NegaTheme.typography.footnote,
                 color = NegaTheme.colors.error,
             )
@@ -239,10 +251,7 @@ private fun KindSheet(
     onDismiss: () -> Unit,
 ) {
     NegaSheet(visible = visible, onDismiss = onDismiss) {
-        Column(
-            Modifier.padding(horizontal = Tokens.Spacing.m),
-            verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.s),
-        ) {
+        SheetColumn {
             NegaText(stringResource(R.string.editor_add_step_title), style = NegaTheme.typography.title1)
             StepKind.entries.forEach { kind ->
                 NegaCard(Modifier.fillMaxWidth()) {
@@ -288,28 +297,11 @@ private fun StepSheet(
 ) {
     NegaSheet(visible = step != null, onDismiss = onDismiss) {
         if (step != null) {
-            Column(
-                Modifier
-                    .padding(horizontal = Tokens.Spacing.m)
-                    .heightIn(max = Metrics.sheetMaxHeight)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.s),
-            ) {
+            SheetColumn {
                 NegaText(stepTitle(step), style = NegaTheme.typography.title1)
                 StepForm(step, index, onChange)
-                SecondaryButton(
-                    stringResource(R.string.action_duplicate),
-                    onDuplicate,
-                    Modifier.fillMaxWidth(),
-                    icon = AppIcons.Copy,
-                )
-                SecondaryButton(
-                    stringResource(R.string.action_delete),
-                    onDelete,
-                    Modifier.fillMaxWidth(),
-                    destructive = true,
-                    icon = AppIcons.Trash,
-                )
+                SecondaryButton(stringResource(R.string.action_duplicate), onDuplicate, Modifier.fillMaxWidth(), icon = AppIcons.Copy)
+                SecondaryButton(stringResource(R.string.action_delete), onDelete, Modifier.fillMaxWidth(), destructive = true, icon = AppIcons.Trash)
                 PrimaryButton(stringResource(R.string.action_done), onDismiss, Modifier.fillMaxWidth())
             }
         }
