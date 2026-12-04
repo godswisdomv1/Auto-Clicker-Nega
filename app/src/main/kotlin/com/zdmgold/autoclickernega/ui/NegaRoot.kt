@@ -79,7 +79,7 @@ private fun RouteContent(
             val model: EditorViewModel =
                 viewModel(
                     key = "editor-${route.scriptId}",
-                    factory = EditorViewModel.factory(graph, screen, route.scriptId, defaultName),
+                    factory = EditorViewModel.factory(graph, screen, route.scriptId, route.smart, defaultName),
                 )
             EditorScreen(model, screen, onClose = vm::back)
         }

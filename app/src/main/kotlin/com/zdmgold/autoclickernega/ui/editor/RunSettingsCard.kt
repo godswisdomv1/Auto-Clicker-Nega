@@ -35,18 +35,21 @@ fun RunSettingsCard(
     onChange: ((RunConfig) -> RunConfig) -> Unit,
     onOpenStartWait: () -> Unit,
     modifier: Modifier = Modifier,
+    showLoops: Boolean = true,
 ) {
     val resources = LocalContext.current.resources
     NegaCard(modifier.fillMaxWidth()) {
         Column(Modifier.padding(Tokens.Spacing.m), verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.m)) {
-            LabelledStepper(
-                label = stringResource(R.string.run_loops),
-                value = run.loops,
-                range = 0..RunSettingsEditing.MAX_LOOPS,
-                format = { resources.getQuantityString(R.plurals.run_loops_times, it, it) },
-                zero = stringResource(R.string.run_loops_forever),
-                onValue = { v -> onChange { RunSettingsEditing.loops(it, v) } },
-            )
+            if (showLoops) {
+                LabelledStepper(
+                    label = stringResource(R.string.run_loops),
+                    value = run.loops,
+                    range = 0..RunSettingsEditing.MAX_LOOPS,
+                    format = { resources.getQuantityString(R.plurals.run_loops_times, it, it) },
+                    zero = stringResource(R.string.run_loops_forever),
+                    onValue = { v -> onChange { RunSettingsEditing.loops(it, v) } },
+                )
+            }
             LabelledStepper(
                 label = stringResource(R.string.run_timer),
                 value = RunSettingsEditing.timerMinutes(run),

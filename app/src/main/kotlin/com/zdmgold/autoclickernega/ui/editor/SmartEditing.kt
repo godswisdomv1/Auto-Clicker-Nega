@@ -154,7 +154,11 @@ object SmartEditing {
         event: Event,
         eventId: String,
     ): Event {
-        val kept = event.whenExpr.items.filterNot { it is Condition.Timer && (it.since as? TimerSince.EventFired)?.eventId == eventId }
+        val kept =
+            event.whenExpr.items.filterNot {
+                it is Condition.Timer &&
+                    (it.since as? TimerSince.EventFired)?.eventId == eventId
+            }
         return if (kept.size == event.whenExpr.items.size) {
             event
         } else {
@@ -226,7 +230,15 @@ object SmartEditing {
             if (index !in e.whenExpr.items.indices) {
                 e
             } else {
-                e.copy(whenExpr = e.whenExpr.copy(items = e.whenExpr.items.toMutableList().also { it[index] = condition }))
+                e.copy(
+                    whenExpr =
+                        e.whenExpr.copy(
+                            items =
+                                e.whenExpr.items
+                                    .toMutableList()
+                                    .also { it[index] = condition },
+                        ),
+                )
             }
         }
 
@@ -238,7 +250,13 @@ object SmartEditing {
     ): Script =
         updateEvent(script, eventId) { e ->
             val items = e.whenExpr.items
-            if (index !in items.indices || items.size <= 1) e else e.copy(whenExpr = e.whenExpr.copy(items = items - items[index]))
+            if (index !in items.indices ||
+                items.size <= 1
+            ) {
+                e
+            } else {
+                e.copy(whenExpr = e.whenExpr.copy(items = items - items[index]))
+            }
         }
 
     // Actions
@@ -259,7 +277,13 @@ object SmartEditing {
         action: Action,
     ): Script =
         updateEvent(script, eventId) { e ->
-            if (index !in e.actions.indices) e else e.copy(actions = e.actions.toMutableList().also { it[index] = action })
+            if (index !in
+                e.actions.indices
+            ) {
+                e
+            } else {
+                e.copy(actions = e.actions.toMutableList().also { it[index] = action })
+            }
         }
 
     fun removeAction(
@@ -268,7 +292,13 @@ object SmartEditing {
         index: Int,
     ): Script =
         updateEvent(script, eventId) { e ->
-            if (index !in e.actions.indices) e else e.copy(actions = e.actions.toMutableList().also { it.removeAt(index) })
+            if (index !in
+                e.actions.indices
+            ) {
+                e
+            } else {
+                e.copy(actions = e.actions.toMutableList().also { it.removeAt(index) })
+            }
         }
 
     fun moveAction(
@@ -384,10 +414,21 @@ object SmartEditing {
     ): Condition? {
         val s = script.screen
         return when (kind) {
-            ConditionKind.Image -> script.templates.keys.firstOrNull()?.let { Condition.Image(it) }
-            ConditionKind.Text -> Condition.Text(text = "")
-            ConditionKind.Color -> Condition.Color(Point((s.w * HALF).toInt(), (s.h * HALF).toInt()), WHITE)
-            ConditionKind.Number ->
+            ConditionKind.Image -> {
+                script.templates.keys
+                    .firstOrNull()
+                    ?.let { Condition.Image(it) }
+            }
+
+            ConditionKind.Text -> {
+                Condition.Text(text = "")
+            }
+
+            ConditionKind.Color -> {
+                Condition.Color(Point((s.w * HALF).toInt(), (s.h * HALF).toInt()), WHITE)
+            }
+
+            ConditionKind.Number -> {
                 Condition.Number(
                     Rect(
                         (s.w * NUMBER_REGION_LEFT).toInt(),
@@ -398,8 +439,15 @@ object SmartEditing {
                     Comparison.Gte,
                     0.0,
                 )
-            ConditionKind.Timer -> defaultTimer()
-            ConditionKind.Counter -> script.counters.firstOrNull()?.let { Condition.Counter(it.id, Comparison.Lt, 1) }
+            }
+
+            ConditionKind.Timer -> {
+                defaultTimer()
+            }
+
+            ConditionKind.Counter -> {
+                script.counters.firstOrNull()?.let { Condition.Counter(it.id, Comparison.Lt, 1) }
+            }
         }
     }
 
@@ -410,15 +458,44 @@ object SmartEditing {
         defaults: AppSettings,
     ): Action? =
         when (kind) {
-            ActionKind.Tap -> SimpleEditing.blankStep(StepKind.Tap, script.screen, defaults)
-            ActionKind.TapMatch -> Action.Tap(at = Target.AtMatch(Point(0, 0)), intervalMs = Limits.clampInterval(defaults.defaultIntervalMs))
-            ActionKind.Swipe -> SimpleEditing.blankStep(StepKind.Swipe, script.screen, defaults)
-            ActionKind.Curve -> SimpleEditing.blankStep(StepKind.Curve, script.screen, defaults)
-            ActionKind.Multi -> SimpleEditing.blankStep(StepKind.Multi, script.screen, defaults)
-            ActionKind.Wait -> SimpleEditing.blankStep(StepKind.Wait, script.screen, defaults)
-            ActionKind.Counter -> script.counters.firstOrNull()?.let { Action.CounterOp(it.id, CounterOpKind.Add, 1) }
-            ActionKind.RunScript -> Action.RunScript("")
-            ActionKind.Stop -> Action.Stop
+            ActionKind.Tap -> {
+                SimpleEditing.blankStep(StepKind.Tap, script.screen, defaults)
+            }
+
+            ActionKind.TapMatch -> {
+                Action.Tap(
+                    at = Target.AtMatch(Point(0, 0)),
+                    intervalMs = Limits.clampInterval(defaults.defaultIntervalMs),
+                )
+            }
+
+            ActionKind.Swipe -> {
+                SimpleEditing.blankStep(StepKind.Swipe, script.screen, defaults)
+            }
+
+            ActionKind.Curve -> {
+                SimpleEditing.blankStep(StepKind.Curve, script.screen, defaults)
+            }
+
+            ActionKind.Multi -> {
+                SimpleEditing.blankStep(StepKind.Multi, script.screen, defaults)
+            }
+
+            ActionKind.Wait -> {
+                SimpleEditing.blankStep(StepKind.Wait, script.screen, defaults)
+            }
+
+            ActionKind.Counter -> {
+                script.counters.firstOrNull()?.let { Action.CounterOp(it.id, CounterOpKind.Add, 1) }
+            }
+
+            ActionKind.RunScript -> {
+                Action.RunScript("")
+            }
+
+            ActionKind.Stop -> {
+                Action.Stop
+            }
         }
 
     /** An empty Smart script with the user's defaults. */

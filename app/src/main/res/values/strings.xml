@@ -240,6 +240,8 @@
   <string name="rate_battery">Battery saver</string>
   <string name="home_new_script">New script</string>
   <string name="home_new_script_sub">Build one step by step</string>
+  <string name="home_new_smart">New Smart script</string>
+  <string name="home_new_smart_sub">React to what appears on screen</string>
   <string name="home_panel_script">Script from the floating panel</string>
   <string name="home_panel_script_steps">%1$d steps, not saved yet</string>
 

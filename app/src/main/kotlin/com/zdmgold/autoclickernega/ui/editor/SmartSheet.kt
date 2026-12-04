@@ -76,17 +76,30 @@ fun actionTitle(
     script: Script,
 ): String =
     when (action) {
-        is Action.Tap, is Action.Swipe, is Action.Curve, is Action.Multi, is Action.Wait -> stepTitle(action)
+        is Action.Tap, is Action.Swipe, is Action.Curve, is Action.Multi, is Action.Wait -> {
+            stepTitle(action)
+        }
+
         is Action.CounterOp -> {
-            val name = script.counters.firstOrNull { it.id == action.id }?.name.orEmpty()
+            val name =
+                script.counters
+                    .firstOrNull { it.id == action.id }
+                    ?.name
+                    .orEmpty()
             when (action.op) {
                 CounterOpKind.Add -> stringResource(R.string.act_counter_add, name, action.value)
                 CounterOpKind.Subtract -> stringResource(R.string.act_counter_sub_title, name, action.value)
                 CounterOpKind.Set -> stringResource(R.string.act_counter_set, name, action.value)
             }
         }
-        is Action.RunScript -> stringResource(R.string.act_run_title, action.scriptId.ifBlank { stringResource(R.string.act_run_none) })
-        Action.Stop -> stringResource(R.string.act_stop_title)
+
+        is Action.RunScript -> {
+            stringResource(R.string.act_run_title, action.scriptId.ifBlank { stringResource(R.string.act_run_none) })
+        }
+
+        Action.Stop -> {
+            stringResource(R.string.act_stop_title)
+        }
     }
 
 /** The icon of an action. */
@@ -112,10 +125,18 @@ fun LazyListScope.smartItems(
     val events = SmartEditing.events(script)
     item(key = "events-header") { SectionHeader(stringResource(R.string.smart_events_header)) }
     if (events.isEmpty()) {
-        item(key = "events-empty") { EmptyState(title = stringResource(R.string.smart_no_events), icon = AppIcons.Branch) }
+        item(
+            key = "events-empty",
+        ) { EmptyState(title = stringResource(R.string.smart_no_events), icon = AppIcons.Branch) }
     }
     itemsIndexed(events, key = { _, e -> "event-${e.id}" }) { index, event ->
-        EventRow(event, index, index == 0, index == events.lastIndex, { onSheet(SmartSheet.Event(event.id)) }) { delta ->
+        EventRow(
+            event,
+            index,
+            index == 0,
+            index == events.lastIndex,
+            { onSheet(SmartSheet.Event(event.id)) },
+        ) { delta ->
             onMoveEvent(event.id, delta)
         }
     }

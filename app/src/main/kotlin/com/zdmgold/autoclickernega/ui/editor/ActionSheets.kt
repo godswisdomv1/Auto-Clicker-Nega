@@ -89,8 +89,21 @@ fun ActionKindSheet(
                             if (allowed) {
                                 val defaults = state.defaults
                                 viewModel.update { s ->
-                                    val base = if (kind == ActionKind.Counter) SmartEditing.ensureCounter(s, counterName) else s
-                                    SmartEditing.blankAction(kind, base, defaults)?.let { SmartEditing.addAction(base, eventId, it) } ?: base
+                                    val base =
+                                        if (kind ==
+                                            ActionKind.Counter
+                                        ) {
+                                            SmartEditing.ensureCounter(s, counterName)
+                                        } else {
+                                            s
+                                        }
+                                    SmartEditing
+                                        .blankAction(
+                                            kind,
+                                            base,
+                                            defaults,
+                                        )?.let { SmartEditing.addAction(base, eventId, it) }
+                                        ?: base
                                 }
                                 onSheet(SmartSheet.Act(eventId, event?.actions?.size ?: 0))
                             }
@@ -125,11 +138,33 @@ fun ActionSheet(
         SheetColumn {
             NegaText(actionTitle(action, script), style = NegaTheme.typography.title1)
             when (action) {
-                is Action.Tap -> if (action.at is Target.AtMatch) TapMatchForm(action, key, change) else StepForm(action, key, change)
-                is Action.Swipe, is Action.Curve, is Action.Multi, is Action.Wait -> StepForm(action, key, change)
-                is Action.CounterOp -> CounterActionForm(script, action, key, change)
-                is Action.RunScript -> RunScriptForm(viewModel, script, action, change)
-                Action.Stop -> NegaText(stringResource(R.string.act_stop_info), color = NegaTheme.colors.textSecondary)
+                is Action.Tap -> {
+                    if (action.at is Target.AtMatch) {
+                        TapMatchForm(
+                            action,
+                            key,
+                            change,
+                        )
+                    } else {
+                        StepForm(action, key, change)
+                    }
+                }
+
+                is Action.Swipe, is Action.Curve, is Action.Multi, is Action.Wait -> {
+                    StepForm(action, key, change)
+                }
+
+                is Action.CounterOp -> {
+                    CounterActionForm(script, action, key, change)
+                }
+
+                is Action.RunScript -> {
+                    RunScriptForm(viewModel, script, action, change)
+                }
+
+                Action.Stop -> {
+                    NegaText(stringResource(R.string.act_stop_info), color = NegaTheme.colors.textSecondary)
+                }
             }
             SecondaryButton(
                 stringResource(R.string.act_remove),
@@ -170,8 +205,12 @@ private fun TapMatchForm(
         )
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s)) {
-        NumberField(stringResource(R.string.field_hold), step.holdMs, { onChange(step.copy(holdMs = it)) }, Modifier.weight(1f), key)
-        NumberField(stringResource(R.string.field_interval), step.intervalMs, { onChange(step.copy(intervalMs = it)) }, Modifier.weight(1f), key)
+        NumberField(stringResource(R.string.field_hold), step.holdMs, {
+            onChange(step.copy(holdMs = it))
+        }, Modifier.weight(1f), key)
+        NumberField(stringResource(R.string.field_interval), step.intervalMs, {
+            onChange(step.copy(intervalMs = it))
+        }, Modifier.weight(1f), key)
     }
 }
 
@@ -187,12 +226,19 @@ private fun ColumnScope.CounterActionForm(
         OptionRow(c.name, action.id == c.id, { onChange(action.copy(id = c.id)) })
     }
     Segmented(
-        options = listOf(stringResource(R.string.op_set), stringResource(R.string.op_add), stringResource(R.string.op_subtract)),
+        options =
+            listOf(
+                stringResource(R.string.op_set),
+                stringResource(R.string.op_add),
+                stringResource(R.string.op_subtract),
+            ),
         selectedIndex = action.op.ordinal,
         onSelect = { onChange(action.copy(op = CounterOpKind.entries[it])) },
         modifier = Modifier.fillMaxWidth(),
     )
-    NumberField(stringResource(R.string.cond_number_value), action.value, { onChange(action.copy(value = it)) }, resetKey = key)
+    NumberField(stringResource(R.string.cond_number_value), action.value, {
+        onChange(action.copy(value = it))
+    }, resetKey = key)
 }
 
 @Composable

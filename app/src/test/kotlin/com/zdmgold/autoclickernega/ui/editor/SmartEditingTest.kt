@@ -84,7 +84,12 @@ class SmartEditingTest {
         val after = SmartEditing.removeEvent(s, "e1")
         assertEquals(1, SmartEditing.events(after).size)
         assertTrue(valid(after))
-        assertTrue(SmartEditing.events(after).single().whenExpr.items.none { it is Condition.Timer && it.since is TimerSince.EventFired })
+        assertTrue(
+            SmartEditing.events(after).single().whenExpr.items.none {
+                it is Condition.Timer &&
+                    it.since is TimerSince.EventFired
+            },
+        )
     }
 
     @Test
@@ -105,9 +110,19 @@ class SmartEditingTest {
     fun anEventHoldsAtMostThreeConditionsAndAlwaysAtLeastOne() {
         var s = withEvents(1)
         repeat(5) { s = SmartEditing.addCondition(s, "e1", Condition.Timer(TimerSince.RunStart, Comparison.Gte, 10)) }
-        assertEquals(Limits.MAX_CONDITIONS, SmartEditing.event(s, "e1")!!.whenExpr.items.size)
+        assertEquals(
+            Limits.MAX_CONDITIONS,
+            SmartEditing
+                .event(s, "e1")!!
+                .whenExpr.items.size,
+        )
         repeat(5) { s = SmartEditing.removeCondition(s, "e1", 0) }
-        assertEquals(1, SmartEditing.event(s, "e1")!!.whenExpr.items.size)
+        assertEquals(
+            1,
+            SmartEditing
+                .event(s, "e1")!!
+                .whenExpr.items.size,
+        )
     }
 
     @Test
@@ -182,7 +197,12 @@ class SmartEditingTest {
         var s = SmartEditing.ensureCounter(withEvents(1), "Counter 1")
         s = SmartEditing.replaceCondition(s, "e1", 0, Condition.Counter("c1", Comparison.Gte, 3))
         val after = SmartEditing.removeCounter(s, "c1")
-        assertEquals(1, SmartEditing.event(after, "e1")!!.whenExpr.items.size)
+        assertEquals(
+            1,
+            SmartEditing
+                .event(after, "e1")!!
+                .whenExpr.items.size,
+        )
         assertTrue(valid(after))
     }
 
@@ -201,7 +221,10 @@ class SmartEditingTest {
     @Test
     fun templatesStopAtTheLimit() {
         var s = empty
-        repeat(Limits.MAX_TEMPLATES + 3) { i -> s = SmartEditing.addTemplate(s, TemplateRef("t$i", "t$i.png", 10, 10, 420)) }
+        repeat(Limits.MAX_TEMPLATES + 3) { i ->
+            s =
+                SmartEditing.addTemplate(s, TemplateRef("t$i", "t$i.png", 10, 10, 420))
+        }
         assertEquals(Limits.MAX_TEMPLATES, s.templates.size)
         assertFalse(SmartEditing.canAddTemplate(s))
     }

@@ -239,10 +239,27 @@ private fun ConditionKindSheet(
                                 onSheet(SmartSheet.Images)
                             } else {
                                 viewModel.update { s ->
-                                    val base = if (kind == ConditionKind.Counter) SmartEditing.ensureCounter(s, counterName) else s
-                                    SmartEditing.blankCondition(kind, base)?.let { SmartEditing.addCondition(base, eventId, it) } ?: base
+                                    val base =
+                                        if (kind ==
+                                            ConditionKind.Counter
+                                        ) {
+                                            SmartEditing.ensureCounter(s, counterName)
+                                        } else {
+                                            s
+                                        }
+                                    SmartEditing
+                                        .blankCondition(
+                                            kind,
+                                            base,
+                                        )?.let { SmartEditing.addCondition(base, eventId, it) }
+                                        ?: base
                                 }
-                                val count = SmartEditing.event(script, eventId)?.whenExpr?.items?.size ?: 0
+                                val count =
+                                    SmartEditing
+                                        .event(script, eventId)
+                                        ?.whenExpr
+                                        ?.items
+                                        ?.size ?: 0
                                 onSheet(SmartSheet.Cond(eventId, count))
                             }
                         },

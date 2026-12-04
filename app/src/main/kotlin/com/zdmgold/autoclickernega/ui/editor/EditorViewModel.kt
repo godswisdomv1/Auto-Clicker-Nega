@@ -73,12 +73,18 @@ class EditorViewModel(
         val panel = deps.drafts.draft.value
         val script =
             when {
-                smart -> SmartEditing.newScript(defaultName, screen, defaults)
+                smart -> {
+                    SmartEditing.newScript(defaultName, screen, defaults)
+                }
+
                 panel != null && SimpleEditing.steps(panel).isNotEmpty() -> {
                     fromPanel = true
                     panel.copy(name = panel.name.ifBlank { defaultName })
                 }
-                else -> SimpleEditing.newScript(defaultName, screen, defaults)
+
+                else -> {
+                    SimpleEditing.newScript(defaultName, screen, defaults)
+                }
             }
         mutable.update { it.copy(loaded = true, script = script, baseline = script, isNew = true) }
     }
@@ -122,7 +128,9 @@ class EditorViewModel(
                     return null
                 }
 
-                is Outcome.Success -> result.value
+                is Outcome.Success -> {
+                    result.value
+                }
             }
         val saved =
             when (val result = deps.scripts.save(checked)) {
@@ -131,7 +139,9 @@ class EditorViewModel(
                     return null
                 }
 
-                is Outcome.Success -> result.value
+                is Outcome.Success -> {
+                    result.value
+                }
             }
         if (fromPanel) deps.drafts.clear()
         fromPanel = false
@@ -161,7 +171,11 @@ class EditorViewModel(
         viewModelScope.launch {
             val saved = store(announce = false) ?: return@launch
             if (!SmartEditing.canAddTemplate(saved)) {
-                mutable.update { it.copy(message = EditorMessage.Failed(AppError.Storage("an image limit was reached"))) }
+                mutable.update {
+                    it.copy(
+                        message = EditorMessage.Failed(AppError.Storage("an image limit was reached")),
+                    )
+                }
                 return@launch
             }
             for (left in CAPTURE_COUNTDOWN_SECONDS downTo 1) {
@@ -185,7 +199,10 @@ class EditorViewModel(
         val current = mutable.value.script ?: script
         val id = SmartEditing.nextTemplateId(current)
         when (val stored = deps.templates.save(script.id, id, png)) {
-            is Outcome.Failure -> mutable.update { it.copy(message = EditorMessage.Failed(stored.error)) }
+            is Outcome.Failure -> {
+                mutable.update { it.copy(message = EditorMessage.Failed(stored.error)) }
+            }
+
             is Outcome.Success -> {
                 val ref = TemplateRef(id, "$id.png", width, height, screen.density)
                 update { SmartEditing.addTemplate(it, ref) }
@@ -196,7 +213,10 @@ class EditorViewModel(
 
     /** Removes an image from the script, and its file. Events that looked for it lose that condition. */
     fun removeImage(id: String) {
-        val owner = mutable.value.script?.id.orEmpty()
+        val owner =
+            mutable.value.script
+                ?.id
+                .orEmpty()
         update { SmartEditing.removeTemplate(it, id) }
         if (owner.isNotBlank()) viewModelScope.launch { deps.templates.delete(owner, id) }
     }
@@ -205,13 +225,17 @@ class EditorViewModel(
 
     /** The PNG of an image target, for the thumbnail. Null when the script is not stored yet or the file is gone. */
     suspend fun templatePng(id: String): ByteArray? {
-        val owner = mutable.value.script?.id.orEmpty()
+        val owner =
+            mutable.value.script
+                ?.id
+                .orEmpty()
         if (owner.isBlank()) return null
         return (deps.templates.load(owner, id) as? Outcome.Success)?.value
     }
 
     /** Back: leaves at once when nothing changed, otherwise asks first. */
-    fun onBack() = mutable.update { if (it.needsDiscardCheck) it.copy(confirmDiscard = true) else it.copy(finished = true) }
+    fun onBack() =
+        mutable.update { if (it.needsDiscardCheck) it.copy(confirmDiscard = true) else it.copy(finished = true) }
 
     fun keepEditing() = mutable.update { it.copy(confirmDiscard = false) }
 
@@ -256,7 +280,14 @@ class EditorViewModel(
         ) = viewModelFactory {
             initializer {
                 val deps =
-                    EditorDependencies(graph.scripts, graph.drafts, graph.settings, graph.templates, graph.overlay, graph.deletedScript)
+                    EditorDependencies(
+                        graph.scripts,
+                        graph.drafts,
+                        graph.settings,
+                        graph.templates,
+                        graph.overlay,
+                        graph.deletedScript,
+                    )
                 EditorViewModel(deps, screen, scriptId, smart, defaultName)
             }
         }

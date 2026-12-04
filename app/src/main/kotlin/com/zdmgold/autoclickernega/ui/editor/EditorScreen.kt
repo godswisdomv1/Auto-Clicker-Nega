@@ -58,7 +58,11 @@ fun EditorScreen(
     var smartSheet by remember { mutableStateOf<SmartSheet>(SmartSheet.None) }
     val script = state.script
     val smart = script?.body is ScriptBody.Smart
-    val newEventName = stringResource(R.string.smart_event_default, (script?.let { SmartEditing.events(it).size } ?: 0) + 1)
+    val newEventName =
+        stringResource(
+            R.string.smart_event_default,
+            (script?.let { SmartEditing.events(it).size } ?: 0) + 1,
+        )
 
     Column(Modifier.fillMaxSize()) {
         NavBar(
@@ -83,7 +87,12 @@ fun EditorScreen(
                 )
             }
             item(key = "run") {
-                RunSettingsCard(script.run, viewModel::setRun, onOpenStartWait = { pickingWait = true }, showLoops = !smart)
+                RunSettingsCard(
+                    script.run,
+                    viewModel::setRun,
+                    onOpenStartWait = { pickingWait = true },
+                    showLoops = !smart,
+                )
             }
             if (smart) {
                 smartItems(
@@ -235,7 +244,10 @@ private fun SaveBar(
         state.problem?.let { problem ->
             val detail = (problem as? AppError.MalformedImport)?.detail.orEmpty()
             NegaText(
-                stringResource(R.string.editor_problem, if (detail.isBlank()) stringResource(problem.messageRes()) else detail),
+                stringResource(
+                    R.string.editor_problem,
+                    if (detail.isBlank()) stringResource(problem.messageRes()) else detail,
+                ),
                 style = NegaTheme.typography.footnote,
                 color = NegaTheme.colors.error,
             )
@@ -300,8 +312,19 @@ private fun StepSheet(
             SheetColumn {
                 NegaText(stepTitle(step), style = NegaTheme.typography.title1)
                 StepForm(step, index, onChange)
-                SecondaryButton(stringResource(R.string.action_duplicate), onDuplicate, Modifier.fillMaxWidth(), icon = AppIcons.Copy)
-                SecondaryButton(stringResource(R.string.action_delete), onDelete, Modifier.fillMaxWidth(), destructive = true, icon = AppIcons.Trash)
+                SecondaryButton(
+                    stringResource(R.string.action_duplicate),
+                    onDuplicate,
+                    Modifier.fillMaxWidth(),
+                    icon = AppIcons.Copy,
+                )
+                SecondaryButton(
+                    stringResource(R.string.action_delete),
+                    onDelete,
+                    Modifier.fillMaxWidth(),
+                    destructive = true,
+                    icon = AppIcons.Trash,
+                )
                 PrimaryButton(stringResource(R.string.action_done), onDismiss, Modifier.fillMaxWidth())
             }
         }

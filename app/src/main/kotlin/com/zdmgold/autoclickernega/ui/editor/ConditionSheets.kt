@@ -77,14 +77,39 @@ fun ConditionSheet(
         SheetColumn {
             NegaText(stringResource(condition.conditionKind().titleRes()), style = NegaTheme.typography.title1)
             when (condition) {
-                is Condition.Image -> ImageForm(viewModel, state, script, condition, key, change, onSheet)
-                is Condition.Text -> TextForm(script, condition, key, change) { onSheet(SmartSheet.Language(sheet)) }
-                is Condition.Color -> ColorForm(script, condition, key, change)
-                is Condition.Number -> NumberForm(script, condition, key, change) { onSheet(SmartSheet.Language(sheet)) }
-                is Condition.Timer -> TimerForm(script, sheet.eventId, condition, key, change)
-                is Condition.Counter -> CounterForm(script, condition, key, change)
+                is Condition.Image -> {
+                    ImageForm(viewModel, state, script, condition, key, change, onSheet)
+                }
+
+                is Condition.Text -> {
+                    TextForm(script, condition, key, change) { onSheet(SmartSheet.Language(sheet)) }
+                }
+
+                is Condition.Color -> {
+                    ColorForm(script, condition, key, change)
+                }
+
+                is Condition.Number -> {
+                    NumberForm(
+                        script,
+                        condition,
+                        key,
+                        change,
+                    ) { onSheet(SmartSheet.Language(sheet)) }
+                }
+
+                is Condition.Timer -> {
+                    TimerForm(script, sheet.eventId, condition, key, change)
+                }
+
+                is Condition.Counter -> {
+                    CounterForm(script, condition, key, change)
+                }
             }
-            ToggleRow(stringResource(R.string.cond_negate), condition.negate) { on -> change(withNegate(condition, on)) }
+            ToggleRow(
+                stringResource(R.string.cond_negate),
+                condition.negate,
+            ) { on -> change(withNegate(condition, on)) }
             SecondaryButton(
                 stringResource(R.string.cond_remove),
                 {
@@ -182,7 +207,12 @@ private fun ColumnScope.ImageForm(
         onSelect = { onChange(condition.copy(mode = MatchMode.entries[it])) },
         modifier = Modifier.fillMaxWidth(),
     )
-    RegionFields(condition.region, centreArea(script), optional = true, key = key) { onChange(condition.copy(region = it)) }
+    RegionFields(
+        condition.region,
+        centreArea(script),
+        optional = true,
+        key = key,
+    ) { onChange(condition.copy(region = it)) }
 }
 
 /** A small preview of a captured image. */
@@ -202,7 +232,16 @@ fun TemplateThumb(
             .clip(RoundedCornerShape(Tokens.Radius.chip))
             .background(NegaTheme.colors.bgTertiary),
     ) {
-        if (bitmap != null) Image(bitmap, contentDescription = id, contentScale = ContentScale.Fit, modifier = Modifier.size(ThumbSize))
+        if (bitmap !=
+            null
+        ) {
+            Image(
+                bitmap,
+                contentDescription = id,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.size(ThumbSize),
+            )
+        }
     }
 }
 
@@ -226,9 +265,17 @@ private fun ColumnScope.TextForm(
         onSelect = { onChange(condition.copy(kind = TextMatchKind.entries[it])) },
         modifier = Modifier.fillMaxWidth(),
     )
-    ToggleRow(stringResource(R.string.cond_case), condition.caseSensitive) { onChange(condition.copy(caseSensitive = it)) }
+    ToggleRow(
+        stringResource(R.string.cond_case),
+        condition.caseSensitive,
+    ) { onChange(condition.copy(caseSensitive = it)) }
     LanguageRow(condition.lang, onLanguage)
-    RegionFields(condition.region, centreArea(script), optional = true, key = key) { onChange(condition.copy(region = it)) }
+    RegionFields(
+        condition.region,
+        centreArea(script),
+        optional = true,
+        key = key,
+    ) { onChange(condition.copy(region = it)) }
 }
 
 @Composable
@@ -237,7 +284,12 @@ private fun LanguageRow(
     onClick: () -> Unit,
 ) {
     NegaCard(Modifier.fillMaxWidth()) {
-        NegaRow(title = stringResource(R.string.cond_language), subtitle = languageName(code), icon = AppIcons.TextTarget, onClick = onClick)
+        NegaRow(
+            title = stringResource(R.string.cond_language),
+            subtitle = languageName(code),
+            icon = AppIcons.TextTarget,
+            onClick = onClick,
+        )
     }
 }
 
@@ -256,15 +308,21 @@ private fun ColumnScope.ColorForm(
 ) {
     val point = condition.point
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s)) {
-        NumberField(stringResource(R.string.field_x), point.x, { onChange(condition.copy(point = Point(it, point.y))) }, Modifier.weight(1f), key)
-        NumberField(stringResource(R.string.field_y), point.y, { onChange(condition.copy(point = Point(point.x, it))) }, Modifier.weight(1f), key)
+        NumberField(stringResource(R.string.field_x), point.x, {
+            onChange(condition.copy(point = Point(it, point.y)))
+        }, Modifier.weight(1f), key)
+        NumberField(stringResource(R.string.field_y), point.y, {
+            onChange(condition.copy(point = Point(point.x, it)))
+        }, Modifier.weight(1f), key)
     }
     Row(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        HexField(stringResource(R.string.cond_colour_hex), condition.rgb, { onChange(condition.copy(rgb = it)) }, key, Modifier.weight(1f))
+        HexField(stringResource(R.string.cond_colour_hex), condition.rgb, {
+            onChange(condition.copy(rgb = it))
+        }, key, Modifier.weight(1f))
         Box(
             Modifier
                 .size(ThumbSize)
@@ -272,11 +330,25 @@ private fun ColumnScope.ColorForm(
                 .background(Color((OPAQUE or condition.rgb.toLong()).toInt())),
         )
     }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         NegaText(stringResource(R.string.cond_tolerance), modifier = Modifier.weight(1f))
-        Stepper(condition.tolerance, { onChange(condition.copy(tolerance = it)) }, 0..MAX_TOLERANCE, format = { it.toString() })
+        Stepper(
+            condition.tolerance,
+            { onChange(condition.copy(tolerance = it)) },
+            0..MAX_TOLERANCE,
+            format = { it.toString() },
+        )
     }
-    RegionFields(condition.region, centreArea(script), optional = true, key = key) { onChange(condition.copy(region = it)) }
+    RegionFields(
+        condition.region,
+        centreArea(script),
+        optional = true,
+        key = key,
+    ) { onChange(condition.copy(region = it)) }
 }
 
 @Composable
@@ -291,7 +363,12 @@ private fun ColumnScope.NumberForm(
         area?.let { onChange(condition.copy(region = it)) }
     }
     CompareChoice(condition.cmp) { onChange(condition.copy(cmp = it)) }
-    DecimalField(stringResource(R.string.cond_number_value), condition.value, { onChange(condition.copy(value = it)) }, key)
+    DecimalField(
+        stringResource(R.string.cond_number_value),
+        condition.value,
+        { onChange(condition.copy(value = it)) },
+        key,
+    )
     LanguageRow(condition.lang, onLanguage)
 }
 
@@ -310,18 +387,38 @@ private fun ColumnScope.TimerForm(
         selectedIndex = if (onEvent) 1 else 0,
         onSelect = { i ->
             val other = SmartEditing.events(script).firstOrNull { it.id != eventId }
-            onChange(condition.copy(since = if (i == 1 && other != null) TimerSince.EventFired(other.id) else TimerSince.RunStart))
+            onChange(
+                condition.copy(
+                    since =
+                        if (i == 1 &&
+                            other != null
+                        ) {
+                            TimerSince.EventFired(other.id)
+                        } else {
+                            TimerSince.RunStart
+                        },
+                ),
+            )
         },
         modifier = Modifier.fillMaxWidth(),
     )
     (condition.since as? TimerSince.EventFired)?.let { since ->
         SectionLabel(stringResource(R.string.cond_pick_event))
         SmartEditing.events(script).filter { it.id != eventId }.forEachIndexed { i, e ->
-            OptionRow(eventTitle(e, i), since.eventId == e.id, { onChange(condition.copy(since = TimerSince.EventFired(e.id))) })
+            OptionRow(
+                eventTitle(e, i),
+                since.eventId == e.id,
+                { onChange(condition.copy(since = TimerSince.EventFired(e.id))) },
+            )
         }
     }
     CompareChoice(condition.cmp) { onChange(condition.copy(cmp = it)) }
-    NumberField(stringResource(R.string.field_wait), condition.ms, { onChange(condition.copy(ms = it)) }, resetKey = key)
+    NumberField(
+        stringResource(R.string.field_wait),
+        condition.ms,
+        { onChange(condition.copy(ms = it)) },
+        resetKey = key,
+    )
 }
 
 @Composable
@@ -336,7 +433,9 @@ private fun ColumnScope.CounterForm(
         OptionRow(c.name, condition.id == c.id, { onChange(condition.copy(id = c.id)) })
     }
     CompareChoice(condition.cmp) { onChange(condition.copy(cmp = it)) }
-    NumberField(stringResource(R.string.cond_number_value), condition.value, { onChange(condition.copy(value = it)) }, resetKey = key)
+    NumberField(stringResource(R.string.cond_number_value), condition.value, {
+        onChange(condition.copy(value = it))
+    }, resetKey = key)
 }
 
 /** The recognition languages, for text and number conditions. Choosing one returns to the condition. */
@@ -347,7 +446,12 @@ fun LanguageSheet(
     sheet: SmartSheet.Language,
     onSheet: (SmartSheet) -> Unit,
 ) {
-    val current = SmartEditing.event(script, sheet.back.eventId)?.whenExpr?.items?.getOrNull(sheet.back.index)
+    val current =
+        SmartEditing
+            .event(script, sheet.back.eventId)
+            ?.whenExpr
+            ?.items
+            ?.getOrNull(sheet.back.index)
     val currentLang =
         when (current) {
             is Condition.Text -> current.lang
@@ -365,7 +469,9 @@ fun LanguageSheet(
                             is Condition.Number -> current.copy(lang = code)
                             else -> current
                         }
-                    updated?.let { c -> viewModel.update { SmartEditing.replaceCondition(it, sheet.back.eventId, sheet.back.index, c) } }
+                    updated?.let { c ->
+                        viewModel.update { SmartEditing.replaceCondition(it, sheet.back.eventId, sheet.back.index, c) }
+                    }
                     onSheet(sheet.back)
                 })
             }

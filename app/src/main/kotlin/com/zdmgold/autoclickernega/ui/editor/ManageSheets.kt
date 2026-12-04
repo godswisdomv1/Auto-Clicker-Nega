@@ -36,7 +36,10 @@ fun CountersSheet(
             if (script.counters.isEmpty()) SectionLabel(stringResource(R.string.counter_none))
             script.counters.forEach { counter ->
                 NegaCard(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(Tokens.Spacing.m), verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.s)) {
+                    Column(
+                        Modifier.padding(Tokens.Spacing.m),
+                        verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.s),
+                    ) {
                         NegaTextField(
                             value = counter.name,
                             onValueChange = { v -> viewModel.update { SmartEditing.renameCounter(it, counter.id, v) } },
@@ -49,7 +52,9 @@ fun CountersSheet(
                             { v -> viewModel.update { SmartEditing.setCounterStart(it, counter.id, v) } },
                             resetKey = counter.id,
                         )
-                        SectionLabel(stringResource(R.string.counter_used, SmartEditing.counterUses(script, counter.id)))
+                        SectionLabel(
+                            stringResource(R.string.counter_used, SmartEditing.counterUses(script, counter.id)),
+                        )
                         SecondaryButton(
                             stringResource(R.string.counter_remove),
                             { viewModel.update { SmartEditing.removeCounter(it, counter.id) } },
@@ -95,7 +100,11 @@ fun ImagesSheet(
                         trailing = {
                             Row(horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s)) {
                                 TemplateThumb(viewModel, ref.id)
-                                ChipIconButton(AppIcons.Trash, stringResource(R.string.image_remove), { viewModel.removeImage(ref.id) })
+                                ChipIconButton(
+                                    AppIcons.Trash,
+                                    stringResource(R.string.image_remove),
+                                    { viewModel.removeImage(ref.id) },
+                                )
                             }
                         },
                     )

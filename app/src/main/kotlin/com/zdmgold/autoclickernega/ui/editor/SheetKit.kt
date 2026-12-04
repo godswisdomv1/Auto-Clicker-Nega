@@ -55,7 +55,11 @@ fun ToggleRow(
     checked: Boolean,
     onChecked: (Boolean) -> Unit,
 ) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+    Row(
+        Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
         NegaText(label, modifier = Modifier.weight(1f))
         NegaToggle(checked, onChecked, description = label)
     }
@@ -89,15 +93,44 @@ fun RegionFields(
     key: Any,
     onChange: (Rect?) -> Unit,
 ) {
-    if (optional) ToggleRow(stringResource(R.string.cond_limit_area), region != null) { on -> onChange(if (on) fallback else null) }
+    if (optional) {
+        ToggleRow(
+            stringResource(R.string.cond_limit_area),
+            region != null,
+        ) { on -> onChange(if (on) fallback else null) }
+    }
     val area = region ?: return
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s)) {
-        NumberField(stringResource(R.string.field_left), area.l, { onChange(area.copy(l = it)) }, Modifier.weight(1f), key)
-        NumberField(stringResource(R.string.field_top), area.t, { onChange(area.copy(t = it)) }, Modifier.weight(1f), key)
+        NumberField(
+            stringResource(R.string.field_left),
+            area.l,
+            { onChange(area.copy(l = it)) },
+            Modifier.weight(1f),
+            key,
+        )
+        NumberField(
+            stringResource(R.string.field_top),
+            area.t,
+            { onChange(area.copy(t = it)) },
+            Modifier.weight(1f),
+            key,
+        )
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s)) {
-        NumberField(stringResource(R.string.field_right), area.r, { onChange(area.copy(r = it)) }, Modifier.weight(1f), key)
-        NumberField(stringResource(R.string.field_bottom), area.b, { onChange(area.copy(b = it)) }, Modifier.weight(1f), key)
+        NumberField(
+            stringResource(R.string.field_right),
+            area.r,
+            { onChange(area.copy(r = it)) },
+            Modifier.weight(1f),
+            key,
+        )
+        NumberField(
+            stringResource(R.string.field_bottom),
+            area.b,
+            { onChange(area.copy(b = it)) },
+            Modifier.weight(1f),
+            key,
+        )
     }
 }
 
@@ -116,7 +149,17 @@ fun DecimalField(
     key: Any,
     modifier: Modifier = Modifier,
 ) {
-    var text by remember(key) { mutableStateOf(if (value % 1.0 == 0.0) value.toLong().toString() else value.toString()) }
+    var text by remember(key) {
+        mutableStateOf(
+            if (value % 1.0 ==
+                0.0
+            ) {
+                value.toLong().toString()
+            } else {
+                value.toString()
+            },
+        )
+    }
     NegaTextField(
         value = text,
         onValueChange = { raw ->

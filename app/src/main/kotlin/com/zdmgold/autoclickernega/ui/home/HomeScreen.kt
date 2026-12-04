@@ -122,6 +122,12 @@ fun HomeScreen(
                             icon = if (fromPanel) AppIcons.Edit else AppIcons.Add,
                             onClick = { onOpen(Route.Editor(null)) },
                         )
+                        NegaRow(
+                            title = stringResource(R.string.home_new_smart),
+                            subtitle = stringResource(R.string.home_new_smart_sub),
+                            icon = AppIcons.Branch,
+                            onClick = { onOpen(Route.Editor(null, smart = true)) },
+                        )
                     }
                 }
             }
