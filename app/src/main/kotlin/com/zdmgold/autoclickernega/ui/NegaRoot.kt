@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -76,9 +77,16 @@ private fun RouteContent(
         is Route.Editor -> {
             val screen = remember { DisplayInfo.screenSpec(context) }
             val defaultName = stringResource(R.string.editor_default_name)
+            // One id per visit: a finished editor must not be reused when the next one opens. It survives rotation.
+            val visit =
+                rememberSaveable {
+                    java.util.UUID
+                        .randomUUID()
+                        .toString()
+                }
             val model: EditorViewModel =
                 viewModel(
-                    key = "editor-${route.scriptId}",
+                    key = "editor-${route.scriptId}-${route.smart}-$visit",
                     factory = EditorViewModel.factory(graph, screen, route.scriptId, route.smart, defaultName),
                 )
             EditorScreen(model, screen, onClose = vm::back)

@@ -31,7 +31,7 @@ def log(message):
 
 
 def adb(*args, timeout=180):
-    result = subprocess.run(["adb", *args], capture_output=True, text=True, timeout=timeout)
+    result = subprocess.run(["adb", *args], capture_output=True, text=True, errors="replace", timeout=timeout)
     return result.stdout + result.stderr
 
 
