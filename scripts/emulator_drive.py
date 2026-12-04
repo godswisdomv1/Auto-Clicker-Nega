@@ -129,6 +129,9 @@ def step(name, action):
     try:
         outcome = action()
         log(f"{'PASS' if outcome else 'FAIL'}  {name}")
+        if not outcome:
+            texts = [n["text"] or n["desc"] for n in dump() if n["text"] or n["desc"]]
+            log("   on screen: " + " | ".join(texts)[:600])
         return bool(outcome)
     except Exception as error:  # noqa: BLE001 - the harness must keep going
         log(f"ERROR {name}: {error!r}")
@@ -309,6 +312,9 @@ def main():
     step("smart back to home", lambda: tap("Back"))
     step("smart listed on home", lambda: wait_for("1 event", contains=True))
     shot("home_with_smart")
+    if os.environ.get("EMU_EDITOR_ONLY") == "1":
+        log("editor-only run: stopping before the lab")
+        return
     step("open lab", lambda: tap("Detection lab"))
     step("lab shows", lambda: wait_for("Capture reference image"))
     shot("lab_service_off")
