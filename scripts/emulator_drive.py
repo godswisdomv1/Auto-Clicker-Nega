@@ -79,11 +79,14 @@ def matches(node, label, contains):
     return False
 
 
-def find(label, contains=False, nodes=None):
+def find(label, contains=False, nodes=None, last=False):
+    found = None
     for node in nodes if nodes is not None else dump():
         if matches(node, label, contains):
-            return node
-    return None
+            if not last:
+                return node
+            found = node
+    return found
 
 
 def wait_for(label, timeout=40, contains=False):
@@ -106,11 +109,11 @@ def scroll_up():
     time.sleep(1)
 
 
-def tap(label, timeout=30, contains=False, scroll=False):
+def tap(label, timeout=30, contains=False, scroll=False, last=False):
     end = time.time() + timeout
     scrolled = 0
     while time.time() < end:
-        node = find(label, contains)
+        node = find(label, contains, last=last)
         if node:
             adb("shell", "input", "tap", str(node["cx"]), str(node["cy"]))
             return True
@@ -290,16 +293,16 @@ def main():
     step("pick timer", lambda: tap("Timer"))
     step("timer form shows", lambda: wait_for("Time since"))
     shot("condition_timer_form")
-    step("condition done", lambda: tap("Done"))
-    step("event sheet with condition", lambda: wait_for("1 condition", contains=True))
+    step("condition done", lambda: tap("Done", last=True))
+    step("event sheet with condition", lambda: wait_for("2 conditions", contains=True))
     step("add action", lambda: tap("Add an action", scroll=True))
     step("action kinds", lambda: wait_for("What should it do?"))
     shot("action_kinds")
     step("pick stop", lambda: tap("Stop the run"))
-    step("action done", lambda: tap("Done"))
+    step("action done", lambda: tap("Done", last=True))
     shot("event_sheet_filled")
-    step("event done", lambda: tap("Done"))
-    step("event listed", lambda: wait_for("1 condition", contains=True))
+    step("event done", lambda: tap("Done", last=True))
+    step("event listed", lambda: wait_for("2 conditions", contains=True))
     shot("smart_one_event")
     step("smart save", lambda: tap("Save"))
     step("smart saved banner", lambda: wait_for("Saved"))
