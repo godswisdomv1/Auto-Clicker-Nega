@@ -1,0 +1,303 @@
+14 / Physical size: 1080x2400
+Performing Streamed Install
+Success
+PASS  welcome shows
+PASS  continue
+PASS  disclosure shows
+PASS  agree
+PASS  enable step shows
+PASS  later
+PASS  home shows
+PASS  new script row
+PASS  editor shows
+PASS  add step 1
+PASS  kind sheet
+PASS  pick tap
+PASS  tap step listed
+PASS  add step 2
+PASS  kind sheet again
+PASS  pick wait
+PASS  wait step listed
+PASS  open the start-in sheet
+PASS  start-in sheet shows
+PASS  save
+PASS  saved banner
+PASS  back to home
+PASS  script listed on home
+PASS  new smart row
+PASS  smart editor shows
+PASS  add event
+PASS  event sheet shows
+PASS  add condition
+PASS  condition kinds
+PASS  pick timer
+PASS  timer form shows
+PASS  condition done
+FAIL  event sheet with condition
+PASS  add action
+PASS  action kinds
+PASS  pick stop
+PASS  action done
+FAIL  event done
+FAIL  event listed
+FAIL  smart save
+FAIL  smart saved banner
+FAIL  smart back to home
+FAIL  smart listed on home
+FAIL  open lab
+FAIL  lab shows
+
+accessibility dump lines mentioning the app: ['Enabled services:{{com.zdmgold.autoclickernega.debug/com.zdmgold.autoclickernega.service.NegaAccessibilityService}}', '[com.google.android.apps.nexuslauncher][com.android.systemui][com.zdmgold.autoclickernega.debug][com.google.android.contacts][com.google.android.as][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.youtube]}]']
+PASS  reference region
+12-04 22:36:48.915  2357  2357 I NegaLab : done: Capture reference region | Reference captured.
+12-04 22:36:48.915  2357  2357 I NegaLab : Nega Detection lab report
+12-04 22:36:48.915  2357  2357 I NegaLab : Device: Google sdk_gphone64_x86_64
+12-04 22:36:48.915  2357  2357 I NegaLab : Android: Android 14 (API 34)
+12-04 22:36:48.915  2357  2357 I NegaLab : App: debug
+12-04 22:36:48.915  2357  2357 I NegaLab : Reference image: 600x180 px, cut at (100, 120)
+12-04 22:36:48.915  2357  2357 I NegaLab :
+PASS  test frame
+12-04 22:36:52.094  2357  2357 I NegaLab : done: Capture test frame | Test frame captured.
+12-04 22:36:52.094  2357  2357 I NegaLab : Nega Detection lab report
+12-04 22:36:52.095  2357  2357 I NegaLab : Device: Google sdk_gphone64_x86_64
+12-04 22:36:52.095  2357  2357 I NegaLab : Android: Android 14 (API 34)
+12-04 22:36:52.095  2357  2357 I NegaLab : App: debug
+12-04 22:36:52.095  2357  2357 I NegaLab : Reference image: 600x180 px, cut at (100, 120)
+12-04 22:36:52.095  2357  2357 I NegaLab :
+PASS  match
+12-04 22:36:53.772  2357  2357 I NegaLab : done: Match | Match finished.
+12-04 22:36:53.773  2357  2357 I NegaLab : Nega Detection lab report
+12-04 22:36:53.773  2357  2357 I NegaLab : Device: Google sdk_gphone64_x86_64
+12-04 22:36:53.773  2357  2357 I NegaLab : Android: Android 14 (API 34)
+12-04 22:36:53.773  2357  2357 I NegaLab : App: debug
+12-04 22:36:53.773  2357  2357 I NegaLab : Reference image: 600x180 px, cut at (100, 120)
+12-04 22:36:53.773  2357  2357 I NegaLab :
+12-04 22:36:53.773  2357  2357 I NegaLab : Single frame match
+12-04 22:36:53.773  2357  2357 I NegaLab :   best score 1.00 at (100, 120, 700, 300)
+12-04 22:36:53.773  2357  2357 I NegaLab :   time per search: Safe 156 ms, Fast 108 ms (median)
+12-04 22:36:53.773  2357  2357 I NegaLab :   confidence 0.60: found
+12-04 22:36:53.773  2357  2357 I NegaLab :   confidence 0.70: found
+12-04 22:36:53.773  2357  2357 I NegaLab :   confidence 0.80: found
+12-04 22:36:53.773  2357  2357 I NegaLab :   confidence 0.85: found
+12-04 22:36:53.773  2357  2357 I NegaLab :   confidence 0.90: found
+12-04 22:36:53.773  2357  2357 I NegaLab :   confidence 0.95: found
+12-04 22:36:53.773  2357  2357 I NegaLab :   typical script: 96x64 px template in a 496x484 px region, score 1.00
+12-04 22:36:53.773  2357  2357 I NegaLab :   time per search: Safe 14 ms, Fast 11 ms (median)
+12-04 22:36:53.773  2357  2357 I NegaLab :
+PASS  leak probe 1
+12-04 22:37:15.725  2357  2357 I NegaLab : done: Leak probe | leak probe heap MB after a forced collection: start 22, after 40 captures 21, after 40 searches 24
+12-04 22:37:15.726  2357  2357 I NegaLab : Nega Detection lab report
+12-04 22:37:15.726  2357  2357 I NegaLab : Device: Google sdk_gphone64_x86_64
+12-04 22:37:15.726  2357  2357 I NegaLab : Android: Android 14 (API 34)
+12-04 22:37:15.726  2357  2357 I NegaLab : App: debug
+12-04 22:37:15.726  2357  2357 I NegaLab : Reference image: 600x180 px, cut at (100, 120)
+12-04 22:37:15.726  2357  2357 I NegaLab :
+12-04 22:37:15.726  2357  2357 I NegaLab : Single frame match
+12-04 22:37:15.726  2357  2357 I NegaLab :   best score 1.00 at (100, 120, 700, 300)
+12-04 22:37:15.726  2357  2357 I NegaLab :   time per search: Safe 156 ms, Fast 108 ms (median)
+12-04 22:37:15.726  2357  2357 I NegaLab :   confidence 0.60: found
+12-04 22:37:15.726  2357  2357 I NegaLab :   confidence 0.70: found
+12-04 22:37:15.726  2357  2357 I NegaLab :   confidence 0.80: found
+12-04 22:37:15.727  2357  2357 I NegaLab :   confidence 0.85: found
+12-04 22:37:15.727  2357  2357 I NegaLab :   confidence 0.90: found
+12-04 22:37:15.727  2357  2357 I NegaLab :   confidence 0.95: found
+12-04 22:37:15.727  2357  2357 I NegaLab :   typical script: 96x64 px template in a 496x484 px region, score 1.00
+12-04 22:37:15.727  2357  2357 I NegaLab :   time per search: Safe 14 ms, Fast 11 ms (median)
+12-04 22:37:15.727  2357  2357 I NegaLab :
+PASS  rate probe
+12-04 22:37:28.918  2357  2357 I NegaLab : done: Capture rate probe | Rate probe finished.
+12-04 22:37:28.919  2357  2357 I NegaLab : Nega Detection lab report
+12-04 22:37:28.919  2357  2357 I NegaLab : Device: Google sdk_gphone64_x86_64
+12-04 22:37:28.919  2357  2357 I NegaLab : Android: Android 14 (API 34)
+12-04 22:37:28.919  2357  2357 I NegaLab : App: debug
+12-04 22:37:28.919  2357  2357 I NegaLab : Reference image: 600x180 px, cut at (100, 120)
+12-04 22:37:28.919  2357  2357 I NegaLab :
+12-04 22:37:28.919  2357  2357 I NegaLab : Single frame match
+12-04 22:37:28.919  2357  2357 I NegaLab :   best score 1.00 at (100, 120, 700, 300)
+12-04 22:37:28.919  2357  2357 I NegaLab :   time per search: Safe 156 ms, Fast 108 ms (median)
+12-04 22:37:28.919  2357  2357 I NegaLab :   confidence 0.60: found
+12-04 22:37:28.919  2357  2357 I NegaLab :   confidence 0.70: found
+12-04 22:37:28.919  2357  2357 I NegaLab :   confidence 0.80: found
+12-04 22:37:28.919  2357  2357 I NegaLab :   confidence 0.85: found
+12-04 22:37:28.919  2357  2357 I NegaLab :   confidence 0.90: found
+12-04 22:37:28.919  2357  2357 I NegaLab :   confidence 0.95: found
+12-04 22:37:28.919  2357  2357 I NegaLab :   typical script: 96x64 px template in a 496x484 px region, score 1.00
+12-04 22:37:28.919  2357  2357 I NegaLab :   time per search: Safe 14 ms, Fast 11 ms (median)
+12-04 22:37:28.919  2357  2357 I NegaLab :
+12-04 22:37:28.919  2357  2357 I NegaLab : Screenshot rate probe (one request every 100 ms)
+12-04 22:37:28.919  2357  2357 I NegaLab :   requests 100, accepted 34, refused 66
+12-04 22:37:28.919  2357  2357 I NegaLab :   gap between accepted captures ms: min 343, median 347
+12-04 22:37:28.919  2357  2357 I NegaLab :
+PASS  repeat test
+12-04 22:37:30.183  2357  2357 I NegaLab : sample after 0 frames: heap 21 MB, frames alive 0
+12-04 22:37:34.288  2357  2357 I NegaLab : sample after 8 frames: heap 20 MB, frames alive 2
+12-04 22:37:38.798  2357  2357 I NegaLab : sample after 18 frames: heap 25 MB, frames alive 3
+12-04 22:37:43.307  2357  2357 I NegaLab : sample after 28 frames: heap 15 MB, frames alive 1
+12-04 22:37:47.817  2357  2357 I NegaLab : sample after 38 frames: heap 20 MB, frames alive 2
+12-04 22:37:52.326  2357  2357 I NegaLab : sample after 48 frames: heap 25 MB, frames alive 3
+12-04 22:37:56.834  2357  2357 I NegaLab : sample after 58 frames: heap 15 MB, frames alive 1
+12-04 22:38:01.341  2357  2357 I NegaLab : sample after 68 frames: heap 20 MB, frames alive 2
+12-04 22:38:05.850  2357  2357 I NegaLab : sample after 78 frames: heap 25 MB, frames alive 3
+12-04 22:38:10.358  2357  2357 I NegaLab : sample after 88 frames: heap 15 MB, frames alive 1
+12-04 22:38:14.367  2357  2357 I NegaLab : done: Repeat test | Repeat test finished.
+12-04 22:38:14.370  2357  2357 I NegaLab : Nega Detection lab report
+12-04 22:38:14.370  2357  2357 I NegaLab : Device: Google sdk_gphone64_x86_64
+12-04 22:38:14.370  2357  2357 I NegaLab : Android: Android 14 (API 34)
+12-04 22:38:14.370  2357  2357 I NegaLab : App: debug
+12-04 22:38:14.370  2357  2357 I NegaLab : Reference image: 600x180 px, cut at (100, 120)
+12-04 22:38:14.370  2357  2357 I NegaLab :
+12-04 22:38:14.370  2357  2357 I NegaLab : Single frame match
+12-04 22:38:14.370  2357  2357 I NegaLab :   best score 1.00 at (100, 120, 700, 300)
+12-04 22:38:14.370  2357  2357 I NegaLab :   time per search: Safe 156 ms, Fast 108 ms (median)
+12-04 22:38:14.370  2357  2357 I NegaLab :   confidence 0.60: found
+12-04 22:38:14.370  2357  2357 I NegaLab :   confidence 0.70: found
+12-04 22:38:14.370  2357  2357 I NegaLab :   confidence 0.80: found
+12-04 22:38:14.370  2357  2357 I NegaLab :   confidence 0.85: found
+12-04 22:38:14.370  2357  2357 I NegaLab :   confidence 0.90: found
+12-04 22:38:14.370  2357  2357 I NegaLab :   confidence 0.95: found
+12-04 22:38:14.370  2357  2357 I NegaLab :   typical script: 96x64 px template in a 496x484 px region, score 1.00
+12-04 22:38:14.370  2357  2357 I NegaLab :   time per search: Safe 14 ms, Fast 11 ms (median)
+12-04 22:38:14.370  2357  2357 I NegaLab :
+12-04 22:38:14.370  2357  2357 I NegaLab : Repeat test at confidence 0.85
+12-04 22:38:14.370  2357  2357 I NegaLab :   attempts 100, captured 98, refused for rate 2
+12-04 22:38:14.370  2357  2357 I NegaLab :   other capture failures 0
+12-04 22:38:14.370  2357  2357 I NegaLab :   detections 98 of 98 captured frames
+12-04 22:38:14.370  2357  2357 I NegaLab :   match time ms: median 76, p95 81
+12-04 22:38:14.370  2357  2357 I NegaLab :   capture to result ms: median 119, p95 137
+12-04 22:38:14.370  2357  2357 I NegaLab :   searches per second 2.2
+12-04 22:38:14.370  2357  2357 I NegaLab :   learned minimum gap 400 ms
+12-04 22:38:14.370  2357  2357 I NegaLab :   best score per frame: first 1.00, min 1.00, median 1.00, max 1.00
+12-04 22:38:14.370  2357  2357 I NegaLab :   best match at the place the reference was cut: 98 of 98 frames
+12-04 22:38:14.370  2357  2357 I NegaLab :   frames scoring below 0.85: 0
+12-04 22:38:14.370  2357  2357 I NegaLab :   first scores: 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+12-04 22:38:14.370  2357  2357 I NegaLab :   Java heap MB every 10 attempts (limit 192): 21 20 25 15 20 25 15 20 25 15
+12-04 22:38:14.370  2357  2357 I NegaLab :
+12-04 22:38:14.370  2357  2357 I NegaLab : Screenshot rate probe (one request every 100 ms)
+12-04 22:38:14.370  2357  2357 I NegaLab :   requests 100, accepted 34, refused 66
+12-04 22:38:14.370  2357  2357 I NegaLab :   gap between accepted captures ms: min 343, median 347
+12-04 22:38:14.370  2357  2357 I NegaLab :
+PASS  leak probe 2
+12-04 22:38:36.148  2357  2357 I NegaLab : done: Leak probe | leak probe heap MB after a forced collection: start 20, after 40 captures 21, after 40 searches 14
+12-04 22:38:36.151  2357  2357 I NegaLab : Nega Detection lab report
+12-04 22:38:36.151  2357  2357 I NegaLab : Device: Google sdk_gphone64_x86_64
+12-04 22:38:36.151  2357  2357 I NegaLab : Android: Android 14 (API 34)
+12-04 22:38:36.151  2357  2357 I NegaLab : App: debug
+12-04 22:38:36.151  2357  2357 I NegaLab : Reference image: 600x180 px, cut at (100, 120)
+12-04 22:38:36.151  2357  2357 I NegaLab :
+12-04 22:38:36.151  2357  2357 I NegaLab : Single frame match
+12-04 22:38:36.151  2357  2357 I NegaLab :   best score 1.00 at (100, 120, 700, 300)
+12-04 22:38:36.151  2357  2357 I NegaLab :   time per search: Safe 156 ms, Fast 108 ms (median)
+12-04 22:38:36.151  2357  2357 I NegaLab :   confidence 0.60: found
+12-04 22:38:36.151  2357  2357 I NegaLab :   confidence 0.70: found
+12-04 22:38:36.151  2357  2357 I NegaLab :   confidence 0.80: found
+12-04 22:38:36.151  2357  2357 I NegaLab :   confidence 0.85: found
+12-04 22:38:36.151  2357  2357 I NegaLab :   confidence 0.90: found
+12-04 22:38:36.151  2357  2357 I NegaLab :   confidence 0.95: found
+12-04 22:38:36.151  2357  2357 I NegaLab :   typical script: 96x64 px template in a 496x484 px region, score 1.00
+12-04 22:38:36.151  2357  2357 I NegaLab :   time per search: Safe 14 ms, Fast 11 ms (median)
+12-04 22:38:36.151  2357  2357 I NegaLab :
+12-04 22:38:36.151  2357  2357 I NegaLab : Repeat test at confidence 0.85
+12-04 22:38:36.151  2357  2357 I NegaLab :   attempts 100, captured 98, refused for rate 2
+12-04 22:38:36.151  2357  2357 I NegaLab :   other capture failures 0
+12-04 22:38:36.151  2357  2357 I NegaLab :   detections 98 of 98 captured frames
+12-04 22:38:36.151  2357  2357 I NegaLab :   match time ms: median 76, p95 81
+12-04 22:38:36.151  2357  2357 I NegaLab :   capture to result ms: median 119, p95 137
+12-04 22:38:36.151  2357  2357 I NegaLab :   searches per second 2.2
+12-04 22:38:36.151  2357  2357 I NegaLab :   learned minimum gap 400 ms
+12-04 22:38:36.151  2357  2357 I NegaLab :   best score per frame: first 1.00, min 1.00, median 1.00, max 1.00
+12-04 22:38:36.151  2357  2357 I NegaLab :   best match at the place the reference was cut: 98 of 98 frames
+12-04 22:38:36.151  2357  2357 I NegaLab :   frames scoring below 0.85: 0
+12-04 22:38:36.151  2357  2357 I NegaLab :   first scores: 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+12-04 22:38:36.151  2357  2357 I NegaLab :   Java heap MB every 10 attempts (limit 192): 21 20 25 15 20 25 15 20 25 15
+12-04 22:38:36.151  2357  2357 I NegaLab :
+12-04 22:38:36.151  2357  2357 I NegaLab : Screenshot rate probe (one request every 100 ms)
+12-04 22:38:36.151  2357  2357 I NegaLab :   requests 100, accepted 34, refused 66
+12-04 22:38:36.151  2357  2357 I NegaLab :   gap between accepted captures ms: min 343, median 347
+12-04 22:38:36.151  2357  2357 I NegaLab :
+PASS  quick test on Settings
+12-04 22:38:42.432  2357  2357 I NegaLab : sample after 0 frames: heap 19 MB, frames alive 0
+12-04 22:38:46.540  2357  2357 I NegaLab : sample after 8 frames: heap 14 MB, frames alive 1
+12-04 22:38:51.049  2357  2357 I NegaLab : sample after 18 frames: heap 18 MB, frames alive 2
+12-04 22:38:55.556  2357  2357 I NegaLab : sample after 28 frames: heap 21 MB, frames alive 3
+12-04 22:39:00.068  2357  2357 I NegaLab : sample after 38 frames: heap 14 MB, frames alive 1
+12-04 22:39:04.579  2357  2357 I NegaLab : sample after 48 frames: heap 18 MB, frames alive 2
+12-04 22:39:09.086  2357  2357 I NegaLab : sample after 58 frames: heap 21 MB, frames alive 3
+12-04 22:39:13.597  2357  2357 I NegaLab : sample after 68 frames: heap 14 MB, frames alive 1
+12-04 22:39:18.108  2357  2357 I NegaLab : sample after 78 frames: heap 18 MB, frames alive 2
+12-04 22:39:22.615  2357  2357 I NegaLab : sample after 88 frames: heap 21 MB, frames alive 3
+12-04 22:39:26.625  2357  2357 I NegaLab : done: Quick test | Repeat test finished.
+12-04 22:39:26.628  2357  2357 I NegaLab : Nega Detection lab report
+12-04 22:39:26.628  2357  2357 I NegaLab : Device: Google sdk_gphone64_x86_64
+12-04 22:39:26.628  2357  2357 I NegaLab : Android: Android 14 (API 34)
+12-04 22:39:26.628  2357  2357 I NegaLab : App: debug
+12-04 22:39:26.628  2357  2357 I NegaLab : Reference image: 96x64 px, cut at (128, 444)
+12-04 22:39:26.628  2357  2357 I NegaLab :
+12-04 22:39:26.628  2357  2357 I NegaLab : Repeat test at confidence 0.85
+12-04 22:39:26.628  2357  2357 I NegaLab :   attempts 100, captured 98, refused for rate 2
+12-04 22:39:26.628  2357  2357 I NegaLab :   other capture failures 0
+12-04 22:39:26.628  2357  2357 I NegaLab :   detections 98 of 98 captured frames
+12-04 22:39:26.628  2357  2357 I NegaLab :   match time ms: median 15, p95 17
+12-04 22:39:26.628  2357  2357 I NegaLab :   capture to result ms: median 57, p95 67
+12-04 22:39:26.628  2357  2357 I NegaLab :   searches per second 2.2
+12-04 22:39:26.628  2357  2357 I NegaLab :   learned minimum gap 400 ms
+12-04 22:39:26.628  2357  2357 I NegaLab :   best score per frame: first 1.00, min 1.00, median 1.00, max 1.00
+12-04 22:39:26.628  2357  2357 I NegaLab :   best match at the place the reference was cut: 98 of 98 frames
+12-04 22:39:26.628  2357  2357 I NegaLab :   frames scoring below 0.85: 0
+12-04 22:39:26.628  2357  2357 I NegaLab :   first scores: 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+12-04 22:39:26.628  2357  2357 I NegaLab :   Java heap MB every 10 attempts (limit 192): 19 14 18 21 14 18 21 14 18 21
+12-04 22:39:26.628  2357  2357 I NegaLab :
+12-04 22:39:26.628  2357  2357 I NegaLab : Screenshot rate probe (one request every 100 ms)
+12-04 22:39:26.628  2357  2357 I NegaLab :   requests 100, accepted 34, refused 66
+12-04 22:39:26.628  2357  2357 I NegaLab :   gap between accepted captures ms: min 343, median 347
+12-04 22:39:26.628  2357  2357 I NegaLab :
+panel: 12-04 22:39:32.255  2357  2357 I NegaLab : panel: Success(value=kotlin.Unit)
+run: 12-04 22:39:35.503  2357  2586 I NegaLab : run: Success(value=kotlin.Unit)
+PASS  crop confirmed
+12-04 22:39:50.005  2357  2357 I NegaLab : done: Capture reference | Reference captured.
+12-04 22:39:50.006  2357  2357 I NegaLab : Nega Detection lab report
+12-04 22:39:50.006  2357  2357 I NegaLab : Device: Google sdk_gphone64_x86_64
+12-04 22:39:50.006  2357  2357 I NegaLab : Android: Android 14 (API 34)
+12-04 22:39:50.006  2357  2357 I NegaLab : App: debug
+12-04 22:39:50.006  2357  2357 I NegaLab : Reference image: 500x400 px, cut at (150, 700)
+12-04 22:39:50.006  2357  2357 I NegaLab :
+12-04 22:39:50.006  2357  2357 I NegaLab : Screenshot rate probe (one request every 100 ms)
+12-04 22:39:50.006  2357  2357 I NegaLab :   requests 100, accepted 34, refused 66
+12-04 22:39:50.006  2357  2357 I NegaLab :   gap between accepted captures ms: min 343, median 347
+12-04 22:39:50.006  2357  2357 I NegaLab :
+PASS  test frame after crop
+12-04 22:39:53.364  2357  2357 I NegaLab : done: Capture test frame | Test frame captured.
+12-04 22:39:53.365  2357  2357 I NegaLab : Nega Detection lab report
+12-04 22:39:53.365  2357  2357 I NegaLab : Device: Google sdk_gphone64_x86_64
+12-04 22:39:53.365  2357  2357 I NegaLab : Android: Android 14 (API 34)
+12-04 22:39:53.365  2357  2357 I NegaLab : App: debug
+12-04 22:39:53.365  2357  2357 I NegaLab : Reference image: 500x400 px, cut at (150, 700)
+12-04 22:39:53.365  2357  2357 I NegaLab :
+12-04 22:39:53.365  2357  2357 I NegaLab : Screenshot rate probe (one request every 100 ms)
+12-04 22:39:53.365  2357  2357 I NegaLab :   requests 100, accepted 34, refused 66
+12-04 22:39:53.365  2357  2357 I NegaLab :   gap between accepted captures ms: min 343, median 347
+12-04 22:39:53.365  2357  2357 I NegaLab :
+PASS  match after crop
+12-04 22:39:56.482  2357  2357 I NegaLab : done: Match | Match finished.
+12-04 22:39:56.483  2357  2357 I NegaLab : Nega Detection lab report
+12-04 22:39:56.483  2357  2357 I NegaLab : Device: Google sdk_gphone64_x86_64
+12-04 22:39:56.483  2357  2357 I NegaLab : Android: Android 14 (API 34)
+12-04 22:39:56.483  2357  2357 I NegaLab : App: debug
+12-04 22:39:56.483  2357  2357 I NegaLab : Reference image: 500x400 px, cut at (150, 700)
+12-04 22:39:56.483  2357  2357 I NegaLab :
+12-04 22:39:56.483  2357  2357 I NegaLab : Single frame match
+12-04 22:39:56.483  2357  2357 I NegaLab :   best score 1.00 at (150, 700, 650, 1100)
+12-04 22:39:56.483  2357  2357 I NegaLab :   time per search: Safe 326 ms, Fast 220 ms (median)
+12-04 22:39:56.483  2357  2357 I NegaLab :   confidence 0.60: found
+12-04 22:39:56.483  2357  2357 I NegaLab :   confidence 0.70: found
+12-04 22:39:56.483  2357  2357 I NegaLab :   confidence 0.80: found
+12-04 22:39:56.483  2357  2357 I NegaLab :   confidence 0.85: found
+12-04 22:39:56.483  2357  2357 I NegaLab :   confidence 0.90: found
+12-04 22:39:56.483  2357  2357 I NegaLab :   confidence 0.95: found
+12-04 22:39:56.484  2357  2357 I NegaLab :   typical script: 96x64 px template in a 546x664 px region, score 1.00
+12-04 22:39:56.484  2357  2357 I NegaLab :   time per search: Safe 20 ms, Fast 16 ms (median)
+12-04 22:39:56.484  2357  2357 I NegaLab :
+12-04 22:39:56.484  2357  2357 I NegaLab : Screenshot rate probe (one request every 100 ms)
+12-04 22:39:56.484  2357  2357 I NegaLab :   requests 100, accepted 34, refused 66
+12-04 22:39:56.484  2357  2357 I NegaLab :   gap between accepted captures ms: min 343, median 347
+12-04 22:39:56.484  2357  2357 I NegaLab :
+fatal or app error lines: 0
