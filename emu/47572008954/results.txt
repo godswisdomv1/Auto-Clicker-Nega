@@ -41,9 +41,17 @@ PASS  action done
 PASS  event done
 PASS  event listed
 PASS  smart save
-FAIL  smart saved banner
-   on screen: 4:01  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Back | New script | Name | My script | Stop after | Decrease | No limit | Increase | Countdown | Decrease | 3 s | Increase | Start in | Start now | Search rate | Auto | Fast | Battery saver | EVENTS | Event 1 | 2 conditions · 1 action | Move up | Move down | Add an event | Counters | 0 counters | Images | 0 images | Save
+PASS  smart saved banner
 PASS  smart back to home
-FAIL  smart listed on home
-   on screen: 4:02  | Android System notification:  | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | Discard your changes? | This script has changes that are not saved. | Keep editing | Discard
+PASS  smart listed on home
+PASS  open import sheet
+PASS  import sheet shows
+PASS  focus paste field
+PASS  import pasted text
+PASS  pasted import banner
+PASS  open pasted script
+PASS  pasted editor shows
+PASS  tap export
+FAIL  share sheet shows
+   on screen: 9:40  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Sharing 1 file | Pasted.json | No recommended people to share with | Nearby Share | Drive | Gmail
 editor-only run: stopping before the lab
