@@ -1,0 +1,3 @@
+/home/runner/work/Auto-Clicker-Nega/Auto-Clicker-Nega/app/src/main/kotlin/com/zdmgold/autoclickernega/ui/editor/EditorViewModel.kt:52:7: Class 'EditorViewModel' with '25' functions detected. Defined threshold inside classes is set to '25' [TooManyFunctions]
+
+Analysis failed with 1 weighted issues.
