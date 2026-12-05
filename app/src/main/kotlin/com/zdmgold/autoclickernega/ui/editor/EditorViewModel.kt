@@ -247,21 +247,24 @@ class EditorViewModel(
 
     fun discard() = mutable.update { it.copy(confirmDiscard = false, finished = true) }
 
-    /** Sharing a script with pictures asks first, because the pictures are cut from the screen and may be private. */
-    fun askExport() {
+    /**
+     * Shares the script. One with pictures asks first unless [confirmed], because the pictures are cut from the
+     * screen and may be private.
+     */
+    fun export(confirmed: Boolean = false) {
         val script = mutable.value.script ?: return
-        if (script.templates.isNotEmpty()) mutable.update { it.copy(confirmExport = true) } else export()
+        if (!confirmed && script.templates.isNotEmpty()) {
+            mutable.update { it.copy(confirmExport = true) }
+            return
+        }
+        mutable.update { it.copy(confirmExport = false) }
+        shareSaved()
     }
 
     fun cancelExport() = mutable.update { it.copy(confirmExport = false) }
 
-    fun confirmExport() {
-        mutable.update { it.copy(confirmExport = false) }
-        export()
-    }
-
     /** Saves first, since images are kept beside a stored script, then writes the file and asks the screen to share. */
-    private fun export() {
+    private fun shareSaved() {
         viewModelScope.launch {
             val saved = store(announce = false) ?: return@launch
             val exported =

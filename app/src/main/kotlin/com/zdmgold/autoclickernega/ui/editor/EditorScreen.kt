@@ -118,7 +118,7 @@ fun EditorScreen(
                 item(key = "export") {
                     SecondaryButton(
                         label = stringResource(R.string.export_action),
-                        onClick = viewModel::askExport,
+                        onClick = { viewModel.export() },
                         modifier = Modifier.fillMaxWidth(),
                         icon = AppIcons.Export,
                     )
@@ -222,7 +222,7 @@ private fun EditorDialogs(
         message = stringResource(R.string.export_warn_message),
         confirmLabel = stringResource(R.string.export_warn_confirm),
         dismissLabel = stringResource(R.string.action_cancel),
-        onConfirm = viewModel::confirmExport,
+        onConfirm = { viewModel.export(confirmed = true) },
         onDismiss = viewModel::cancelExport,
     )
     NegaDialog(
