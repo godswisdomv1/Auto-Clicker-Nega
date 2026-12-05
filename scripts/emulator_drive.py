@@ -312,6 +312,30 @@ def main():
     step("smart back to home", lambda: tap("Back"))
     step("smart listed on home", lambda: wait_for("1 event", contains=True))
     shot("home_with_smart")
+
+    # Import by pasting text, then export the pasted script.
+    pasted = (
+        '{"schema":1,"name":"Pasted","mode":"simple","screen":{"w":1080,"h":2400,"density":420},'
+        '"steps":[{"type":"tap","x":10,"y":20}]}'
+    )
+    step("open import sheet", lambda: tap("Import a script"))
+    step("import sheet shows", lambda: wait_for("Import pasted text"))
+    shot("import_sheet")
+    step("focus paste field", lambda: tap("Paste the JSON of a script") or tap("Or paste script text"))
+    time.sleep(1)
+    adb("shell", "input", "text", "'" + pasted + "'")
+    time.sleep(1)
+    shot("import_sheet_typed")
+    step("import pasted text", lambda: tap("Import pasted text"))
+    step("pasted import banner", lambda: wait_for("Imported Pasted"))
+    shot("home_after_paste")
+    step("open pasted script", lambda: tap("Pasted"))
+    step("pasted editor shows", lambda: wait_for("Name"))
+    step("tap export", lambda: tap("Export", scroll=True))
+    step("share sheet shows", lambda: wait_for("Share script", contains=True))
+    shot("share_sheet")
+    adb("shell", "input", "keyevent", "KEYCODE_BACK")
+    time.sleep(2)
     if os.environ.get("EMU_EDITOR_ONLY") == "1":
         log("editor-only run: stopping before the lab")
         return
