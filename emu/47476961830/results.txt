@@ -1,0 +1,47 @@
+14 / Physical size: 1080x2400
+Performing Streamed Install
+Success
+PASS  welcome shows
+PASS  continue
+PASS  disclosure shows
+PASS  agree
+PASS  enable step shows
+PASS  later
+PASS  home shows
+PASS  new script row
+PASS  editor shows
+PASS  add step 1
+PASS  kind sheet
+PASS  pick tap
+PASS  tap step listed
+PASS  add step 2
+PASS  kind sheet again
+PASS  pick wait
+PASS  wait step listed
+PASS  open the start-in sheet
+PASS  start-in sheet shows
+PASS  save
+PASS  saved banner
+PASS  back to home
+PASS  script listed on home
+PASS  new smart row
+PASS  smart editor shows
+PASS  add event
+PASS  event sheet shows
+PASS  add condition
+PASS  condition kinds
+PASS  pick timer
+PASS  timer form shows
+PASS  condition done
+PASS  event sheet with condition
+PASS  add action
+PASS  action kinds
+PASS  pick stop
+PASS  action done
+PASS  event done
+PASS  event listed
+PASS  smart save
+PASS  smart saved banner
+PASS  smart back to home
+PASS  smart listed on home
+editor-only run: stopping before the lab
