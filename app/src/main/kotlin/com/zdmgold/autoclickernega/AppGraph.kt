@@ -76,6 +76,7 @@ class AppGraph(
         )
     }
     val files: ScriptFileGateway by lazy { ScriptFileGateway(app) }
+    val appVersion: String by lazy { DeviceInfoProvider.read(app).appVersion }
     val crashes = CrashLogStore(crashDir)
     val errors = ErrorLog()
     val locale = LocaleManager()

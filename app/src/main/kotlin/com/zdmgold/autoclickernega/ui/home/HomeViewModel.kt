@@ -16,6 +16,7 @@ import com.zdmgold.autoclickernega.core.port.ScriptStore
 import com.zdmgold.autoclickernega.core.port.ServiceBridge
 import com.zdmgold.autoclickernega.core.port.TemplateStore
 import com.zdmgold.autoclickernega.core.result.Outcome
+import com.zdmgold.autoclickernega.core.script.ImportText
 import com.zdmgold.autoclickernega.core.script.LibraryImporter
 import com.zdmgold.autoclickernega.data.ScriptFileGateway
 import com.zdmgold.autoclickernega.ui.editor.SimpleEditing
@@ -131,6 +132,20 @@ class HomeViewModel(
                 when (val read = files.read(uri)) {
                     is Outcome.Failure -> return@launch fail(read.error)
                     is Outcome.Success -> read.value
+                }
+            when (val imported = LibraryImporter.importInto(bytes, scripts, templates)) {
+                is Outcome.Failure -> fail(imported.error)
+                is Outcome.Success -> controls.update { it.copy(message = HomeMessage.Imported(imported.value.name)) }
+            }
+        }
+    }
+
+    fun importText(text: String) {
+        viewModelScope.launch {
+            val bytes =
+                when (val parsed = ImportText.toBytes(text)) {
+                    is Outcome.Failure -> return@launch fail(parsed.error)
+                    is Outcome.Success -> parsed.value
                 }
             when (val imported = LibraryImporter.importInto(bytes, scripts, templates)) {
                 is Outcome.Failure -> fail(imported.error)

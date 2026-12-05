@@ -6,6 +6,7 @@ import android.content.ContextWrapper
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,6 +16,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -63,132 +67,151 @@ fun HomeScreen(
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) viewModel.importFrom(uri)
         }
-    Column(Modifier.fillMaxSize()) {
-        NavBar(
-            leading = { NegaWordmark(Modifier.padding(start = Tokens.Spacing.s)) },
-            actions = {
-                if (Features.SETTINGS) {
-                    ChipIconButton(
-                        AppIcons.Settings,
-                        stringResource(R.string.home_settings),
-                        { onOpen(Route.Settings) },
-                    )
+    var importing by remember { mutableStateOf(false) }
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
+            NavBar(
+                leading = { NegaWordmark(Modifier.padding(start = Tokens.Spacing.s)) },
+                actions = {
+                    if (Features.SETTINGS) {
+                        ChipIconButton(
+                            AppIcons.Settings,
+                            stringResource(R.string.home_settings),
+                            { onOpen(Route.Settings) },
+                        )
+                    }
+                },
+            )
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = Tokens.Spacing.m, vertical = Tokens.Spacing.s),
+                verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.s),
+            ) {
+                state.message?.let { message ->
+                    item(key = "message") { MessageBanner(message, viewModel::dismissMessage) }
                 }
-            },
-        )
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = Tokens.Spacing.m, vertical = Tokens.Spacing.s),
-            verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.s),
-        ) {
-            state.message?.let { message ->
-                item(key = "message") { MessageBanner(message, viewModel::dismissMessage) }
-            }
-            state.deletedName?.let { name ->
-                item(key = "deleted") {
-                    UndoBanner(
-                        stringResource(R.string.msg_deleted, name),
-                        stringResource(R.string.action_undo),
-                        viewModel::undoDelete,
-                    )
-                }
-            }
-            item(key = "status") { StatusCard(app, onOpen) }
-            if (state.runActive) item(key = "run") { RunCard(state.engine, viewModel::stop) }
-            item(key = "panel") {
-                PanelCard(state.panelVisible) {
-                    if (state.panelVisible) {
-                        viewModel.closePanel()
-                    } else if (viewModel.openPanel()) {
-                        context.findActivity()?.moveTaskToBack(true)
+                state.deletedName?.let { name ->
+                    item(key = "deleted") {
+                        UndoBanner(
+                            stringResource(R.string.msg_deleted, name),
+                            stringResource(R.string.action_undo),
+                            viewModel::undoDelete,
+                        )
                     }
                 }
-            }
-            if (Features.EDITOR) {
-                item(key = "new") {
-                    val fromPanel = state.panelScriptSteps > 0
-                    NegaCard(Modifier.fillMaxWidth()) {
-                        NegaRow(
+                item(key = "status") { StatusCard(app, onOpen) }
+                if (state.runActive) item(key = "run") { RunCard(state.engine, viewModel::stop) }
+                item(key = "panel") {
+                    PanelCard(state.panelVisible) {
+                        if (state.panelVisible) {
+                            viewModel.closePanel()
+                        } else if (viewModel.openPanel()) {
+                            context.findActivity()?.moveTaskToBack(true)
+                        }
+                    }
+                }
+                if (Features.EDITOR) {
+                    item(key = "new") {
+                        val fromPanel = state.panelScriptSteps > 0
+                        NegaCard(Modifier.fillMaxWidth()) {
+                            NegaRow(
+                                title =
+                                    stringResource(
+                                        if (fromPanel) R.string.home_panel_script else R.string.home_new_script,
+                                    ),
+                                subtitle =
+                                    if (fromPanel) {
+                                        stringResource(R.string.home_panel_script_steps, state.panelScriptSteps)
+                                    } else {
+                                        stringResource(R.string.home_new_script_sub)
+                                    },
+                                icon = if (fromPanel) AppIcons.Edit else AppIcons.Add,
+                                onClick = { onOpen(Route.Editor(null)) },
+                            )
+                            NegaRow(
+                                title = stringResource(R.string.home_new_smart),
+                                subtitle = stringResource(R.string.home_new_smart_sub),
+                                icon = AppIcons.Branch,
+                                onClick = { onOpen(Route.Editor(null, smart = true)) },
+                            )
+                        }
+                    }
+                }
+                if (Features.QUICK_SCENARIO) {
+                    item(key = "quick") {
+                        NegaCard(Modifier.fillMaxWidth()) {
+                            NegaRow(
+                                title = stringResource(R.string.home_quick_title),
+                                subtitle = stringResource(R.string.home_quick_sub),
+                                icon = AppIcons.Crosshair,
+                                onClick = { onOpen(Route.QuickScenario) },
+                            )
+                        }
+                    }
+                }
+                if (LabEntry.available) {
+                    item(key = "lab") {
+                        NegaCard(Modifier.fillMaxWidth()) {
+                            NegaRow(
+                                title = stringResource(R.string.home_lab_title),
+                                subtitle = stringResource(R.string.home_lab_sub),
+                                icon = AppIcons.Hud,
+                                onClick = { onOpen(Route.Lab) },
+                            )
+                        }
+                    }
+                }
+                item(key = "header") { SectionHeader(stringResource(R.string.home_scripts_header)) }
+                if (state.showSearch) item(key = "search") { SearchBar(state, viewModel) }
+                if (state.scripts.isEmpty()) {
+                    item(key = "empty") {
+                        EmptyState(
                             title =
                                 stringResource(
-                                    if (fromPanel) R.string.home_panel_script else R.string.home_new_script,
+                                    if (state.totalCount ==
+                                        0
+                                    ) {
+                                        R.string.home_empty_title
+                                    } else {
+                                        R.string.home_no_matches
+                                    },
                                 ),
-                            subtitle =
-                                if (fromPanel) {
-                                    stringResource(R.string.home_panel_script_steps, state.panelScriptSteps)
-                                } else {
-                                    stringResource(R.string.home_new_script_sub)
-                                },
-                            icon = if (fromPanel) AppIcons.Edit else AppIcons.Add,
-                            onClick = { onOpen(Route.Editor(null)) },
-                        )
-                        NegaRow(
-                            title = stringResource(R.string.home_new_smart),
-                            subtitle = stringResource(R.string.home_new_smart_sub),
-                            icon = AppIcons.Branch,
-                            onClick = { onOpen(Route.Editor(null, smart = true)) },
+                            message = if (state.totalCount == 0) stringResource(R.string.home_empty_message) else null,
+                            icon = AppIcons.Tap,
                         )
                     }
                 }
-            }
-            if (Features.QUICK_SCENARIO) {
-                item(key = "quick") {
-                    NegaCard(Modifier.fillMaxWidth()) {
-                        NegaRow(
-                            title = stringResource(R.string.home_quick_title),
-                            subtitle = stringResource(R.string.home_quick_sub),
-                            icon = AppIcons.Crosshair,
-                            onClick = { onOpen(Route.QuickScenario) },
-                        )
-                    }
-                }
-            }
-            if (LabEntry.available) {
-                item(key = "lab") {
-                    NegaCard(Modifier.fillMaxWidth()) {
-                        NegaRow(
-                            title = stringResource(R.string.home_lab_title),
-                            subtitle = stringResource(R.string.home_lab_sub),
-                            icon = AppIcons.Hud,
-                            onClick = { onOpen(Route.Lab) },
-                        )
-                    }
-                }
-            }
-            item(key = "header") { SectionHeader(stringResource(R.string.home_scripts_header)) }
-            if (state.showSearch) item(key = "search") { SearchBar(state, viewModel) }
-            if (state.scripts.isEmpty()) {
-                item(key = "empty") {
-                    EmptyState(
-                        title =
-                            stringResource(
-                                if (state.totalCount ==
-                                    0
-                                ) {
-                                    R.string.home_empty_title
-                                } else {
-                                    R.string.home_no_matches
-                                },
-                            ),
-                        message = if (state.totalCount == 0) stringResource(R.string.home_empty_message) else null,
-                        icon = AppIcons.Tap,
+                items(state.scripts, key = { it.id }) { script ->
+                    ScriptRow(
+                        script,
+                        onOpen = { onOpen(Route.Editor(script.id)) },
+                        onRun = { viewModel.run(script.id) },
                     )
                 }
-            }
-            items(state.scripts, key = { it.id }) { script ->
-                ScriptRow(script, onOpen = { onOpen(Route.Editor(script.id)) }, onRun = { viewModel.run(script.id) })
-            }
-            item(key = "import") {
-                NegaCard(Modifier.fillMaxWidth()) {
-                    NegaRow(
-                        title = stringResource(R.string.home_import_title),
-                        subtitle = stringResource(R.string.home_import_sub),
-                        icon = AppIcons.Import,
-                        onClick = { picker.launch(arrayOf(ANY_FILE)) },
-                    )
+                item(key = "import") {
+                    NegaCard(Modifier.fillMaxWidth()) {
+                        NegaRow(
+                            title = stringResource(R.string.home_import_title),
+                            subtitle = stringResource(R.string.home_import_sub),
+                            icon = AppIcons.Import,
+                            onClick = { importing = true },
+                        )
+                    }
                 }
             }
         }
+        ImportSheet(
+            visible = importing,
+            onPickFile = {
+                importing = false
+                picker.launch(arrayOf(ANY_FILE))
+            },
+            onImportText = {
+                importing = false
+                viewModel.importText(it)
+            },
+            onDismiss = { importing = false },
+        )
     }
 }
 

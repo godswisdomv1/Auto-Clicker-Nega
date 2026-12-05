@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zdmgold.autoclickernega.R
@@ -114,6 +115,14 @@ fun EditorScreen(
                 )
             }
             if (!state.isNew) {
+                item(key = "export") {
+                    SecondaryButton(
+                        label = stringResource(R.string.export_action),
+                        onClick = viewModel::askExport,
+                        modifier = Modifier.fillMaxWidth(),
+                        icon = AppIcons.Export,
+                    )
+                }
                 item(key = "delete") {
                     SecondaryButton(
                         label = stringResource(R.string.action_delete),
@@ -199,6 +208,23 @@ private fun EditorDialogs(
     viewModel: EditorViewModel,
     state: EditorUiState,
 ) {
+    val context = LocalContext.current
+    val shareTitle = stringResource(R.string.export_share_title)
+    LaunchedEffect(state.share) {
+        state.share?.let { request ->
+            context.startActivity(viewModel.shareIntent(request, shareTitle))
+            viewModel.shareHandled()
+        }
+    }
+    NegaDialog(
+        visible = state.confirmExport,
+        title = stringResource(R.string.export_warn_title),
+        message = stringResource(R.string.export_warn_message),
+        confirmLabel = stringResource(R.string.export_warn_confirm),
+        dismissLabel = stringResource(R.string.action_cancel),
+        onConfirm = viewModel::confirmExport,
+        onDismiss = viewModel::cancelExport,
+    )
     NegaDialog(
         visible = state.confirmDiscard,
         title = stringResource(R.string.editor_discard_title),

@@ -17,7 +17,11 @@ import com.zdmgold.autoclickernega.core.port.ScriptSummary
 import com.zdmgold.autoclickernega.core.port.SettingsStore
 import com.zdmgold.autoclickernega.core.port.TemplateStore
 import com.zdmgold.autoclickernega.core.result.Outcome
+import com.zdmgold.autoclickernega.core.script.ExportKind
+import com.zdmgold.autoclickernega.core.script.ScriptExporter
 import com.zdmgold.autoclickernega.core.script.ScriptValidator
+import com.zdmgold.autoclickernega.data.ScriptExportFile
+import com.zdmgold.autoclickernega.data.ScriptFileGateway
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -36,6 +40,8 @@ class EditorDependencies(
     val templates: TemplateStore,
     val overlay: OverlayPort,
     val deleted: MutableStateFlow<Script?>,
+    val files: ScriptFileGateway,
+    val appVersion: String,
 )
 
 /**
@@ -241,6 +247,51 @@ class EditorViewModel(
 
     fun discard() = mutable.update { it.copy(confirmDiscard = false, finished = true) }
 
+    /** Sharing a script with pictures asks first, because the pictures are cut from the screen and may be private. */
+    fun askExport() {
+        val script = mutable.value.script ?: return
+        if (script.templates.isNotEmpty()) mutable.update { it.copy(confirmExport = true) } else export()
+    }
+
+    fun cancelExport() = mutable.update { it.copy(confirmExport = false) }
+
+    fun confirmExport() {
+        mutable.update { it.copy(confirmExport = false) }
+        export()
+    }
+
+    /** Saves first, since images are kept beside a stored script, then writes the file and asks the screen to share. */
+    private fun export() {
+        viewModelScope.launch {
+            val saved = store(announce = false) ?: return@launch
+            val exported =
+                when (val built = ScriptExporter.build(saved, deps.templates, deps.appVersion)) {
+                    is Outcome.Failure -> return@launch failed(built.error)
+                    is Outcome.Success -> built.value
+                }
+            val file = ScriptExportFile(saved.name, exported.extension, exported.bytes)
+            when (val written = deps.files.writeExport(file)) {
+                is Outcome.Failure -> {
+                    failed(written.error)
+                }
+
+                is Outcome.Success -> {
+                    val mime = if (exported.kind == ExportKind.Json) MIME_JSON else MIME_BUNDLE
+                    mutable.update { it.copy(share = ShareRequest(written.value, mime)) }
+                }
+            }
+        }
+    }
+
+    private fun failed(error: AppError) = mutable.update { it.copy(message = EditorMessage.Failed(error)) }
+
+    fun shareHandled() = mutable.update { it.copy(share = null) }
+
+    fun shareIntent(
+        request: ShareRequest,
+        title: String,
+    ) = deps.files.shareIntent(request.uri, request.mime, title)
+
     fun askDelete() = mutable.update { it.copy(confirmDelete = true) }
 
     fun cancelDelete() = mutable.update { it.copy(confirmDelete = false) }
@@ -270,6 +321,8 @@ class EditorViewModel(
         private const val STOP_TIMEOUT_MS = 5_000L
         private const val CAPTURE_COUNTDOWN_SECONDS = 5
         private const val MS_PER_SECOND = 1000L
+        private const val MIME_JSON = "application/json"
+        private const val MIME_BUNDLE = "application/octet-stream"
 
         fun factory(
             graph: AppGraph,
@@ -287,6 +340,8 @@ class EditorViewModel(
                         graph.templates,
                         graph.overlay,
                         graph.deletedScript,
+                        graph.files,
+                        graph.appVersion,
                     )
                 EditorViewModel(deps, screen, scriptId, smart, defaultName)
             }

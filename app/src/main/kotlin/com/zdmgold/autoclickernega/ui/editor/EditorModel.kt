@@ -1,5 +1,6 @@
 package com.zdmgold.autoclickernega.ui.editor
 
+import android.net.Uri
 import com.zdmgold.autoclickernega.core.error.AppError
 import com.zdmgold.autoclickernega.core.model.AppSettings
 import com.zdmgold.autoclickernega.core.model.Script
@@ -13,6 +14,12 @@ sealed interface EditorMessage {
     ) : EditorMessage
 }
 
+/** A file written for sharing, waiting for the screen to open the share sheet. */
+data class ShareRequest(
+    val uri: Uri,
+    val mime: String,
+)
+
 /** What the editor shows. [baseline] is the script as it was loaded or last saved, to tell whether anything changed. */
 data class EditorUiState(
     val loaded: Boolean = false,
@@ -23,6 +30,8 @@ data class EditorUiState(
     val message: EditorMessage? = null,
     val confirmDiscard: Boolean = false,
     val confirmDelete: Boolean = false,
+    val confirmExport: Boolean = false,
+    val share: ShareRequest? = null,
     val finished: Boolean = false,
     val defaults: AppSettings = AppSettings(),
     val countdown: Int? = null,
