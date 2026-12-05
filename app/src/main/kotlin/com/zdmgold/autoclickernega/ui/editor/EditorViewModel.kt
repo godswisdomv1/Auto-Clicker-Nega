@@ -266,13 +266,13 @@ class EditorViewModel(
             val saved = store(announce = false) ?: return@launch
             val exported =
                 when (val built = ScriptExporter.build(saved, deps.templates, deps.appVersion)) {
-                    is Outcome.Failure -> return@launch failed(built.error)
+                    is Outcome.Failure -> return@launch mutable.fail(built.error)
                     is Outcome.Success -> built.value
                 }
             val file = ScriptExportFile(saved.name, exported.extension, exported.bytes)
             when (val written = deps.files.writeExport(file)) {
                 is Outcome.Failure -> {
-                    failed(written.error)
+                    mutable.fail(written.error)
                 }
 
                 is Outcome.Success -> {
@@ -282,8 +282,6 @@ class EditorViewModel(
             }
         }
     }
-
-    private fun failed(error: AppError) = mutable.update { it.copy(message = EditorMessage.Failed(error)) }
 
     fun shareHandled() = mutable.update { it.copy(share = null) }
 
@@ -347,4 +345,8 @@ class EditorViewModel(
             }
         }
     }
+}
+
+private fun MutableStateFlow<EditorUiState>.fail(error: AppError) {
+    update { it.copy(message = EditorMessage.Failed(error)) }
 }
