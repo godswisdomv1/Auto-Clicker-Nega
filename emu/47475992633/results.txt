@@ -1,0 +1,49 @@
+14 / Physical size: 1080x2400
+Performing Streamed Install
+Success
+PASS  welcome shows
+PASS  continue
+PASS  disclosure shows
+PASS  agree
+PASS  enable step shows
+PASS  later
+PASS  home shows
+PASS  new script row
+PASS  editor shows
+PASS  add step 1
+PASS  kind sheet
+PASS  pick tap
+PASS  tap step listed
+PASS  add step 2
+PASS  kind sheet again
+PASS  pick wait
+PASS  wait step listed
+PASS  open the start-in sheet
+PASS  start-in sheet shows
+PASS  save
+PASS  saved banner
+PASS  back to home
+PASS  script listed on home
+PASS  new smart row
+PASS  smart editor shows
+PASS  add event
+PASS  event sheet shows
+PASS  add condition
+PASS  condition kinds
+PASS  pick timer
+PASS  timer form shows
+PASS  condition done
+PASS  event sheet with condition
+PASS  add action
+PASS  action kinds
+PASS  pick stop
+PASS  action done
+PASS  event done
+PASS  event listed
+PASS  smart save
+FAIL  smart saved banner
+   on screen: 4:01  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Back | New script | Name | My script | Stop after | Decrease | No limit | Increase | Countdown | Decrease | 3 s | Increase | Start in | Start now | Search rate | Auto | Fast | Battery saver | EVENTS | Event 1 | 2 conditions · 1 action | Move up | Move down | Add an event | Counters | 0 counters | Images | 0 images | Save
+PASS  smart back to home
+FAIL  smart listed on home
+   on screen: 4:02  | Android System notification:  | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | Discard your changes? | This script has changes that are not saved. | Keep editing | Discard
+editor-only run: stopping before the lab
