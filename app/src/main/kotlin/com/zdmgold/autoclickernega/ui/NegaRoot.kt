@@ -15,6 +15,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zdmgold.autoclickernega.AppGraph
 import com.zdmgold.autoclickernega.R
+import com.zdmgold.autoclickernega.core.ocr.OcrLanguages
 import com.zdmgold.autoclickernega.lab.LabEntry
 import com.zdmgold.autoclickernega.platform.display.DisplayInfo
 import com.zdmgold.autoclickernega.ui.components.EmptyState
@@ -32,6 +33,10 @@ import com.zdmgold.autoclickernega.ui.onboarding.OnboardingScreen
 import com.zdmgold.autoclickernega.ui.onboarding.OnboardingViewModel
 import com.zdmgold.autoclickernega.ui.theme.NegaTheme
 import com.zdmgold.autoclickernega.ui.theme.ThemeResolver
+import com.zdmgold.autoclickernega.ui.wizard.QuickScenarioScreen
+import com.zdmgold.autoclickernega.ui.wizard.QuickScenarioViewModel
+import com.zdmgold.autoclickernega.ui.wizard.WizardNames
+import java.util.Locale
 
 /** The root of the app: the theme the user chose, the language, and the screen on top of the back stack. */
 @Composable
@@ -97,7 +102,30 @@ private fun RouteContent(
         }
 
         // Screens that are not built yet. Listing them keeps this table exhaustive, so a new route cannot fall through.
-        Route.Settings, Route.QuickScenario, Route.Help, Route.About, Route.Paywall -> {
+        Route.QuickScenario -> {
+            val screen = remember { DisplayInfo.screenSpec(context) }
+            val names =
+                WizardNames(
+                    image = stringResource(R.string.wizard_name_image),
+                    text = stringResource(R.string.wizard_name_text),
+                    every = stringResource(R.string.wizard_name_every),
+                )
+            val language = remember { OcrLanguages.normalize(Locale.getDefault().toLanguageTag()) ?: "en" }
+            val visit =
+                rememberSaveable {
+                    java.util.UUID
+                        .randomUUID()
+                        .toString()
+                }
+            val model: QuickScenarioViewModel =
+                viewModel(
+                    key = "wizard-$visit",
+                    factory = QuickScenarioViewModel.factory(graph, screen, names, language),
+                )
+            QuickScenarioScreen(model, onClose = vm::back)
+        }
+
+        Route.Settings, Route.Help, Route.About, Route.Paywall -> {
             PendingScreen(vm::back)
         }
     }

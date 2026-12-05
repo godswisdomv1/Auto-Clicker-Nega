@@ -338,6 +338,33 @@ def main():
     shot("share_sheet")
     adb("shell", "input", "keyevent", "KEYCODE_BACK")
     time.sleep(2)
+    step("back from pasted editor", lambda: tap("Back"))
+    step("home again", lambda: wait_for("Quick scenario"))
+
+    # A saved Smart script opens again from Home.
+    step("open smart script", lambda: tap("1 event", contains=True))
+    step("smart script reopens", lambda: wait_for("Event 1"))
+    shot("smart_reopened")
+    step("back from smart script", lambda: tap("Back"))
+    step("home after smart", lambda: wait_for("Quick scenario"))
+
+    # The Quick Scenario wizard, with the text scenario, which needs no accessibility service.
+    step("open wizard", lambda: tap("Quick scenario"))
+    step("wizard choices", lambda: wait_for("What should it do?"))
+    shot("wizard_choices")
+    step("choose text scenario", lambda: tap("Tap when this text appears"))
+    step("text step shows", lambda: wait_for("Text to look for"))
+    step("focus text field", lambda: tap("Text to look for"))
+    time.sleep(1)
+    adb("shell", "input", "text", "Collect")
+    time.sleep(1)
+    shot("wizard_text")
+    step("save scenario", lambda: tap("Save scenario"))
+    step("scenario saved", lambda: wait_for("Scenario saved"))
+    shot("wizard_saved")
+    step("wizard done", lambda: tap("Done"))
+    step("scenario on home", lambda: wait_for("Tap when text appears"))
+    shot("home_with_scenario")
     if os.environ.get("EMU_EDITOR_ONLY") == "1":
         log("editor-only run: stopping before the lab")
         return

@@ -6,6 +6,6 @@ package com.zdmgold.autoclickernega.ui
  */
 object Features {
     const val EDITOR: Boolean = true
-    const val QUICK_SCENARIO: Boolean = false
+    const val QUICK_SCENARIO: Boolean = true
     const val SETTINGS: Boolean = false
 }

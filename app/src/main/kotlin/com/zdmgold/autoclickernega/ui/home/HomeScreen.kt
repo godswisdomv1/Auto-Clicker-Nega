@@ -353,7 +353,7 @@ private fun ScriptRow(
             title = script.name,
             subtitle = subtitle,
             icon = if (script.mode == ScriptMode.Smart) AppIcons.Branch else AppIcons.Tap,
-            onClick = if (Features.EDITOR && script.mode == ScriptMode.Simple) onOpen else null,
+            onClick = if (Features.EDITOR) onOpen else null,
             trailing = {
                 ChipIconButton(AppIcons.Play, stringResource(R.string.script_run, script.name), onRun)
             },

@@ -15,7 +15,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-private class MemoryScripts : ScriptStore {
+class MemoryScripts : ScriptStore {
     val saved = linkedMapOf<String, Script>()
     private var next = 1
     override val scripts: Flow<List<ScriptSummary>> = MutableStateFlow(emptyList())
@@ -43,7 +43,7 @@ private class MemoryScripts : ScriptStore {
     ): Outcome<Script> = Outcome.Failure(AppError.Storage("unused"))
 }
 
-private class MemoryTemplates(
+class MemoryTemplates(
     private val failOn: String? = null,
 ) : TemplateStore {
     val files = linkedMapOf<Pair<String, String>, ByteArray>()
