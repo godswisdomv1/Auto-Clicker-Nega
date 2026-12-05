@@ -118,6 +118,7 @@
   <string name="wizard_start">Start</string>
   <string name="wizard_interval_label">Milliseconds between taps</string>
   <string name="wizard_text_label">Text to look for</string>
+  <string name="wizard_text_placeholder">The words as they appear on screen</string>
   <string name="wizard_text_hint">Text detection needs a one-time language pack.</string>
   <string name="wizard_text_save">Save scenario</string>
   <string name="wizard_saved_title">Scenario saved</string>

@@ -150,6 +150,7 @@ private fun TextStep(
         onValueChange = onText,
         modifier = Modifier.fillMaxWidth(),
         label = stringResource(R.string.wizard_text_label),
+        placeholder = stringResource(R.string.wizard_text_placeholder),
     )
     NegaText(stringResource(R.string.wizard_text_hint), color = NegaTheme.colors.textSecondary)
     PrimaryButton(
