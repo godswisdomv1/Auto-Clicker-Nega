@@ -334,7 +334,7 @@ def main():
     step("open pasted script", lambda: tap("Pasted"))
     step("pasted editor shows", lambda: wait_for("Name"))
     step("tap export", lambda: tap("Export", scroll=True))
-    step("share sheet shows", lambda: wait_for("Share script", contains=True))
+    step("share sheet shows", lambda: wait_for("Pasted.json", contains=True))
     shot("share_sheet")
     adb("shell", "input", "keyevent", "KEYCODE_BACK")
     time.sleep(2)
