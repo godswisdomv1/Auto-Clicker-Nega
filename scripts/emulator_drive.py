@@ -323,7 +323,9 @@ def main():
     shot("import_sheet")
     step("focus paste field", lambda: tap("Paste the JSON of a script") or tap("Or paste script text"))
     time.sleep(1)
-    adb("shell", "input", "text", "'" + pasted + "'")
+    for start in range(0, len(pasted), 10):
+        adb("shell", "input", "text", "'" + pasted[start : start + 10] + "'")
+        time.sleep(0.4)
     time.sleep(1)
     shot("import_sheet_typed")
     step("import pasted text", lambda: tap("Import pasted text"))
