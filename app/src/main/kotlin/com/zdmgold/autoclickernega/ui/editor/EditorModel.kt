@@ -30,7 +30,8 @@ data class EditorUiState(
 ) {
     val dirty: Boolean get() = script != baseline
 
-    val stepCount: Int get() = script?.let { SimpleEditing.steps(it).size } ?: 0
+    /** Steps for a Simple script, events for a Smart one. Either way, how much there is to run. */
+    val stepCount: Int get() = script?.let { SimpleEditing.steps(it).size + SmartEditing.events(it).size } ?: 0
 
     /** Save needs a name, at least one step, and something to save: a change, or a script not stored yet. */
     val canSave: Boolean get() = script != null && script.name.isNotBlank() && stepCount > 0 && (dirty || isNew)
