@@ -19,6 +19,7 @@ import com.zdmgold.autoclickernega.service.engine.EngineController
 import com.zdmgold.autoclickernega.service.engine.GestureDispatcher
 import com.zdmgold.autoclickernega.service.engine.MonotonicClock
 import com.zdmgold.autoclickernega.service.engine.RunDeps
+import com.zdmgold.autoclickernega.service.overlay.HostCallbacks
 import com.zdmgold.autoclickernega.service.overlay.OverlayHost
 import com.zdmgold.autoclickernega.service.overlay.ScreenMetrics
 import kotlinx.coroutines.CoroutineScope
@@ -80,8 +81,7 @@ class ServiceRuntime(
                 log = log,
                 clock = clock,
                 metrics = metrics,
-                startRun = ::startDraft,
-                onPanelMoved = ::savePosition,
+                callbacks = HostCallbacks(::startDraft, ::savePosition),
                 dark = isDark(ThemeMode.System),
             )
         controller = engine

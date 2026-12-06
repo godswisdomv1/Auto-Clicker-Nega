@@ -36,6 +36,12 @@ import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.util.Locale
 
+/** What the overlay asks of the service: start the draft, and remember where the panel was dragged to. */
+class HostCallbacks(
+    val startRun: () -> Unit,
+    val onPanelMoved: (Point) -> Unit,
+)
+
 /**
  * Connects the overlay to the engine and the draft. It turns engine state into what the panel shows, turns the
  * panel's buttons into engine commands and marker edits, and keeps the draft script in step with the markers.
@@ -50,8 +56,7 @@ class OverlayHost(
     private val log: DetectionLog,
     private val clock: Clock,
     private val metrics: ScreenMetrics,
-    private val startRun: () -> Unit,
-    private val onPanelMoved: (Point) -> Unit,
+    private val callbacks: HostCallbacks,
     dark: Boolean,
 ) : OverlayPort {
     private val visible = MutableStateFlow(false)
@@ -225,7 +230,7 @@ class OverlayHost(
             )
         return OverlayController(service, theme, metrics, actions) { moved ->
             position = moved
-            onPanelMoved(moved)
+            callbacks.onPanelMoved(moved)
         }.also { it.markers.onChanged = ::onMarkersChanged }
     }
 
@@ -241,7 +246,7 @@ class OverlayHost(
         when (engine.state.value) {
             is EngineState.Running -> engine.pause()
             is EngineState.Paused -> engine.resume()
-            else -> startRun()
+            else -> callbacks.startRun()
         }
     }
 
