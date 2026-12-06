@@ -10,6 +10,7 @@ import com.zdmgold.autoclickernega.core.port.RunRequest
 import com.zdmgold.autoclickernega.core.result.Outcome
 import com.zdmgold.autoclickernega.core.script.ScriptCodec
 import com.zdmgold.autoclickernega.platform.display.DisplayInfo
+import com.zdmgold.autoclickernega.service.ScriptSession
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -76,6 +77,7 @@ class DebugControlReceiver : BroadcastReceiver() {
 
             RECORD_STOP -> {
                 say("record stop: ${graph.overlay.stopRecording()}")
+                ScriptSession.draft.value?.let { say("record draft: ${ScriptCodec.encode(it)}") }
             }
 
             STOP -> {

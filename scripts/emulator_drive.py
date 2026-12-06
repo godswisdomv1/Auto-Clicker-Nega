@@ -185,6 +185,29 @@ def lab_command(label, action, done, timeout, *extras):
     return finished
 
 
+def record_test():
+    """Records a tap and a swipe over Android Settings and checks each reached the app underneath as well."""
+    adb("shell", "input", "keyevent", "KEYCODE_HOME")
+    adb("shell", "am", "start", "-a", "android.settings.SETTINGS")
+    time.sleep(4)
+    shot("record_settings_before")
+    bcast("nega.RECORD_START")
+    time.sleep(3)
+    log("record start: " + "; ".join(line for line in lab_lines().splitlines() if "record start:" in line)[-200:])
+    shot("record_on")
+    adb("shell", "input", "tap", "540", "884")
+    time.sleep(4)
+    shot("record_after_tap")
+    adb("shell", "input", "swipe", "540", "1700", "540", "700", "400")
+    time.sleep(4)
+    shot("record_after_swipe")
+    bcast("nega.RECORD_STOP")
+    time.sleep(3)
+    stop = [line.split("NegaLab:")[-1].strip() for line in lab_lines().splitlines() if "record stop:" in line or "record draft:" in line]
+    log("record result: " + " || ".join(stop)[-900:])
+    shot("record_stopped")
+
+
 TAP_SCRIPT = (
     '{"schema":1,"name":"emu tap","mode":"simple","screen":{"w":1080,"h":2400,"density":420},'
     '"run":{"loops":1,"globalTimerMs":0,"startDelayMs":0,"countdownSec":0},'
@@ -379,6 +402,11 @@ def main():
     bound = [line.strip() for line in adb("shell", "dumpsys", "accessibility").splitlines() if "zdmgold" in line]
     log("accessibility dump lines mentioning the app: " + repr(bound[:6]))
     shot("lab_service_on")
+    if os.environ.get("EMU_RECORD_ONLY") == "1":
+        bcast("nega.PANEL")
+        time.sleep(3)
+        record_test()
+        return
 
     # Detection lab, headless. The reference is the title bar, which does not move.
     lab_command(
@@ -413,6 +441,7 @@ def main():
     time.sleep(4)
     log("run: " + "; ".join(line for line in lab_lines().splitlines() if "run:" in line)[-300:])
     shot("after_run_tap")
+    record_test()
 
     # The crop overlay: opened by the lab, dragged over part of Home, confirmed with the check button at the bottom
     # right (56 dp wide, 24 dp from the right edge, 48 dp from the bottom, at 2.625 px per dp), then the same

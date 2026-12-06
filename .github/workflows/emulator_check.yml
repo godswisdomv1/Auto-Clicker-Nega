@@ -3,6 +3,10 @@ name: emulator_check
 on:
   workflow_dispatch:
     inputs:
+      record_only:
+        description: "Switch the service on, record over Settings, then stop"
+        type: boolean
+        default: false
       editor_only:
         description: "Stop after the editor walkthrough"
         type: boolean
@@ -37,6 +41,7 @@ jobs:
       - name: Drive the app on an emulator
         env:
           EMU_EDITOR_ONLY: ${{ inputs.editor_only && '1' || '0' }}
+          EMU_RECORD_ONLY: ${{ inputs.record_only && '1' || '0' }}
         uses: reactivecircus/android-emulator-runner@v2.38.0
         with:
           api-level: 34
