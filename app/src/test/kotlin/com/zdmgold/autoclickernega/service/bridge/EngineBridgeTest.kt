@@ -137,6 +137,10 @@ class EngineBridgeTest {
             return Outcome.Success(Unit)
         }
 
+        override fun startRecording(): Outcome<Unit> = Outcome.Success(Unit)
+
+        override fun stopRecording(): Outcome<Int> = Outcome.Success(0)
+
         override suspend fun captureCrop(): Outcome<com.zdmgold.autoclickernega.core.port.CropResult?> =
             Outcome.Success(
                 com.zdmgold.autoclickernega.core.port.CropResult(

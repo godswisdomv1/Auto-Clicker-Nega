@@ -27,4 +27,13 @@ interface OverlayPort {
      * the user cancels. The picture is taken from the screen as it was before the dimming.
      */
     suspend fun captureCrop(): Outcome<CropResult?>
+
+    /**
+     * Starts recording the user's taps and swipes over other apps. Each gesture is also played back, so the app under
+     * the recording still receives it. Fails while a run is active.
+     */
+    fun startRecording(): Outcome<Unit>
+
+    /** Ends the recording and adds what it saw to the draft as steps. Returns how many steps were added. */
+    fun stopRecording(): Outcome<Int>
 }

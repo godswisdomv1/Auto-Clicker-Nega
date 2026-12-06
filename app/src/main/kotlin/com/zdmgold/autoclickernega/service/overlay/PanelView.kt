@@ -28,6 +28,7 @@ class PanelActions(
     val onAddSwipe: () -> Unit,
     val onAddCurve: () -> Unit,
     val onAddImage: () -> Unit,
+    val onToggleRecord: () -> Unit,
     val onClose: () -> Unit,
     val onDrag: (dx: Int, dy: Int) -> Unit,
     val onDragEnd: () -> Unit,
@@ -39,6 +40,8 @@ class PanelModel(
     val status: String,
     val counters: String,
     val hud: HudModel?,
+    /** The number of gestures recorded so far, or null when not recording. */
+    val recording: Int? = null,
 )
 
 /**
@@ -93,6 +96,8 @@ class PanelView(
             theme.markerImage,
             theme.surface,
         ) { actions.onAddImage() }
+    private val record =
+        button(R.drawable.ic_record, R.string.panel_record, theme.error, theme.surface) { actions.onToggleRecord() }
     private val collapse =
         button(R.drawable.ic_chevron_left, R.string.panel_collapse, theme.text, theme.surface) { toggleCollapsed() }
     private val close =
@@ -123,6 +128,7 @@ class PanelView(
             addSwipe,
             addCurve,
             addImage,
+            record,
             collapse,
             close,
         ).forEach { addView(it) }
@@ -207,7 +213,8 @@ class PanelView(
         setText(status, model.status)
         setText(counters, model.counters)
         hud.show(model.hud.takeIf { running })
-        toggle.visibility = visible(editing || running)
+        val recording = model.recording != null
+        toggle.visibility = visible((editing || running) && !recording)
         toggle.setImageResource(if (state is EngineState.Running) R.drawable.ic_pause else R.drawable.ic_play)
         toggle.contentDescription =
             context.getString(
@@ -219,8 +226,14 @@ class PanelView(
             )
         stop.visibility = visible(running || state is EngineState.Countdown)
         cancelWait.visibility = visible(state is EngineState.Waiting)
-        listOf(addTap, addSwipe, addCurve, addImage).forEach { it.visibility = visible(editing && !collapsed) }
-        collapse.visibility = visible(editing)
+        listOf(addTap, addSwipe, addCurve, addImage).forEach {
+            it.visibility = visible(editing && !collapsed && !recording)
+        }
+        record.visibility = visible(editing && (!collapsed || recording))
+        record.setImageResource(if (recording) R.drawable.ic_stop else R.drawable.ic_record)
+        record.contentDescription =
+            context.getString(if (recording) R.string.panel_stop_record else R.string.panel_record)
+        collapse.visibility = visible(editing && !recording)
     }
 
     private fun setText(

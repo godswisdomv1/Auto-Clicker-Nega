@@ -110,6 +110,10 @@ object EngineBridge : ServiceBridge, OverlayPort, CaptureProbe {
     override suspend fun captureCrop(): Outcome<CropResult?> =
         overlay?.captureCrop() ?: Outcome.Failure(AppError.ServiceNotEnabled)
 
+    override fun startRecording(): Outcome<Unit> = withOverlay { it.startRecording() }
+
+    override fun stopRecording(): Outcome<Int> = overlay?.stopRecording() ?: Outcome.Failure(AppError.ServiceNotEnabled)
+
     override fun start(request: RunRequest): Outcome<Unit> = withHost { it.start(request) }
 
     override fun pause(): Outcome<Unit> = withHost { it.pause() }

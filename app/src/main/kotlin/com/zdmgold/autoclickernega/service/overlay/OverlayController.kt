@@ -85,6 +85,20 @@ class OverlayController(
         params = null
     }
 
+    /** Puts the panel back on top of every other overlay window, so it stays reachable above the record layer. */
+    fun raisePanel() {
+        val view = panel ?: return
+        val p = params ?: return
+        try {
+            windowManager.removeView(view)
+            windowManager.addView(view, p)
+        } catch (_: IllegalArgumentException) {
+            // Already gone.
+        } catch (_: IllegalStateException) {
+            // The view was still attached.
+        }
+    }
+
     fun render(model: PanelModel) {
         panel?.render(model)
     }
@@ -149,6 +163,7 @@ class OverlayController(
             onAddSwipe = actions.onAddSwipe,
             onAddCurve = actions.onAddCurve,
             onAddImage = actions.onAddImage,
+            onToggleRecord = actions.onToggleRecord,
             onClose = actions.onClose,
             onDrag = ::dragBy,
             onDragEnd = { params?.let { onPanelMoved(Point(it.x, it.y)) } },

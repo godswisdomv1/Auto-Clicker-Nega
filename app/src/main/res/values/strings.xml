@@ -7,6 +7,9 @@
   <string name="service_description">Auto Clicker Nega uses this service to perform the taps and swipes you set up, and to capture the part of the screen it needs to find what you chose. It does not read text or content from other apps, and nothing leaves your device.</string>
 
   <!-- Floating panel -->
+  <string name="panel_record">Record taps and swipes</string>
+  <string name="panel_stop_record">Stop recording</string>
+  <string name="panel_recording">Recording · %1$d</string>
   <string name="panel_start">Start</string>
   <string name="panel_pause">Pause</string>
   <string name="panel_resume">Resume</string>

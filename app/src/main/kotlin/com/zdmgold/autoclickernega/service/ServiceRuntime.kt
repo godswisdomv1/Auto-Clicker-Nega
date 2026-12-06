@@ -49,13 +49,14 @@ class ServiceRuntime(
 
     fun start() {
         val deps = dependencies
+        val dispatcher = GestureDispatcher(service)
         val templates = deps?.let { StoreTemplateProvider(it.templates) } ?: TemplateProvider { _, _ -> null }
         val resolver = ScriptResolver { id -> (deps?.scripts?.get(id) as? Outcome.Success)?.value }
         val engine =
             EngineController(
                 RunDeps(
                     clock = clock,
-                    gestures = GestureDispatcher(service),
+                    gestures = dispatcher,
                     frames = { color ->
                         needsColor = color
                         frameSource
@@ -75,6 +76,7 @@ class ServiceRuntime(
                 engine = engine,
                 frames = frameSource,
                 drafts = ScriptSession,
+                gestures = dispatcher,
                 log = log,
                 clock = clock,
                 metrics = metrics,

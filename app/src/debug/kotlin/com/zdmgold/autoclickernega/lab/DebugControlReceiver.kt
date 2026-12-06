@@ -70,6 +70,14 @@ class DebugControlReceiver : BroadcastReceiver() {
                 say("panel: ${graph.overlay.showPanel()}")
             }
 
+            RECORD_START -> {
+                say("record start: ${graph.overlay.startRecording()}")
+            }
+
+            RECORD_STOP -> {
+                say("record stop: ${graph.overlay.stopRecording()}")
+            }
+
             STOP -> {
                 say("stop: ${graph.engine.stop()}")
             }
@@ -112,6 +120,8 @@ class DebugControlReceiver : BroadcastReceiver() {
         const val LAB_RATE = "nega.LAB_RATE"
         const val PANEL = "nega.PANEL"
         const val STOP = "nega.STOP"
+        const val RECORD_START = "nega.RECORD_START"
+        const val RECORD_STOP = "nega.RECORD_STOP"
         const val RUN = "nega.RUN"
     }
 }
