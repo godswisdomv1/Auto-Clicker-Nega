@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import com.zdmgold.autoclickernega.AppGraph
 import com.zdmgold.autoclickernega.NegaApp
 import com.zdmgold.autoclickernega.core.model.Rect
 import com.zdmgold.autoclickernega.core.port.RunRequest
@@ -28,6 +29,14 @@ class DebugControlReceiver : BroadcastReceiver() {
         intent: Intent,
     ) {
         val graph = (context.applicationContext as NegaApp).graph
+        if (!labCommand(graph, intent)) engineCommand(context, graph, intent)
+    }
+
+    /** The Detection lab's commands. Returns false when the action is not one of them. */
+    private fun labCommand(
+        graph: AppGraph,
+        intent: Intent,
+    ): Boolean {
         val lab = LabHolder.get(graph, "debug")
         when (intent.action) {
             LAB_REFERENCE_BOX -> {
@@ -69,28 +78,26 @@ class DebugControlReceiver : BroadcastReceiver() {
                 lab.runRateProbe(wait = 0)
             }
 
+            else -> {
+                return false
+            }
+        }
+        return true
+    }
+
+    /** The commands for the panel, recording, runs and reading scripts back. */
+    private fun engineCommand(
+        context: Context,
+        graph: AppGraph,
+        intent: Intent,
+    ) {
+        when (intent.action) {
             PANEL -> {
                 say("panel: ${graph.overlay.showPanel()}")
             }
 
             DUMP -> {
-                val pending = goAsync()
-                CoroutineScope(Dispatchers.IO).launch {
-                    try {
-                        val ids =
-                            graph.scripts.scripts
-                                .first()
-                                .map { it.id }
-                        val encoded =
-                            ids.mapNotNull { id ->
-                                (graph.scripts.get(id) as? Outcome.Success)?.value?.let { ScriptCodec.encode(it) }
-                            }
-                        File(context.filesDir, "dump.json").writeText(encoded.joinToString(",", "[", "]"))
-                        say("dump: ${encoded.size} scripts")
-                    } finally {
-                        pending.finish()
-                    }
-                }
+                dump(context, graph)
             }
 
             RECORD_START -> {
@@ -107,24 +114,53 @@ class DebugControlReceiver : BroadcastReceiver() {
             }
 
             RUN -> {
-                CoroutineScope(Dispatchers.Default).launch {
-                    val json = intent.getStringExtra("json").orEmpty()
-                    when (val script = ScriptCodec.decode(json)) {
-                        is Outcome.Failure -> {
-                            say("run: bad script ${script.error}")
-                        }
-
-                        is Outcome.Success -> {
-                            say(
-                                "run: ${graph.engine.start(RunRequest(script.value, DisplayInfo.screenSpec(context)))}",
-                            )
-                        }
-                    }
-                }
+                run(context, graph, intent.getStringExtra("json").orEmpty())
             }
 
             else -> {
                 say("unknown action ${intent.action}")
+            }
+        }
+    }
+
+    /** Writes every stored script, as JSON, to a file the harness reads with run-as. */
+    private fun dump(
+        context: Context,
+        graph: AppGraph,
+    ) {
+        val pending = goAsync()
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val ids =
+                    graph.scripts.scripts
+                        .first()
+                        .map { it.id }
+                val encoded =
+                    ids.mapNotNull { id ->
+                        (graph.scripts.get(id) as? Outcome.Success)?.value?.let { ScriptCodec.encode(it) }
+                    }
+                File(context.filesDir, "dump.json").writeText(encoded.joinToString(",", "[", "]"))
+                say("dump: ${encoded.size} scripts")
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+
+    private fun run(
+        context: Context,
+        graph: AppGraph,
+        json: String,
+    ) {
+        CoroutineScope(Dispatchers.Default).launch {
+            when (val script = ScriptCodec.decode(json)) {
+                is Outcome.Failure -> {
+                    say("run: bad script ${script.error}")
+                }
+
+                is Outcome.Success -> {
+                    say("run: ${graph.engine.start(RunRequest(script.value, DisplayInfo.screenSpec(context)))}")
+                }
             }
         }
     }
