@@ -1,0 +1,76 @@
+14 / Physical size: 1080x2400
+Performing Streamed Install
+Success
+PASS  welcome shows
+PASS  continue
+PASS  disclosure shows
+PASS  agree
+PASS  enable step shows
+PASS  later
+PASS  home shows
+PASS  new script row
+PASS  editor shows
+PASS  add step 1
+PASS  kind sheet
+PASS  pick tap
+PASS  tap step listed
+PASS  add step 2
+PASS  kind sheet again
+PASS  pick wait
+PASS  wait step listed
+PASS  open the start-in sheet
+PASS  start-in sheet shows
+PASS  save
+PASS  saved banner
+PASS  back to home
+PASS  script listed on home
+PASS  new smart row
+PASS  smart editor shows
+PASS  add event
+PASS  event sheet shows
+PASS  add condition
+PASS  condition kinds
+PASS  pick timer
+PASS  timer form shows
+PASS  condition done
+PASS  event sheet with condition
+PASS  add action
+PASS  action kinds
+PASS  pick stop
+PASS  action done
+PASS  event done
+PASS  event listed
+PASS  smart save
+PASS  smart saved banner
+PASS  smart back to home
+PASS  smart listed on home
+PASS  open import sheet
+PASS  import sheet shows
+PASS  focus paste field
+PASS  import pasted text
+PASS  pasted import banner
+PASS  open pasted script
+PASS  pasted editor shows
+PASS  tap export
+PASS  share sheet shows
+PASS  back from pasted editor
+PASS  home again
+PASS  open smart script
+PASS  smart script reopens
+PASS  back from smart script
+PASS  home after smart
+PASS  open wizard
+PASS  wizard choices
+PASS  choose text scenario
+PASS  text step shows
+PASS  focus text field
+PASS  save scenario
+PASS  scenario saved
+PASS  wizard done
+PASS  scenario on home
+PASS  open lab
+PASS  lab shows
+
+accessibility dump lines mentioning the app: ['Enabled services:{{com.zdmgold.autoclickernega.debug/com.zdmgold.autoclickernega.service.NegaAccessibilityService}}', '[com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.android.systemui][com.google.android.apps.wellbeing][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.google.android.contacts][com.google.android.as][com.google.android.googlequicksearchbox][com.zdmgold.autoclickernega.debug][com.google.android.apps.youtube.music][com.google.android.youtube]}]']
+record start: 12-06 05:41:13.142  2577  2577 I NegaLab : record start: Success(value=kotlin.Unit)
+record result: 12-06 05:41:25.436  2577  2577 I NegaLab : record stop: Success(value=2) || 12-06 05:41:25.437  2577  2577 I NegaLab : record draft: {"schema":1,"name":"New script","mode":"simple","screen":{"w":1080,"h":2400,"density":420},"run":{"loops":1,"globalTimerMs":0,"startDelayMs":0,"countdownSec":3,"searchRate":"auto"},"templates":{},"counters":[],"steps":[{"type":"tap","x":540,"y":884,"holdMs":40,"jitterPx":0,"intervalMs":4234,"timingJitterMs":0},{"type":"swipe","from":[540,1700],"to":[540,700],"durationMs":416,"intervalMs":100,"timingJitterMs":0}]}
