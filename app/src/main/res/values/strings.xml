@@ -9,7 +9,7 @@
   <!-- Floating panel -->
   <string name="panel_record">Record taps and swipes</string>
   <string name="panel_stop_record">Stop recording</string>
-  <string name="panel_recording">Recording · %1$d</string>
+  <string name="panel_recording">REC %1$d</string>
   <string name="panel_start">Start</string>
   <string name="panel_pause">Pause</string>
   <string name="panel_resume">Resume</string>

@@ -38,6 +38,9 @@ class RecordLayer(
     private var params: WindowManager.LayoutParams? = null
     private var replay: Job? = null
 
+    @Volatile
+    private var replaying = false
+
     val isRecording: Boolean get() = view != null
     val count: Int get() = recorder.count
 
@@ -83,15 +86,23 @@ class RecordLayer(
     }
 
     private fun onStroke(samples: List<TouchSample>) {
+        // A gesture the layer played back itself must never be recorded again.
+        if (replaying) return
         val gesture = recorder.add(samples) ?: return
         onChanged()
         val action = RecordToSteps.toSteps(listOf(gesture)).firstOrNull() as? Action.Gesture ?: return
+        replaying = true
         replay =
             scope.launch {
-                setTouchable(false)
-                delay(PASS_THROUGH_SETTLE_MS)
-                gestures.dispatch(action)
-                setTouchable(true)
+                try {
+                    setTouchable(false)
+                    delay(PASS_THROUGH_SETTLE_MS)
+                    gestures.dispatch(action)
+                    setTouchable(true)
+                    delay(PASS_THROUGH_SETTLE_MS)
+                } finally {
+                    replaying = false
+                }
             }
     }
 
@@ -108,7 +119,7 @@ class RecordLayer(
 
     private companion object {
         const val TAP_SLOP_DP = 12
-        const val PASS_THROUGH_SETTLE_MS = 40L
+        const val PASS_THROUGH_SETTLE_MS = 150L
         const val TOUCHABLE_FLAGS =
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
@@ -180,7 +191,7 @@ private class RecordView(
         event: MotionEvent,
         index: Int,
     ) {
-        samples += TouchSample(event.getX(index).toInt(), event.getY(index).toInt(), event.eventTime)
+        samples += TouchSample(screenX(event, index), screenY(event, index), event.eventTime)
     }
 
     private fun addHistorical(
@@ -188,13 +199,34 @@ private class RecordView(
         index: Int,
         h: Int,
     ) {
+        // The window is not at the screen's origin, so the shift between its coordinates and the screen's is added.
         samples +=
             TouchSample(
-                event.getHistoricalX(index, h).toInt(),
-                event.getHistoricalY(index, h).toInt(),
+                (event.getHistoricalX(index, h) + shiftX(event, index)).toInt(),
+                (event.getHistoricalY(index, h) + shiftY(event, index)).toInt(),
                 event.getHistoricalEventTime(h),
             )
     }
+
+    private fun shiftX(
+        event: MotionEvent,
+        index: Int,
+    ) = event.getRawX(index) - event.getX(index)
+
+    private fun shiftY(
+        event: MotionEvent,
+        index: Int,
+    ) = event.getRawY(index) - event.getY(index)
+
+    private fun screenX(
+        event: MotionEvent,
+        index: Int,
+    ) = event.getRawX(index).toInt()
+
+    private fun screenY(
+        event: MotionEvent,
+        index: Int,
+    ) = event.getRawY(index).toInt()
 
     private fun finishStroke() {
         val stroke = samples.toList()
