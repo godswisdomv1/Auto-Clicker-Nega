@@ -13,7 +13,9 @@ import com.zdmgold.autoclickernega.platform.display.DisplayInfo
 import com.zdmgold.autoclickernega.service.ScriptSession
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import java.io.File
 
 /**
  * Lets adb drive the lab and the engine without a screen, for the emulator harness. It exists in debug builds only.
@@ -71,6 +73,26 @@ class DebugControlReceiver : BroadcastReceiver() {
                 say("panel: ${graph.overlay.showPanel()}")
             }
 
+            DUMP -> {
+                val pending = goAsync()
+                CoroutineScope(Dispatchers.IO).launch {
+                    try {
+                        val ids =
+                            graph.scripts.scripts
+                                .first()
+                                .map { it.id }
+                        val encoded =
+                            ids.mapNotNull { id ->
+                                (graph.scripts.get(id) as? Outcome.Success)?.value?.let { ScriptCodec.encode(it) }
+                            }
+                        File(context.filesDir, "dump.json").writeText(encoded.joinToString(",", "[", "]"))
+                        say("dump: ${encoded.size} scripts")
+                    } finally {
+                        pending.finish()
+                    }
+                }
+            }
+
             RECORD_START -> {
                 say("record start: ${graph.overlay.startRecording()}")
             }
@@ -122,6 +144,7 @@ class DebugControlReceiver : BroadcastReceiver() {
         const val LAB_RATE = "nega.LAB_RATE"
         const val PANEL = "nega.PANEL"
         const val STOP = "nega.STOP"
+        const val DUMP = "nega.DUMP"
         const val RECORD_START = "nega.RECORD_START"
         const val RECORD_STOP = "nega.RECORD_STOP"
         const val RUN = "nega.RUN"

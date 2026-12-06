@@ -7,6 +7,7 @@ harness stops using it. From then on it sends debug broadcasts (see DebugControl
 reads the results from logcat. Everything lands in the output folder. A failed step is logged and the run carries
 on, so one run shows as much as possible.
 """
+import json
 import os
 import re
 import subprocess
@@ -185,6 +186,80 @@ def lab_command(label, action, done, timeout, *extras):
     return finished
 
 
+def dump_scripts():
+    """Every stored script as parsed JSON, read back out of the app's own storage."""
+    bcast("nega.DUMP")
+    time.sleep(3)
+    raw = adb("shell", "run-as", PKG, "cat", "files/dump.json")
+    try:
+        return json.loads(raw)
+    except ValueError:
+        log("dump unreadable: " + raw[:300])
+        return []
+
+
+def verify(name, ok, detail=""):
+    log(f"{'PASS' if ok else 'FAIL'}  verify {name}")
+    if not ok:
+        log("   " + str(detail)[:700])
+
+
+def pick(scripts, mode, name):
+    return [s for s in scripts if s.get("mode") == mode and s.get("name") == name]
+
+
+def verify_simple():
+    found = pick(dump_scripts(), "simple", "My script")
+    verify("simple script stored once", len(found) == 1, f"{len(found)} found")
+    if len(found) != 1:
+        return
+    script = found[0]
+    steps = script.get("steps", [])
+    verify("simple schema and screen", script.get("schema") == 1 and script["screen"]["w"] > 0, script.get("screen"))
+    verify("simple step types", [s.get("type") for s in steps] == ["tap", "wait"], steps)
+    if len(steps) == 2:
+        verify("simple tap has coordinates", isinstance(steps[0].get("x"), int) and isinstance(steps[0].get("y"), int), steps[0])
+        verify("simple wait is one second", steps[1].get("ms") == 1000, steps[1])
+
+
+def verify_smart():
+    found = pick(dump_scripts(), "smart", "My script")
+    verify("smart script stored once", len(found) == 1, f"{len(found)} found")
+    if len(found) != 1:
+        return
+    events = found[0].get("events", [])
+    verify("smart has one event", len(events) == 1, events)
+    if len(events) != 1:
+        return
+    when = events[0].get("when", {})
+    items = when.get("items", [])
+    verify("smart conditions are two timers", [i.get("type") for i in items] == ["timer", "timer"], items)
+    verify("smart conditions combine with AND", when.get("op") == "AND", when)
+    verify("smart action is stop", [a.get("type") for a in events[0].get("do", [])] == ["stop"], events[0].get("do"))
+
+
+def verify_pasted():
+    found = pick(dump_scripts(), "simple", "Pasted")
+    verify("pasted script stored once", len(found) == 1, f"{len(found)} found")
+    if len(found) == 1:
+        steps = found[0].get("steps", [])
+        ok = len(steps) == 1 and steps[0].get("type") == "tap" and steps[0].get("x") == 10 and steps[0].get("y") == 20
+        verify("pasted tap is at 10, 20", ok, steps)
+
+
+def verify_wizard_text():
+    found = pick(dump_scripts(), "smart", "Tap when text appears")
+    verify("wizard script stored once", len(found) == 1, f"{len(found)} found")
+    if len(found) != 1:
+        return
+    events = found[0].get("events", [])
+    items = events[0].get("when", {}).get("items", []) if events else []
+    verify("wizard condition is the typed text", len(items) == 1 and items[0].get("type") == "text" and items[0].get("text") == "Collect", items)
+    verify("wizard text language is set", bool(items) and bool(items[0].get("lang")), items)
+    actions = events[0].get("do", []) if events else []
+    verify("wizard action taps the match", len(actions) == 1 and actions[0].get("type") == "tap" and actions[0].get("at") == "match", actions)
+
+
 def record_test():
     """Records a tap and a swipe over Android Settings and checks each reached the app underneath as well."""
     adb("shell", "input", "keyevent", "KEYCODE_HOME")
@@ -305,6 +380,7 @@ def main():
     step("back to home", lambda: tap("Back"))
     step("script listed on home", lambda: wait_for("2 steps", contains=True))
     shot("home_with_script")
+    verify_simple()
 
     # The Smart editor: one event with a timer condition and a stop action, saved, then found on Home.
     step("new smart row", lambda: tap("New Smart script"))
@@ -335,6 +411,7 @@ def main():
     step("smart back to home", lambda: tap("Back"))
     step("smart listed on home", lambda: wait_for("1 event", contains=True))
     shot("home_with_smart")
+    verify_smart()
 
     # Import by pasting text, then export the pasted script.
     pasted = (
@@ -354,6 +431,7 @@ def main():
     step("import pasted text", lambda: tap("Import pasted text"))
     step("pasted import banner", lambda: wait_for("Imported Pasted", contains=True) or wait_for("Pasted", contains=True))
     shot("home_after_paste")
+    verify_pasted()
     step("open pasted script", lambda: tap("Pasted"))
     step("pasted editor shows", lambda: wait_for("Name"))
     step("tap export", lambda: tap("Export", scroll=True))
@@ -388,6 +466,7 @@ def main():
     step("wizard done", lambda: tap("Done"))
     step("scenario on home", lambda: wait_for("Tap when text appears"))
     shot("home_with_scenario")
+    verify_wizard_text()
     if os.environ.get("EMU_EDITOR_ONLY") == "1":
         log("editor-only run: stopping before the lab")
         return
