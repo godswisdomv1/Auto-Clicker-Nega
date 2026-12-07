@@ -1,0 +1,139 @@
+14 / Physical size: 1080x2400
+Performing Streamed Install
+Success
+PASS  welcome shows
+PASS  continue
+PASS  disclosure shows
+PASS  agree
+PASS  enable step shows
+PASS  later
+PASS  home shows
+PASS  verify service connected before screen reading
+PASS  verify service still connected after screen reading
+PASS  home for every scenario
+PASS  quick scenario row
+FAIL  wizard choices show
+   on screen: 11:10  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Back | Detection lab | QUICK TEST | Tap, then switch to a screen that stays still. After 5 seconds the lab picks a detailed patch of it and looks for that patch 100 times. | Quick test (100 captures) | MANUAL: 1. CAPTURE | Capture reference image | Capture test frame | MANUAL: 2. MEASURE | Match at each confidence | Repeat test (100 captures) | Screenshot rate probe | REPORT | Share report | Nega Detection lab report
+Device: Google sdk_gphone64_x86_64
+Android: Android 14 (API 34)
+
+FAIL  choose Tap every N milliseconds
+   on screen: 11:10  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Back | Detection lab | QUICK TEST | Tap, then switch to a screen that stays still. After 5 seconds the lab picks a detailed patch of it and looks for that patch 100 times. | Quick test (100 captures) | MANUAL: 1. CAPTURE | Capture reference image | Capture test frame | MANUAL: 2. MEASURE | Match at each confidence | Repeat test (100 captures) | Screenshot rate probe | REPORT | Share report | Nega Detection lab report
+Device: Google sdk_gphone64_x86_64
+Android: Android 14 (API 34)
+
+FAIL  every step shows
+   on screen: 11:11  | Android System notification:  | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | Back | Detection lab | QUICK TEST | Tap, then switch to a screen that stays still. After 5 seconds the lab picks a detailed patch of it and looks for that patch 100 times. | Quick test (100 captures) | MANUAL: 1. CAPTURE | Capture reference image | Capture test frame | MANUAL: 2. MEASURE | Match at each confidence | Repeat test (100 captures) | Screenshot rate probe | REPORT | Share report | Nega Detection lab report
+Device: Google sdk_gphone64_x86_64
+Android: Android 14 (API 34)
+A
+FAIL  focus interval
+   on screen: 11:11  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Back | Detection lab | QUICK TEST | Tap, then switch to a screen that stays still. After 5 seconds the lab picks a detailed patch of it and looks for that patch 100 times. | Quick test (100 captures) | MANUAL: 1. CAPTURE | Capture reference image | Capture test frame | MANUAL: 2. MEASURE | Match at each confidence | Repeat test (100 captures) | Screenshot rate probe | REPORT | Share report | Nega Detection lab report
+Device: Google sdk_gphone64_x86_64
+Android: Android 14 (API 34)
+
+FAIL  start every capture
+   on screen: 11:12  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Back | Detection lab | QUICK TEST | Tap, then switch to a screen that stays still. After 5 seconds the lab picks a detailed patch of it and looks for that patch 100 times. | Quick test (100 captures) | MANUAL: 1. CAPTURE | Capture reference image | Capture test frame | MANUAL: 2. MEASURE | Match at each confidence | Repeat test (100 captures) | Screenshot rate probe | REPORT | Share report | Nega Detection lab report
+Device: Google sdk_gphone64_x86_64
+Android: Android 14 (API 34)
+
+FAIL  every scenario saved
+   on screen: 11:13  | Android System notification:  | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | Back | Detection lab | QUICK TEST | Tap, then switch to a screen that stays still. After 5 seconds the lab picks a detailed patch of it and looks for that patch 100 times. | Quick test (100 captures) | MANUAL: 1. CAPTURE | Capture reference image | Capture test frame | MANUAL: 2. MEASURE | Match at each confidence | Repeat test (100 captures) | Screenshot rate probe | REPORT | Share report | Nega Detection lab report
+Device: Google sdk_gphone64_x86_64
+Android: Android 14 (API 34)
+A
+FAIL  verify every scenario stored once
+   0 found
+FAIL  run every scenario
+   on screen: 11:14  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Back | Detection lab | QUICK TEST | Tap, then switch to a screen that stays still. After 5 seconds the lab picks a detailed patch of it and looks for that patch 100 times. | Quick test (100 captures) | MANUAL: 1. CAPTURE | Capture reference image | Capture test frame | MANUAL: 2. MEASURE | Match at each confidence | Repeat test (100 captures) | Screenshot rate probe | REPORT | Share report | Nega Detection lab report
+Device: Google sdk_gphone64_x86_64
+Android: Android 14 (API 34)
+
+FAIL  verify run now starts the run
+   Idle
+PASS  verify stop ends the run
+FAIL  every done
+   on screen: 11:14  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Back | Detection lab | QUICK TEST | Tap, then switch to a screen that stays still. After 5 seconds the lab picks a detailed patch of it and looks for that patch 100 times. | Quick test (100 captures) | MANUAL: 1. CAPTURE | Capture reference image | Capture test frame | MANUAL: 2. MEASURE | Match at each confidence | Repeat test (100 captures) | Screenshot rate probe | REPORT | Share report | Nega Detection lab report
+Device: Google sdk_gphone64_x86_64
+Android: Android 14 (API 34)
+
+FAIL  home for image scenario
+   on screen: 11:15  | Android System notification:  | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | Back | Detection lab | QUICK TEST | Tap, then switch to a screen that stays still. After 5 seconds the lab picks a detailed patch of it and looks for that patch 100 times. | Quick test (100 captures) | MANUAL: 1. CAPTURE | Capture reference image | Capture test frame | MANUAL: 2. MEASURE | Match at each confidence | Repeat test (100 captures) | Screenshot rate probe | REPORT | Share report | Nega Detection lab report
+Device: Google sdk_gphone64_x86_64
+Android: Android 14 (API 34)
+A
+FAIL  quick scenario row
+   on screen: 11:16  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Back | Detection lab | QUICK TEST | Tap, then switch to a screen that stays still. After 5 seconds the lab picks a detailed patch of it and looks for that patch 100 times. | Quick test (100 captures) | MANUAL: 1. CAPTURE | Capture reference image | Capture test frame | MANUAL: 2. MEASURE | Match at each confidence | Repeat test (100 captures) | Screenshot rate probe | REPORT | Share report | Nega Detection lab report
+Device: Google sdk_gphone64_x86_64
+Android: Android 14 (API 34)
+
+FAIL  wizard choices show
+   on screen: 11:17  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Back | Detection lab | QUICK TEST | Tap, then switch to a screen that stays still. After 5 seconds the lab picks a detailed patch of it and looks for that patch 100 times. | Quick test (100 captures) | MANUAL: 1. CAPTURE | Capture reference image | Capture test frame | MANUAL: 2. MEASURE | Match at each confidence | Repeat test (100 captures) | Screenshot rate probe | REPORT | Share report | Nega Detection lab report
+Device: Google sdk_gphone64_x86_64
+Android: Android 14 (API 34)
+
+FAIL  choose Tap when this appears
+   on screen: 11:17  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Back | Detection lab | QUICK TEST | Tap, then switch to a screen that stays still. After 5 seconds the lab picks a detailed patch of it and looks for that patch 100 times. | Quick test (100 captures) | MANUAL: 1. CAPTURE | Capture reference image | Capture test frame | MANUAL: 2. MEASURE | Match at each confidence | Repeat test (100 captures) | Screenshot rate probe | REPORT | Share report | Nega Detection lab report
+Device: Google sdk_gphone64_x86_64
+Android: Android 14 (API 34)
+
+FAIL  image step shows
+   on screen: 11:18  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Back | Detection lab | QUICK TEST | Tap, then switch to a screen that stays still. After 5 seconds the lab picks a detailed patch of it and looks for that patch 100 times. | Quick test (100 captures) | MANUAL: 1. CAPTURE | Capture reference image | Capture test frame | MANUAL: 2. MEASURE | Match at each confidence | Repeat test (100 captures) | Screenshot rate probe | REPORT | Share report | Nega Detection lab report
+Device: Google sdk_gphone64_x86_64
+Android: Android 14 (API 34)
+
+FAIL  start image capture
+   on screen: 11:18  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Back | Detection lab | QUICK TEST | Tap, then switch to a screen that stays still. After 5 seconds the lab picks a detailed patch of it and looks for that patch 100 times. | Quick test (100 captures) | MANUAL: 1. CAPTURE | Capture reference image | Capture test frame | MANUAL: 2. MEASURE | Match at each confidence | Repeat test (100 captures) | Screenshot rate probe | REPORT | Share report | Nega Detection lab report
+Device: Google sdk_gphone64_x86_64
+Android: Android 14 (API 34)
+
+FAIL  image scenario saved
+   on screen: 11:19  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Back | Detection lab | QUICK TEST | Tap, then switch to a screen that stays still. After 5 seconds the lab picks a detailed patch of it and looks for that patch 100 times. | Quick test (100 captures) | MANUAL: 1. CAPTURE | Capture reference image | Capture test frame | MANUAL: 2. MEASURE | Match at each confidence | Repeat test (100 captures) | Screenshot rate probe | REPORT | Share report | Nega Detection lab report
+Device: Google sdk_gphone64_x86_64
+Android: Android 14 (API 34)
+
+FAIL  verify image scenario stored once
+   0 found
+FAIL  run image scenario
+   on screen: 11:20  | Android System notification:  | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | Back | Detection lab | QUICK TEST | Tap, then switch to a screen that stays still. After 5 seconds the lab picks a detailed patch of it and looks for that patch 100 times. | Quick test (100 captures) | MANUAL: 1. CAPTURE | Capture reference image | Capture test frame | MANUAL: 2. MEASURE | Match at each confidence | Repeat test (100 captures) | Screenshot rate probe | REPORT | Share report | Nega Detection lab report
+Device: Google sdk_gphone64_x86_64
+Android: Android 14 (API 34)
+A
+resumed before: topResumedActivity=ActivityRecord{525df87 u0 com.android.settings/.homepage.SettingsHomepageActivity t11}
+resumed after: topResumedActivity=ActivityRecord{525df87 u0 com.android.settings/.homepage.SettingsHomepageActivity t11}
+FAIL  verify the run detected the image and tapped it
+   topResumedActivity=ActivityRecord{525df87 u0 com.android.settings/.homepage.SettingsHomepageActivity t11} -> topResumedActivity=ActivityRecord{525df87 u0 com.android.settings/.homepage.SettingsHomepageActivity t11}
+FAIL  image done
+   on screen: 11:21  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Back | Detection lab | QUICK TEST | Tap, then switch to a screen that stays still. After 5 seconds the lab picks a detailed patch of it and looks for that patch 100 times. | Quick test (100 captures) | MANUAL: 1. CAPTURE | Capture reference image | Capture test frame | MANUAL: 2. MEASURE | Match at each confidence | Repeat test (100 captures) | Screenshot rate probe | REPORT | Share report | Nega Detection lab report
+Device: Google sdk_gphone64_x86_64
+Android: Android 14 (API 34)
+
+FAIL  record row on home
+   on screen: 11:22  | Android System notification:  | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | Back | Detection lab | QUICK TEST | Tap, then switch to a screen that stays still. After 5 seconds the lab picks a detailed patch of it and looks for that patch 100 times. | Quick test (100 captures) | MANUAL: 1. CAPTURE | Capture reference image | Capture test frame | MANUAL: 2. MEASURE | Match at each confidence | Repeat test (100 captures) | Screenshot rate probe | REPORT | Share report | Nega Detection lab report
+Device: Google sdk_gphone64_x86_64
+Android: Android 14 (API 34)
+A
+FAIL  open recorded script
+   on screen: 11:23  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Back | Detection lab | QUICK TEST | Tap, then switch to a screen that stays still. After 5 seconds the lab picks a detailed patch of it and looks for that patch 100 times. | Quick test (100 captures) | MANUAL: 1. CAPTURE | Capture reference image | Capture test frame | MANUAL: 2. MEASURE | Match at each confidence | Repeat test (100 captures) | Screenshot rate probe | REPORT | Share report | Nega Detection lab report
+Device: Google sdk_gphone64_x86_64
+Android: Android 14 (API 34)
+
+FAIL  recorded editor shows
+   on screen: 11:23  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Back | Detection lab | QUICK TEST | Tap, then switch to a screen that stays still. After 5 seconds the lab picks a detailed patch of it and looks for that patch 100 times. | Quick test (100 captures) | MANUAL: 1. CAPTURE | Capture reference image | Capture test frame | MANUAL: 2. MEASURE | Match at each confidence | Repeat test (100 captures) | Screenshot rate probe | REPORT | Share report | Nega Detection lab report
+Device: Google sdk_gphone64_x86_64
+Android: Android 14 (API 34)
+
+FAIL  save recorded script
+   on screen: 11:24  | Android System notification:  | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | Back | Detection lab | Tap, then switch to a screen that stays still. After 5 seconds the lab picks a detailed patch of it and looks for that patch 100 times. | Quick test (100 captures) | MANUAL: 1. CAPTURE | Capture reference image | Capture test frame | MANUAL: 2. MEASURE | Match at each confidence | Repeat test (100 captures) | Screenshot rate probe | REPORT | Share report | Nega Detection lab report
+Device: Google sdk_gphone64_x86_64
+Android: Android 14 (API 34)
+App: debug
+Ref
+FAIL  recorded script saved
+   on screen: 11:25  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Back | Detection lab | Tap, then switch to a screen that stays still. After 5 seconds the lab picks a detailed patch of it and looks for that patch 100 times. | Quick test (100 captures) | MANUAL: 1. CAPTURE | Capture reference image | Capture test frame | MANUAL: 2. MEASURE | Match at each confidence | Repeat test (100 captures) | Screenshot rate probe | REPORT | Share report | Nega Detection lab report
+Device: Google sdk_gphone64_x86_64
+Android: Android 14 (API 34)
+App: debug
+Re
+FAIL  verify recorded script stored once
+   0 found
