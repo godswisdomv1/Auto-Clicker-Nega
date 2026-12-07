@@ -81,9 +81,26 @@ def matches(node, label, contains):
     return False
 
 
+def dismiss_not_responding(nodes):
+    """An emulator that is slow to boot can show a system "isn't responding" dialog. Press Wait, and carry on."""
+    if not any("isn't responding" in (n["text"] or "") for n in nodes):
+        return False
+    for node in nodes:
+        if (node["text"] or "") == "Wait":
+            adb("shell", "input", "tap", str(node["cx"]), str(node["cy"]))
+            log("dismissed a system not-responding dialog")
+            time.sleep(2)
+            return True
+    return False
+
+
 def find(label, contains=False, nodes=None, last=False):
     found = None
-    for node in nodes if nodes is not None else dump():
+    if nodes is None:
+        nodes = dump()
+        if dismiss_not_responding(nodes):
+            nodes = dump()
+    for node in nodes:
         if matches(node, label, contains):
             if not last:
                 return node
