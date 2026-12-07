@@ -365,7 +365,7 @@ def fixture_edit_test():
     step("open fixture script", lambda: tap(original["name"]))
     step("fixture editor shows", lambda: wait_for("Name"))
     shot("fixture_editor")
-    step("focus name field", lambda: tap(original["name"]))
+    step("focus name field", lambda: tap(original["name"], last=True))
     time.sleep(1)
     shot("fixture_focused")
     adb("shell", "input", "keyevent", "KEYCODE_MOVE_END")
