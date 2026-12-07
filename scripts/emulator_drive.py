@@ -459,10 +459,39 @@ def last_log(prefix):
     return lines[-1] if lines else ""
 
 
+def wait_gone(label, timeout=30):
+    end = time.time() + timeout
+    while time.time() < end:
+        if not find(label):
+            return True
+        time.sleep(1)
+    return False
+
+
+def go_home():
+    """Brings the app to the front and backs out of whatever screen it is on, until Home shows."""
+    adb("shell", "am", "start", "-n", MAIN)
+    time.sleep(2)
+    for _ in range(6):
+        if find("Open floating panel"):
+            return True
+        adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        time.sleep(1.5)
+    return bool(find("Open floating panel"))
+
+
+def open_row(label, expect):
+    """Taps a Home row and checks the screen it should open. Retries from Home if a layout shift hit another row."""
+    for _ in range(3):
+        if tap(label, timeout=15) and wait_for(expect, timeout=10):
+            return True
+        go_home()
+    return False
+
+
 def wizard_capture(start_label, box):
     """Starts a wizard capture, switches to Settings during the countdown, drags a box and confirms it."""
-    step("quick scenario row", lambda: tap("Quick scenario"))
-    step("wizard choices show", lambda: wait_for("What should it do?"))
+    step("open the wizard", lambda: open_row("Quick scenario", "What should it do?"))
     step(f"choose {start_label}", lambda: tap(start_label))
 
 
@@ -494,10 +523,10 @@ def service_tests():
     verify("service still connected after screen reading", "Failure" not in second and second != "", second)
     bcast("nega.PANEL_HIDE")
     time.sleep(2)
+    step("home is settled with the service on", lambda: go_home() and wait_gone("Turn on"))
 
     # Tap every N milliseconds: 750 ms, on the middle of a box dragged over Settings.
-    adb("shell", "am", "start", "-n", MAIN)
-    step("home for every scenario", lambda: wait_for("Quick scenario"))
+    step("home for every scenario", go_home)
     wizard_capture("Tap every N milliseconds", None)
     step("every step shows", lambda: wait_for("Milliseconds between taps"))
     step("focus interval", lambda: tap("1000", last=True))
@@ -584,7 +613,7 @@ def service_tests():
     time.sleep(3)
     bcast("nega.PANEL_HIDE")
     time.sleep(2)
-    adb("shell", "am", "start", "-n", MAIN)
+    step("home for the recorded script", go_home)
     step("record row on home", lambda: wait_for("Script from the floating panel"))
     shot("record_home_row")
     step("open recorded script", lambda: tap("Script from the floating panel"))
