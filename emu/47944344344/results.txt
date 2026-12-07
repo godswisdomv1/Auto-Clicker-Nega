@@ -1,0 +1,65 @@
+14 / Physical size: 1080x2400
+Performing Streamed Install
+Success
+PASS  welcome shows
+PASS  continue
+PASS  disclosure shows
+PASS  agree
+PASS  enable step shows
+PASS  later
+PASS  home shows
+PASS  verify service connected before screen reading
+PASS  verify service still connected after screen reading
+PASS  home is settled with the service on
+PASS  home for every scenario
+FAIL  open the wizard
+   on screen: 11:30  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Nega | Accessibility service | Turned on but not running. Turn it off and on again in accessibility settings. | Open accessibility settings | Open floating panel | Place taps and targets over any app | New script | Build one step by step | New Smart script | React to what appears on screen | Quick scenario | A working automation in under a minute | Detection lab | Measure detection and capture speed on this phone | YOUR SCRIPTS | No scripts yet | Open the floating panel and place 
+FAIL  choose Tap every N milliseconds
+   on screen: 11:31  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Nega | Accessibility service | Turned on but not running. Turn it off and on again in accessibility settings. | Open accessibility settings | Open floating panel | Place taps and targets over any app | New script | Build one step by step | New Smart script | React to what appears on screen | Quick scenario | A working automation in under a minute | Detection lab | Measure detection and capture speed on this phone | YOUR SCRIPTS | No scripts yet | Open the floating panel and place 
+FAIL  every step shows
+   on screen: 11:31  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Nega | Accessibility service | Turned on but not running. Turn it off and on again in accessibility settings. | Open accessibility settings | Open floating panel | Place taps and targets over any app | New script | Build one step by step | New Smart script | React to what appears on screen | Quick scenario | A working automation in under a minute | Detection lab | Measure detection and capture speed on this phone | YOUR SCRIPTS | No scripts yet | Open the floating panel and place 
+FAIL  focus interval
+   on screen: 11:32  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Nega | Accessibility service | Turned on but not running. Turn it off and on again in accessibility settings. | Open accessibility settings | Open floating panel | Place taps and targets over any app | New script | Build one step by step | New Smart script | React to what appears on screen | Quick scenario | A working automation in under a minute | Detection lab | Measure detection and capture speed on this phone | YOUR SCRIPTS | No scripts yet | Open the floating panel and place 
+FAIL  start every capture
+   on screen: 11:33  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Nega | Accessibility service | Turned on but not running. Turn it off and on again in accessibility settings. | Open accessibility settings | Open floating panel | Place taps and targets over any app | New script | Build one step by step | New Smart script | React to what appears on screen | Quick scenario | A working automation in under a minute | Detection lab | Measure detection and capture speed on this phone | YOUR SCRIPTS | No scripts yet | Open the floating panel and place 
+FAIL  every scenario saved
+   on screen: 11:34  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Nega | Accessibility service | Turned on but not running. Turn it off and on again in accessibility settings. | Open accessibility settings | Open floating panel | Place taps and targets over any app | New script | Build one step by step | New Smart script | React to what appears on screen | Quick scenario | A working automation in under a minute | Detection lab | Measure detection and capture speed on this phone | YOUR SCRIPTS | No scripts yet | Open the floating panel and place 
+FAIL  verify every scenario stored once
+   0 found
+FAIL  run every scenario
+   on screen: 11:34  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Nega | Accessibility service | Turned on but not running. Turn it off and on again in accessibility settings. | Open accessibility settings | Open floating panel | Place taps and targets over any app | New script | Build one step by step | New Smart script | React to what appears on screen | Quick scenario | A working automation in under a minute | Detection lab | Measure detection and capture speed on this phone | YOUR SCRIPTS | No scripts yet | Open the floating panel and place 
+FAIL  verify run now starts the run
+   Idle
+PASS  verify stop ends the run
+FAIL  every done
+   on screen: 11:35  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Nega | Accessibility service | Turned on but not running. Turn it off and on again in accessibility settings. | Open accessibility settings | Open floating panel | Place taps and targets over any app | New script | Build one step by step | New Smart script | React to what appears on screen | Quick scenario | A working automation in under a minute | Detection lab | Measure detection and capture speed on this phone | YOUR SCRIPTS | No scripts yet | Open the floating panel and place 
+PASS  home for image scenario
+FAIL  open the wizard
+   on screen: 11:36  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Nega | Accessibility service | Turned on but not running. Turn it off and on again in accessibility settings. | Open accessibility settings | Open floating panel | Place taps and targets over any app | New script | Build one step by step | New Smart script | React to what appears on screen | Quick scenario | A working automation in under a minute | Detection lab | Measure detection and capture speed on this phone | YOUR SCRIPTS | No scripts yet | Open the floating panel and place 
+FAIL  choose Tap when this appears
+   on screen: 11:37  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Nega | Accessibility service | Turned on but not running. Turn it off and on again in accessibility settings. | Open accessibility settings | Open floating panel | Place taps and targets over any app | New script | Build one step by step | New Smart script | React to what appears on screen | Quick scenario | A working automation in under a minute | Detection lab | Measure detection and capture speed on this phone | YOUR SCRIPTS | No scripts yet | Open the floating panel and place 
+FAIL  image step shows
+   on screen: 11:37  | Android System notification:  | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | Nega | Accessibility service | Turned on but not running. Turn it off and on again in accessibility settings. | Open accessibility settings | Open floating panel | Place taps and targets over any app | New script | Build one step by step | New Smart script | React to what appears on screen | Quick scenario | A working automation in under a minute | Detection lab | Measure detection and capture speed on this phone | YOUR SCRIPTS | No scripts yet | Open the floating panel and place a
+FAIL  start image capture
+   on screen: 11:38  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Nega | Accessibility service | Turned on but not running. Turn it off and on again in accessibility settings. | Open accessibility settings | Open floating panel | Place taps and targets over any app | New script | Build one step by step | New Smart script | React to what appears on screen | Quick scenario | A working automation in under a minute | Detection lab | Measure detection and capture speed on this phone | YOUR SCRIPTS | No scripts yet | Open the floating panel and place 
+FAIL  image scenario saved
+   on screen: 11:39  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Nega | Accessibility service | Turned on but not running. Turn it off and on again in accessibility settings. | Open accessibility settings | Open floating panel | Place taps and targets over any app | New script | Build one step by step | New Smart script | React to what appears on screen | Quick scenario | A working automation in under a minute | Detection lab | Measure detection and capture speed on this phone | YOUR SCRIPTS | No scripts yet | Open the floating panel and place 
+FAIL  verify image scenario stored once
+   0 found
+FAIL  run image scenario
+   on screen: 11:40  | Android System notification:  | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | Nega | Accessibility service | Turned on but not running. Turn it off and on again in accessibility settings. | Open accessibility settings | Open floating panel | Place taps and targets over any app | New script | Build one step by step | New Smart script | React to what appears on screen | Quick scenario | A working automation in under a minute | Detection lab | Measure detection and capture speed on this phone | YOUR SCRIPTS | No scripts yet | Open the floating panel and place a
+resumed before: topResumedActivity=ActivityRecord{8ac6af4 u0 com.android.settings/.homepage.SettingsHomepageActivity t11}
+resumed after: topResumedActivity=ActivityRecord{8ac6af4 u0 com.android.settings/.homepage.SettingsHomepageActivity t11}
+FAIL  verify the run detected the image and tapped it
+   topResumedActivity=ActivityRecord{8ac6af4 u0 com.android.settings/.homepage.SettingsHomepageActivity t11} -> topResumedActivity=ActivityRecord{8ac6af4 u0 com.android.settings/.homepage.SettingsHomepageActivity t11}
+FAIL  image done
+   on screen: 11:41  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Nega | Accessibility service | Turned on but not running. Turn it off and on again in accessibility settings. | Open accessibility settings | Open floating panel | Place taps and targets over any app | New script | Build one step by step | New Smart script | React to what appears on screen | Quick scenario | A working automation in under a minute | Detection lab | Measure detection and capture speed on this phone | YOUR SCRIPTS | No scripts yet | Open the floating panel and place 
+PASS  home for the recorded script
+PASS  record row on home
+PASS  open recorded script
+PASS  recorded editor shows
+PASS  save recorded script
+FAIL  recorded script saved
+   on screen: 11:42  | Android System notification:  | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | Back | New script | Name | My script | Stop after | Decrease | No limit | Increase | Countdown | Decrease | 3 s | Increase | Start in | Start now | Search rate | Auto | Fast | Battery saver | EVENTS | No events yet. An event watches the screen and acts when its conditions hold. | Add an event | Save
+FAIL  verify recorded script stored once
+   0 found
