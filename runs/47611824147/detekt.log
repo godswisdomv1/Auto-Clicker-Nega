@@ -1,3 +1,0 @@
-/home/runner/work/Auto-Clicker-Nega/Auto-Clicker-Nega/app/src/main/kotlin/com/zdmgold/autoclickernega/service/overlay/OverlayHost.kt:43:18: The constructor(service: AccessibilityService, scope: CoroutineScope, engine: ServiceBridge, frames: ScreenshotFrameSource, drafts: DraftStore, gestures: GesturePort, log: DetectionLog, clock: Clock, metrics: ScreenMetrics, startRun: () -> Unit, onPanelMoved: (Point) -> Unit, dark: Boolean) has too many parameters. The current threshold is set to 12. [LongParameterList]
-
-Analysis failed with 1 weighted issues.
