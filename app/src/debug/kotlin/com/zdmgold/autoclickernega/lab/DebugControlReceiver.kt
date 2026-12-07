@@ -3,12 +3,14 @@ package com.zdmgold.autoclickernega.lab
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.util.Base64
 import android.util.Log
 import com.zdmgold.autoclickernega.AppGraph
 import com.zdmgold.autoclickernega.NegaApp
 import com.zdmgold.autoclickernega.core.model.Rect
 import com.zdmgold.autoclickernega.core.port.RunRequest
 import com.zdmgold.autoclickernega.core.result.Outcome
+import com.zdmgold.autoclickernega.core.script.LibraryImporter
 import com.zdmgold.autoclickernega.core.script.ScriptCodec
 import com.zdmgold.autoclickernega.platform.display.DisplayInfo
 import com.zdmgold.autoclickernega.service.ScriptSession
@@ -100,6 +102,10 @@ class DebugControlReceiver : BroadcastReceiver() {
                 dump(context, graph)
             }
 
+            IMPORT -> {
+                importScript(graph, intent.getStringExtra("b64").orEmpty())
+            }
+
             RECORD_START -> {
                 say("record start: ${graph.overlay.startRecording()}")
             }
@@ -147,6 +153,20 @@ class DebugControlReceiver : BroadcastReceiver() {
         }
     }
 
+    /** Imports a script given as base64 JSON, through the same importer the app uses. */
+    private fun importScript(
+        graph: AppGraph,
+        encoded: String,
+    ) {
+        CoroutineScope(Dispatchers.Default).launch {
+            val bytes = Base64.decode(encoded, Base64.DEFAULT)
+            when (val imported = LibraryImporter.importInto(bytes, graph.scripts, graph.templates)) {
+                is Outcome.Failure -> say("import: failed ${imported.error}")
+                is Outcome.Success -> say("import: ok ${imported.value.name}")
+            }
+        }
+    }
+
     private fun run(
         context: Context,
         graph: AppGraph,
@@ -181,6 +201,7 @@ class DebugControlReceiver : BroadcastReceiver() {
         const val PANEL = "nega.PANEL"
         const val STOP = "nega.STOP"
         const val DUMP = "nega.DUMP"
+        const val IMPORT = "nega.IMPORT"
         const val RECORD_START = "nega.RECORD_START"
         const val RECORD_STOP = "nega.RECORD_STOP"
         const val RUN = "nega.RUN"

@@ -7,6 +7,7 @@ harness stops using it. From then on it sends debug broadcasts (see DebugControl
 reads the results from logcat. Everything lands in the output folder. A failed step is logged and the run carries
 on, so one run shows as much as possible.
 """
+import base64
 import json
 import os
 import re
@@ -208,56 +209,206 @@ def pick(scripts, mode, name):
     return [s for s in scripts if s.get("mode") == mode and s.get("name") == name]
 
 
-def verify_simple():
-    found = pick(dump_scripts(), "simple", "My script")
-    verify("simple script stored once", len(found) == 1, f"{len(found)} found")
-    if len(found) != 1:
-        return
-    script = found[0]
+def checks_simple(script):
     steps = script.get("steps", [])
-    verify("simple schema and screen", script.get("schema") == 1 and script["screen"]["w"] > 0, script.get("screen"))
-    verify("simple step types", [s.get("type") for s in steps] == ["tap", "wait"], steps)
+    out = [
+        ("simple schema and screen", script.get("schema") == 1 and script.get("screen", {}).get("w", 0) > 0, script.get("screen")),
+        ("simple step types", [s.get("type") for s in steps] == ["tap", "wait"], steps),
+    ]
     if len(steps) == 2:
-        verify("simple tap has coordinates", isinstance(steps[0].get("x"), int) and isinstance(steps[0].get("y"), int), steps[0])
-        verify("simple wait is one second", steps[1].get("ms") == 1000, steps[1])
+        out.append(("simple tap has coordinates", isinstance(steps[0].get("x"), int) and isinstance(steps[0].get("y"), int), steps[0]))
+        out.append(("simple wait is one second", steps[1].get("ms") == 1000, steps[1]))
+    return out
+
+
+def checks_smart(script):
+    events = script.get("events", [])
+    out = [("smart has one event", len(events) == 1, events)]
+    if len(events) == 1:
+        when = events[0].get("when", {})
+        out.append(("smart conditions are two timers", [i.get("type") for i in when.get("items", [])] == ["timer", "timer"], when))
+        out.append(("smart conditions combine with AND", when.get("op") == "AND", when))
+        out.append(("smart action is stop", [a.get("type") for a in events[0].get("do", [])] == ["stop"], events[0].get("do")))
+    return out
+
+
+def checks_pasted(script):
+    steps = script.get("steps", [])
+    ok = len(steps) == 1 and steps[0].get("type") == "tap" and steps[0].get("x") == 10 and steps[0].get("y") == 20
+    return [("pasted tap is at 10, 20", ok, steps)]
+
+
+def checks_wizard_text(script):
+    events = script.get("events", [])
+    items = events[0].get("when", {}).get("items", []) if events else []
+    actions = events[0].get("do", []) if events else []
+    return [
+        ("wizard condition is the typed text", len(items) == 1 and items[0].get("type") == "text" and items[0].get("text") == "Collect", items),
+        ("wizard text language is set", bool(items) and bool(items[0].get("lang")), items),
+        ("wizard action taps the match", len(actions) == 1 and actions[0].get("type") == "tap" and actions[0].get("at") == "match", actions),
+    ]
+
+
+SCRIPT_CHECKS = {
+    "simple": ("simple", "My script", checks_simple),
+    "smart": ("smart", "My script", checks_smart),
+    "pasted": ("simple", "Pasted", checks_pasted),
+    "wizard": ("smart", "Tap when text appears", checks_wizard_text),
+}
+
+
+def verify_script(key):
+    mode, name, checks = SCRIPT_CHECKS[key]
+    found = pick(dump_scripts(), mode, name)
+    verify(f"{key} script stored once", len(found) == 1, f"{len(found)} found")
+    if len(found) == 1:
+        for label, ok, detail in checks(found[0]):
+            verify(label, ok, detail)
+
+
+def verify_simple():
+    verify_script("simple")
 
 
 def verify_smart():
-    found = pick(dump_scripts(), "smart", "My script")
-    verify("smart script stored once", len(found) == 1, f"{len(found)} found")
-    if len(found) != 1:
-        return
-    events = found[0].get("events", [])
-    verify("smart has one event", len(events) == 1, events)
-    if len(events) != 1:
-        return
-    when = events[0].get("when", {})
-    items = when.get("items", [])
-    verify("smart conditions are two timers", [i.get("type") for i in items] == ["timer", "timer"], items)
-    verify("smart conditions combine with AND", when.get("op") == "AND", when)
-    verify("smart action is stop", [a.get("type") for a in events[0].get("do", [])] == ["stop"], events[0].get("do"))
+    verify_script("smart")
 
 
 def verify_pasted():
-    found = pick(dump_scripts(), "simple", "Pasted")
-    verify("pasted script stored once", len(found) == 1, f"{len(found)} found")
-    if len(found) == 1:
-        steps = found[0].get("steps", [])
-        ok = len(steps) == 1 and steps[0].get("type") == "tap" and steps[0].get("x") == 10 and steps[0].get("y") == 20
-        verify("pasted tap is at 10, 20", ok, steps)
+    verify_script("pasted")
 
 
 def verify_wizard_text():
-    found = pick(dump_scripts(), "smart", "Tap when text appears")
-    verify("wizard script stored once", len(found) == 1, f"{len(found)} found")
-    if len(found) != 1:
+    verify_script("wizard")
+
+
+GOOD_SIMPLE = {"schema": 1, "mode": "simple", "name": "My script", "screen": {"w": 1080, "h": 2400, "density": 420},
+               "steps": [{"type": "tap", "x": 1, "y": 2}, {"type": "wait", "ms": 1000}]}
+GOOD_SMART = {"schema": 1, "mode": "smart", "name": "My script", "events": [
+    {"when": {"op": "AND", "items": [{"type": "timer"}, {"type": "timer"}]}, "do": [{"type": "stop"}]}]}
+GOOD_PASTED = {"steps": [{"type": "tap", "x": 10, "y": 20}]}
+GOOD_WIZARD = {"events": [{"when": {"items": [{"type": "text", "text": "Collect", "lang": "en"}]},
+                           "do": [{"type": "tap", "at": "match"}]}]}
+
+
+def mutated(good, path, value):
+    copy = json.loads(json.dumps(good))
+    target = copy
+    for key in path[:-1]:
+        target = target[key]
+    target[path[-1]] = value
+    return copy
+
+
+def controls():
+    """The checks must pass on correct data and catch each wrong value, or they prove nothing."""
+    cases = [
+        ("simple", checks_simple, GOOD_SIMPLE, [
+            ("a wrong wait", ["steps", 1, "ms"], 999), ("a wrong step type", ["steps", 0, "type"], "swipe"),
+            ("coordinates as text", ["steps", 0, "x"], "1"), ("a wrong schema", ["schema"], 2)]),
+        ("smart", checks_smart, GOOD_SMART, [
+            ("a wrong condition type", ["events", 0, "when", "items", 1, "type"], "image"),
+            ("a wrong operator", ["events", 0, "when", "op"], "OR"), ("a wrong action", ["events", 0, "do", 0, "type"], "tap")]),
+        ("pasted", checks_pasted, GOOD_PASTED, [("a wrong x", ["steps", 0, "x"], 11), ("a wrong y", ["steps", 0, "y"], 21)]),
+        ("wizard", checks_wizard_text, GOOD_WIZARD, [
+            ("wrong typed text", ["events", 0, "when", "items", 0, "text"], "Collec"),
+            ("a missing language", ["events", 0, "when", "items", 0, "lang"], ""),
+            ("an action not at the match", ["events", 0, "do", 0, "at"], "point")]),
+    ]
+    for name, checks, good, wrongs in cases:
+        verify(f"control: correct {name} data passes every check", all(ok for _, ok, _ in checks(good)), checks(good))
+        for label, path, value in wrongs:
+            caught = not all(ok for _, ok, _ in checks(mutated(good, path, value)))
+            verify(f"control: {name} check catches {label}", caught, "the check accepted wrong data")
+
+
+FIXTURE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "contract", "fixtures", "valid", "smart_all_conditions.json")
+
+
+def strip_name(script):
+    """A script without its name, so what the editor left alone can be compared exactly."""
+    return {key: value for key, value in script.items() if key not in ("name", "updatedAt")}
+
+
+def checks_fixture(script, original):
+    events = script.get("events", [])
+    wanted = original["events"]
+    out = [("fixture events keep their ids and order", [e.get("id") for e in events] == [e["id"] for e in wanted], events)]
+    for event, want in zip(events, wanted):
+        tag = want["id"]
+        out.append((f"fixture {tag} conditions", [i.get("type") for i in event["when"]["items"]] == [i["type"] for i in want["when"]["items"]], event["when"]))
+        out.append((f"fixture {tag} operator", event["when"].get("op") == want["when"]["op"], event["when"]))
+        out.append((f"fixture {tag} actions", [a.get("type") for a in event["do"]] == [a["type"] for a in want["do"]], event["do"]))
+        out.append((f"fixture {tag} priority and cooldown", event.get("priority") == want.get("priority") and event.get("cooldownMs") == want.get("cooldownMs"), event))
+    out.append(("fixture counters survive", [c.get("id") for c in script.get("counters", [])] == [c["id"] for c in original["counters"]], script.get("counters")))
+    out.append(("fixture template reference survives", list(script.get("templates", {})) == list(original["templates"]), script.get("templates")))
+    return out
+
+
+def fixture_edit_test():
+    """Imports a script with every condition and action kind, edits it in the editor, and reads it back."""
+    original = json.load(open(FIXTURE))
+    payload = base64.b64encode(json.dumps(original).encode()).decode()
+    bcast("nega.IMPORT", "--es", "b64", payload)
+    time.sleep(4)
+    imported = [line for line in lab_lines().splitlines() if "import: ok" in line or "import: failed" in line]
+    verify("fixture imported", any("import: ok" in line for line in imported), imported[-1:] or "no import line")
+    before = pick(dump_scripts(), "smart", original["name"])
+    verify("fixture stored once", len(before) == 1, f"{len(before)} found")
+    if len(before) != 1:
         return
-    events = found[0].get("events", [])
-    items = events[0].get("when", {}).get("items", []) if events else []
-    verify("wizard condition is the typed text", len(items) == 1 and items[0].get("type") == "text" and items[0].get("text") == "Collect", items)
-    verify("wizard text language is set", bool(items) and bool(items[0].get("lang")), items)
-    actions = events[0].get("do", []) if events else []
-    verify("wizard action taps the match", len(actions) == 1 and actions[0].get("type") == "tap" and actions[0].get("at") == "match", actions)
+    for label, ok, detail in checks_fixture(before[0], original):
+        verify(label, ok, detail)
+
+    adb("shell", "am", "start", "-n", MAIN)
+    step("fixture row on home", lambda: wait_for(original["name"]))
+    step("open fixture script", lambda: tap(original["name"]))
+    step("fixture editor shows", lambda: wait_for("Name"))
+    shot("fixture_editor")
+    step("focus name field", lambda: tap(original["name"]))
+    time.sleep(1)
+    adb("shell", "input", "keyevent", "KEYCODE_MOVE_END")
+    adb("shell", "input", "keyevent", *(["KEYCODE_DEL"] * (len(original["name"]) + 4)))
+    adb("shell", "input", "text", "Edited%sfixture")
+    time.sleep(1)
+    adb("shell", "input", "keyevent", "KEYCODE_BACK")
+    time.sleep(1)
+    step("move second event up", lambda: tap("Move up", scroll=True, last=True))
+    shot("fixture_after_edit")
+    step("fixture save", lambda: tap("Save", scroll=True))
+    step("fixture saved banner", lambda: wait_for("Saved"))
+
+    after_all = dump_scripts()
+    after = pick(after_all, "smart", "Edited fixture")
+    verify("edited script stored once under the new name", len(after) == 1, f"{len(after)} found")
+    verify("old name is gone, so it was updated not copied", not pick(after_all, "smart", original["name"]), original["name"])
+    if len(after) != 1:
+        return
+    by_id_before = {e["id"]: e for e in before[0]["events"]}
+    by_id_after = {e["id"]: e for e in after[0]["events"]}
+    verify("same events after the edit", set(by_id_before) == set(by_id_after), list(by_id_after))
+    for event_id, event in by_id_after.items():
+        same = event.get("when") == by_id_before[event_id].get("when") and event.get("do") == by_id_before[event_id].get("do")
+        verify(f"event {event_id} conditions and actions unchanged by the edit", same, event)
+    verify("counters unchanged by the edit", after[0].get("counters") == before[0].get("counters"), after[0].get("counters"))
+    verify("templates unchanged by the edit", after[0].get("templates") == before[0].get("templates"), after[0].get("templates"))
+    verify("run settings unchanged by the edit", after[0].get("run") == before[0].get("run"), after[0].get("run"))
+    order = [e["id"] for e in sorted(after[0]["events"], key=lambda e: e.get("priority", 0))]
+    verify("second event now has the higher priority", order == ["e2", "e1"], order)
+
+    step("back from edited fixture", lambda: tap("Back"))
+    step("edited fixture on home", lambda: wait_for("Edited fixture"))
+    step("reopen edited fixture", lambda: tap("Edited fixture"))
+    step("delete script", lambda: tap("Delete", scroll=True))
+    step("delete confirm", lambda: wait_for("Delete this script?"))
+    step("confirm delete", lambda: tap("Delete", last=True))
+    step("undo offered", lambda: wait_for("Undo"))
+    verify("deleted script is gone from storage", not pick(dump_scripts(), "smart", "Edited fixture"), "still stored")
+    step("undo delete", lambda: tap("Undo"))
+    restored = pick(dump_scripts(), "smart", "Edited fixture")
+    verify("undo restores the script", len(restored) == 1, f"{len(restored)} found")
+    if len(restored) == 1:
+        verify("undo restores it unchanged", strip_name(restored[0]).get("events") == strip_name(after[0]).get("events"), "events differ")
 
 
 def record_test():
@@ -467,6 +618,8 @@ def main():
     step("scenario on home", lambda: wait_for("Tap when text appears"))
     shot("home_with_scenario")
     verify_wizard_text()
+    controls()
+    fixture_edit_test()
     if os.environ.get("EMU_EDITOR_ONLY") == "1":
         log("editor-only run: stopping before the lab")
         return
