@@ -1,0 +1,192 @@
+14 / Physical size: 1080x2400
+Performing Streamed Install
+Success
+FAIL  welcome shows
+   on screen: 12:53  | Android System notification:  | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  continue
+   on screen: 12:53  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  disclosure shows
+   on screen: 12:54  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  agree
+   on screen: 12:55  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  enable step shows
+   on screen: 12:55  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  later
+   on screen: 12:56  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  home shows
+   on screen: 12:57  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  new script row
+   on screen: 12:57  | Android System notification:  | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  editor shows
+   on screen: 12:58  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  add step 1
+   on screen: 12:58  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  kind sheet
+   on screen: 12:59  | Android System notification:  | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  pick tap
+   on screen: 1:00  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  tap step listed
+   on screen: 1:00  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  add step 2
+   on screen: 1:01  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  kind sheet again
+   on screen: 1:02  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+PASS  pick wait
+FAIL  wait step listed
+   on screen: 1:03  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  open the start-in sheet
+   on screen: 1:03  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  start-in sheet shows
+   on screen: 1:04  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  save
+   on screen: 1:04  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  saved banner
+   on screen: 1:05  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  back to home
+   on screen: 1:06  | Android System notification:  | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  script listed on home
+   on screen: 1:06  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  verify simple script stored once
+   0 found
+FAIL  new smart row
+   on screen: 1:07  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  smart editor shows
+   on screen: 1:08  | Android System notification:  | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  add event
+   on screen: 1:08  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  event sheet shows
+   on screen: 1:09  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  add condition
+   on screen: 1:10  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  condition kinds
+   on screen: 1:10  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  pick timer
+   on screen: 1:11  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  timer form shows
+   on screen: 1:12  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  condition done
+   on screen: 1:12  | Android System notification:  | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  event sheet with condition
+   on screen: 1:13  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  add action
+   on screen: 1:14  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  action kinds
+   on screen: 1:14  | Android System notification:  | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  pick stop
+   on screen: 1:15  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  action done
+   on screen: 1:15  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  event done
+   on screen: 1:16  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  event listed
+   on screen: 1:17  | Android System notification:  | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  smart save
+   on screen: 1:17  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  smart saved banner
+   on screen: 1:18  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  smart back to home
+   on screen: 1:19  | Android System notification:  | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  smart listed on home
+   on screen: 1:19  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  verify smart script stored once
+   0 found
+FAIL  open import sheet
+   on screen: 1:20  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  import sheet shows
+   on screen: 1:21  | Android System notification:  | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  focus paste field
+   on screen: 1:22  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  import pasted text
+   on screen: 1:22  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  pasted import banner
+   on screen: 1:24  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  verify pasted script stored once
+   0 found
+FAIL  open pasted script
+   on screen: 1:25  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  pasted editor shows
+   on screen: 1:25  | Android System notification:  | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  tap export
+   on screen: 1:26  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  share sheet shows
+   on screen: 1:27  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  back from pasted editor
+   on screen: 1:27  | Android System notification:  | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  home again
+   on screen: 1:28  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  open smart script
+   on screen: 1:29  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  smart script reopens
+   on screen: 1:29  | Android System notification:  | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  back from smart script
+   on screen: 1:30  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  home after smart
+   on screen: 1:31  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  open wizard
+   on screen: 1:31  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  wizard choices
+   on screen: 1:32  | Android System notification:  | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  choose text scenario
+   on screen: 1:32  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  text step shows
+   on screen: 1:33  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  focus text field
+   on screen: 1:34  | Android System notification:  | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  save scenario
+   on screen: 1:34  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  scenario saved
+   on screen: 1:35  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  wizard done
+   on screen: 1:36  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  scenario on home
+   on screen: 1:36  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  verify wizard script stored once
+   0 found
+PASS  verify control: correct simple data passes every check
+PASS  verify control: simple check catches a wrong wait
+PASS  verify control: simple check catches a wrong step type
+PASS  verify control: simple check catches coordinates as text
+PASS  verify control: simple check catches a wrong schema
+PASS  verify control: correct smart data passes every check
+PASS  verify control: smart check catches a wrong condition type
+PASS  verify control: smart check catches a wrong operator
+PASS  verify control: smart check catches a wrong action
+PASS  verify control: correct pasted data passes every check
+PASS  verify control: pasted check catches a wrong x
+PASS  verify control: pasted check catches a wrong y
+PASS  verify control: correct wizard data passes every check
+PASS  verify control: wizard check catches wrong typed text
+PASS  verify control: wizard check catches a missing language
+PASS  verify control: wizard check catches an action not at the match
+PASS  verify fixture imported
+PASS  verify fixture stored once
+PASS  verify fixture events keep their ids and order
+PASS  verify fixture e1 conditions
+PASS  verify fixture e1 operator
+PASS  verify fixture e1 actions
+PASS  verify fixture e1 priority and cooldown
+PASS  verify fixture e2 conditions
+PASS  verify fixture e2 operator
+PASS  verify fixture e2 actions
+PASS  verify fixture e2 priority and cooldown
+PASS  verify fixture counters survive
+PASS  verify fixture template reference survives
+FAIL  fixture row on home
+   on screen: 1:37  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  open fixture script
+   on screen: 1:38  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  fixture editor shows
+   on screen: 1:39  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  focus name field
+   on screen: 1:39  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Pixel Launcher isn't responding | Close app | Wait
+FAIL  move second event up
+   on screen: 1:40  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Nega | Tap, swipe and wait on autopilot | Nega taps and swipes for you, and can watch the screen and act when it sees an image, text or colour you chose. It works over any app and needs no root. | Continue
+FAIL  fixture save
+   on screen: 1:40  | Android System notification:  | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | Nega | Tap, swipe and wait on autopilot | Nega taps and swipes for you, and can watch the screen and act when it sees an image, text or colour you chose. It works over any app and needs no root. | Continue
+FAIL  fixture saved banner
+   on screen: 1:41  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Nega | Tap, swipe and wait on autopilot | Nega taps and swipes for you, and can watch the screen and act when it sees an image, text or colour you chose. It works over any app and needs no root. | Continue
+FAIL  verify edited script stored once under the new name
+   0 found
+FAIL  verify old name is gone, so it was updated not copied
+   Fixture
+editor-only run: stopping before the lab
