@@ -392,6 +392,9 @@ def fixture_edit_test():
     shot("fixture_cleared")
     adb("shell", "input", "text", "Edited%sfixture")
     time.sleep(1)
+    if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
+        adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        time.sleep(1)
     shot("fixture_renamed")
     step("move second event up", lambda: tap("Move up", scroll=True, last=True))
     shot("fixture_after_edit")
