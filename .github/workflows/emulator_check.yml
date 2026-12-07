@@ -3,6 +3,10 @@ name: emulator_check
 on:
   workflow_dispatch:
     inputs:
+      service_only:
+        description: "Switch the service on, then run the service-on tests only"
+        type: boolean
+        default: false
       record_only:
         description: "Switch the service on, record over Settings, then stop"
         type: boolean
@@ -42,6 +46,7 @@ jobs:
         env:
           EMU_EDITOR_ONLY: ${{ inputs.editor_only && '1' || '0' }}
           EMU_RECORD_ONLY: ${{ inputs.record_only && '1' || '0' }}
+          EMU_SERVICE_ONLY: ${{ inputs.service_only && '1' || '0' }}
         uses: reactivecircus/android-emulator-runner@v2.38.0
         with:
           api-level: 34

@@ -98,6 +98,14 @@ class DebugControlReceiver : BroadcastReceiver() {
                 say("panel: ${graph.overlay.showPanel()}")
             }
 
+            STATE -> {
+                say("state: ${graph.engine.state.value}")
+            }
+
+            PANEL_HIDE -> {
+                say("panel hide: ${graph.overlay.hidePanel()}")
+            }
+
             DUMP -> {
                 dump(context, graph)
             }
@@ -201,6 +209,8 @@ class DebugControlReceiver : BroadcastReceiver() {
         const val PANEL = "nega.PANEL"
         const val STOP = "nega.STOP"
         const val DUMP = "nega.DUMP"
+        const val STATE = "nega.STATE"
+        const val PANEL_HIDE = "nega.PANEL_HIDE"
         const val IMPORT = "nega.IMPORT"
         const val RECORD_START = "nega.RECORD_START"
         const val RECORD_STOP = "nega.RECORD_STOP"

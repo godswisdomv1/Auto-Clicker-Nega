@@ -434,6 +434,174 @@ def fixture_edit_test():
         verify("undo restores it unchanged", strip_name(restored[0]).get("events") == strip_name(after[0]).get("events"), "events differ")
 
 
+def resumed():
+    for line in adb("shell", "dumpsys", "activity", "activities").splitlines():
+        if "topResumedActivity" in line or "mResumedActivity" in line:
+            return line.strip()
+    return ""
+
+
+def engine_state():
+    bcast("nega.STATE")
+    time.sleep(2)
+    lines = [line for line in lab_lines().splitlines() if "NegaLab" in line and " state: " in line]
+    return lines[-1].split(" state: ")[-1].strip() if lines else ""
+
+
+def enable_service():
+    adb("shell", "settings", "put", "secure", "enabled_accessibility_services", SERVICE)
+    adb("shell", "settings", "put", "secure", "accessibility_enabled", "1")
+    time.sleep(10)
+
+
+def last_log(prefix):
+    lines = [line.split("NegaLab:")[-1].strip() for line in lab_lines().splitlines() if f" {prefix}" in line]
+    return lines[-1] if lines else ""
+
+
+def wizard_capture(start_label, box):
+    """Starts a wizard capture, switches to Settings during the countdown, drags a box and confirms it."""
+    step("quick scenario row", lambda: tap("Quick scenario"))
+    step("wizard choices show", lambda: wait_for("What should it do?"))
+    step(f"choose {start_label}", lambda: tap(start_label))
+
+
+def drag_crop(box, tag):
+    adb("shell", "am", "force-stop", "com.android.settings")
+    adb("shell", "am", "start", "-a", "android.settings.SETTINGS")
+    time.sleep(8)
+    shot(f"{tag}_crop_overlay")
+    adb("shell", "input", "swipe", *[str(v) for v in box], "600")
+    time.sleep(1)
+    adb("shell", "input", "tap", "943", "2200")
+    time.sleep(3)
+    shot(f"{tag}_crop_confirmed")
+
+
+def service_tests():
+    """Everything that needs the accessibility service on: the wizard's two capture scenarios, Run now, a real
+    detect-and-tap run, and Record mode into the editor."""
+    enable_service()
+    bcast("nega.PANEL")
+    time.sleep(3)
+    first = last_log("panel:")
+    dump()
+    time.sleep(3)
+    bcast("nega.PANEL")
+    time.sleep(3)
+    second = last_log("panel:")
+    verify("service connected before screen reading", "Failure" not in first and first != "", first)
+    verify("service still connected after screen reading", "Failure" not in second and second != "", second)
+    bcast("nega.PANEL_HIDE")
+    time.sleep(2)
+
+    # Tap every N milliseconds: 750 ms, on the middle of a box dragged over Settings.
+    adb("shell", "am", "start", "-n", MAIN)
+    step("home for every scenario", lambda: wait_for("Quick scenario"))
+    wizard_capture("Tap every N milliseconds", None)
+    step("every step shows", lambda: wait_for("Milliseconds between taps"))
+    step("focus interval", lambda: tap("1000", last=True))
+    adb("shell", "input", "keyevent", "KEYCODE_MOVE_END")
+    adb("shell", "input", "keyevent", *(["KEYCODE_DEL"] * 4))
+    adb("shell", "input", "text", "750")
+    time.sleep(1)
+    if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
+        adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        time.sleep(1)
+    step("start every capture", lambda: tap("Start"))
+    drag_crop((300, 800, 700, 1000), "every")
+    adb("shell", "am", "start", "-n", MAIN)
+    step("every scenario saved", lambda: wait_for("Scenario saved"))
+    found = pick(dump_scripts(), "simple", "Tap repeatedly")
+    verify("every scenario stored once", len(found) == 1, f"{len(found)} found")
+    if found:
+        steps = found[0].get("steps", [])
+        ok = len(steps) == 1 and steps[0].get("type") == "tap"
+        verify("every scenario is one tap", ok, steps)
+        if ok:
+            verify("every tap is in the middle of the box", abs(steps[0].get("x", 0) - 500) <= 6 and abs(steps[0].get("y", 0) - 900) <= 6, steps[0])
+            verify("every interval is the typed 750 ms", steps[0].get("intervalMs") == 750, steps[0])
+        verify("every scenario repeats until stopped", found[0].get("run", {}).get("loops") == 0, found[0].get("run"))
+    step("run every scenario", lambda: tap("Run now"))
+    time.sleep(8)
+    state = engine_state()
+    verify("run now starts the run", "Running" in state or "Countdown" in state, state)
+    bcast("nega.STOP")
+    time.sleep(3)
+    state = engine_state()
+    verify("stop ends the run", "Idle" in state, state)
+    step("every done", lambda: tap("Done"))
+
+    # Tap when this appears: crop the Network & internet row, then run against a fresh Settings screen.
+    step("home for image scenario", lambda: wait_for("Quick scenario"))
+    wizard_capture("Tap when this appears", None)
+    step("image step shows", lambda: wait_for("Start"))
+    step("start image capture", lambda: tap("Start"))
+    drag_crop((60, 820, 1020, 950), "image")
+    adb("shell", "am", "start", "-n", MAIN)
+    step("image scenario saved", lambda: wait_for("Scenario saved"))
+    found = pick(dump_scripts(), "smart", "Tap when image appears")
+    verify("image scenario stored once", len(found) == 1, f"{len(found)} found")
+    if found:
+        events = found[0].get("events", [])
+        items = events[0].get("when", {}).get("items", []) if events else []
+        verify("image condition refers to a template", len(items) == 1 and items[0].get("type") == "image" and items[0].get("template") in found[0].get("templates", {}), items)
+        actions = events[0].get("do", []) if events else []
+        verify("image action taps the match", len(actions) == 1 and actions[0].get("type") == "tap" and actions[0].get("at") == "match", actions)
+        files = adb("shell", "run-as", PKG, "find", "files/templates", "-name", "*.png", "-size", "+1k").split()
+        verify("template picture is stored", len(files) >= 1, files)
+        if files:
+            head = adb("shell", "run-as", PKG, "head", "-c", "8", files[0])
+            verify("template picture is a real PNG", "PNG" in head, repr(head))
+    step("run image scenario", lambda: tap("Run now"))
+    adb("shell", "am", "force-stop", "com.android.settings")
+    adb("shell", "am", "start", "-a", "android.settings.SETTINGS")
+    time.sleep(3)
+    before = resumed()
+    shot("image_run_settings_home")
+    time.sleep(20)
+    after = resumed()
+    shot("image_run_after")
+    log(f"resumed before: {before}")
+    log(f"resumed after: {after}")
+    verify("the run detected the image and tapped it", before != after and "com.android.settings" in after, f"{before} -> {after}")
+    bcast("nega.STOP")
+    time.sleep(2)
+    adb("shell", "am", "start", "-n", MAIN)
+    step("image done", lambda: tap("Done"))
+
+    # Record mode into the editor.
+    adb("shell", "am", "force-stop", "com.android.settings")
+    adb("shell", "am", "start", "-a", "android.settings.SETTINGS")
+    time.sleep(5)
+    bcast("nega.RECORD_START")
+    time.sleep(3)
+    adb("shell", "input", "tap", "540", "884")
+    time.sleep(4)
+    adb("shell", "input", "swipe", "540", "1700", "540", "700", "400")
+    time.sleep(4)
+    bcast("nega.RECORD_STOP")
+    time.sleep(3)
+    bcast("nega.PANEL_HIDE")
+    time.sleep(2)
+    adb("shell", "am", "start", "-n", MAIN)
+    step("record row on home", lambda: wait_for("Script from the floating panel"))
+    shot("record_home_row")
+    step("open recorded script", lambda: tap("Script from the floating panel"))
+    step("recorded editor shows", lambda: wait_for("Name"))
+    shot("record_editor")
+    step("save recorded script", lambda: tap("Save", scroll=True))
+    step("recorded script saved", lambda: wait_for("Saved"))
+    found = pick(dump_scripts(), "simple", "New script")
+    verify("recorded script stored once", len(found) == 1, f"{len(found)} found")
+    if found:
+        steps = found[0].get("steps", [])
+        verify("recorded steps are a tap then a swipe", [s.get("type") for s in steps] == ["tap", "swipe"], steps)
+        if len(steps) == 2:
+            verify("recorded tap coordinates", steps[0].get("x") == 540 and steps[0].get("y") == 884, steps[0])
+            verify("recorded swipe path", steps[1].get("from") == [540, 1700] and steps[1].get("to") == [540, 700], steps[1])
+
+
 def record_test():
     """Records a tap and a swipe over Android Settings and checks each reached the app underneath as well."""
     adb("shell", "input", "keyevent", "KEYCODE_HOME")
@@ -528,6 +696,9 @@ def main():
     step("later", lambda: tap("I'll do this later"))
     step("home shows", lambda: wait_for("Open floating panel"))
     shot("home_service_off")
+    if os.environ.get("EMU_SERVICE_ONLY") == "1":
+        service_tests()
+        return
     # The Simple editor: a new script with a tap and a wait, saved, then found on Home.
     step("new script row", lambda: tap("New script"))
     step("editor shows", lambda: wait_for("Add a step"))
