@@ -26,6 +26,13 @@ class TapSinkActivity : Activity() {
     }
 }
 
+private const val ORANGE_RED = 255
+private const val ORANGE_GREEN = 136
+private const val ORANGE_BLUE = 0
+private const val LABEL_SIZE = 64f
+private const val LABEL_X = 40f
+private const val LABEL_Y = 300f
+
 private class SinkView(
     context: Context,
 ) : View(context) {
@@ -35,16 +42,16 @@ private class SinkView(
     private val paint =
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.BLACK
-            textSize = 64f
+            textSize = LABEL_SIZE
         }
 
     init {
-        setBackgroundColor(Color.rgb(255, 136, 0))
+        setBackgroundColor(Color.rgb(ORANGE_RED, ORANGE_GREEN, ORANGE_BLUE))
     }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        canvas.drawText("taps ${downs.size}  swipes-moves $moves", 40f, 300f, paint)
+        canvas.drawText("taps ${downs.size}  swipes-moves $moves", LABEL_X, LABEL_Y, paint)
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
