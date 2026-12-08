@@ -21,7 +21,6 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 > Task :app:extractProguardFiles
 > Task :app:preDebugUnitTestBuild UP-TO-DATE
 > Task :app:kspDebugKotlin
-
 > Task :app:compileDebugKotlin
 w: file:///home/runner/work/Auto-Clicker-Nega/Auto-Clicker-Nega/app/src/main/kotlin/com/zdmgold/autoclickernega/service/record/RecordLayer.kt:184:17 Expression is unused.
 w: file:///home/runner/work/Auto-Clicker-Nega/Auto-Clicker-Nega/app/src/main/kotlin/com/zdmgold/autoclickernega/ui/editor/StepForms.kt:55:17 Expression is unused.
@@ -41,10 +40,10 @@ Wrote HTML report to file:///home/runner/work/Auto-Clicker-Nega/Auto-Clicker-Neg
 Wrote SARIF report to file:///home/runner/work/Auto-Clicker-Nega/Auto-Clicker-Nega/app/build/reports/lint-results-debug.sarif
 
 > Task :app:lintDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/lint-1796559424739.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/lint-1796760745939.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/Auto-Clicker-Nega/Auto-Clicker-Nega/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 1m 37s
+BUILD SUCCESSFUL in 2m 5s
 28 actionable tasks: 15 executed, 13 from cache
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.1/userguide/configuration_cache_enabling.html
