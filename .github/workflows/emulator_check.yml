@@ -3,6 +3,10 @@ name: emulator_check
 on:
   workflow_dispatch:
     inputs:
+      service_pilot:
+        description: "Photograph Home with the service on, nothing else"
+        type: boolean
+        default: false
       service_only:
         description: "Switch the service on, then run the service-on tests only"
         type: boolean
@@ -47,6 +51,7 @@ jobs:
           EMU_EDITOR_ONLY: ${{ inputs.editor_only && '1' || '0' }}
           EMU_RECORD_ONLY: ${{ inputs.record_only && '1' || '0' }}
           EMU_SERVICE_ONLY: ${{ inputs.service_only && '1' || '0' }}
+          EMU_SERVICE_PILOT: ${{ inputs.service_pilot && '1' || '0' }}
         uses: reactivecircus/android-emulator-runner@v2.38.0
         with:
           api-level: 34

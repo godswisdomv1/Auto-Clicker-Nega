@@ -507,6 +507,15 @@ def drag_crop(box, tag):
     shot(f"{tag}_crop_confirmed")
 
 
+def service_pilot():
+    """Switches the service on and photographs Home in its settled, ready layout, with no screen reading at all."""
+    enable_service()
+    time.sleep(6)
+    shot("home_ready_a")
+    time.sleep(4)
+    shot("home_ready_b")
+
+
 def service_tests():
     """Everything that needs the accessibility service on: the wizard's two capture scenarios, Run now, a real
     detect-and-tap run, and Record mode into the editor."""
@@ -725,6 +734,9 @@ def main():
     step("later", lambda: tap("I'll do this later"))
     step("home shows", lambda: wait_for("Open floating panel"))
     shot("home_service_off")
+    if os.environ.get("EMU_SERVICE_PILOT") == "1":
+        service_pilot()
+        return
     if os.environ.get("EMU_SERVICE_ONLY") == "1":
         service_tests()
         return
