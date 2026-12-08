@@ -1,0 +1,51 @@
+14 / Physical size: 1080x2400
+Performing Streamed Install
+Success
+PASS  welcome shows
+PASS  continue
+PASS  disclosure shows
+PASS  agree
+PASS  enable step shows
+PASS  later
+PASS  home shows
+PASS  verify service connected
+PASS  open the wizard
+PASS  choose every
+PASS  every step shows
+PASS  focus interval
+PASS  start every capture
+PASS  every scenario saved
+PASS  verify every scenario stored once
+PASS  verify every scenario is one tap
+PASS  verify every tap is in the middle of the box
+PASS  verify every interval is the typed 750 ms
+PASS  verify every scenario repeats until stopped
+PASS  run every scenario
+PASS  verify run now starts the run
+PASS  verify stop ends the run
+PASS  every done
+PASS  open the wizard again
+PASS  choose image
+PASS  image step shows
+PASS  start image capture
+PASS  image scenario saved
+PASS  verify image scenario stored once
+PASS  verify image condition refers to a template
+PASS  verify image action taps the match
+PASS  verify template picture is stored
+PASS  verify template picture is a real PNG
+PASS  run image scenario
+resumed before: topResumedActivity=ActivityRecord{a6269a5 u0 com.android.settings/.homepage.SettingsHomepageActivity t11}
+resumed after: topResumedActivity=ActivityRecord{75b84f0 u0 com.android.settings/.SubSettings t11}
+PASS  verify the run detected the image and tapped it
+PASS  image done
+PASS  verify service connected for recording
+PASS  verify recording started
+PASS  verify recording stopped with two steps
+PASS  recorded editor shows
+PASS  save recorded script
+PASS  recorded script saved
+PASS  verify recorded script stored once
+PASS  verify recorded steps are a tap then a swipe
+PASS  verify recorded tap coordinates
+PASS  verify recorded swipe path
