@@ -459,40 +459,52 @@ def last_log(prefix):
     return lines[-1] if lines else ""
 
 
-def wait_gone(label, timeout=30):
+# Home in its settled layout with the service on: the status card is one short line, so rows sit higher than
+# they do in a screen reading, which sees the taller "not running" card because reading suspends the service.
+HOME_QUICK_Y = 1020
+HOME_NEW_SCRIPT_Y = 705
+
+
+def wait_service(timeout=60):
+    """True once the service answers. Reading the screen suspends it for a few seconds, so this waits it out."""
     end = time.time() + timeout
     while time.time() < end:
-        if not find(label):
+        bcast("nega.PANEL")
+        time.sleep(3)
+        if "Success" in last_log("panel:") and "Failure" not in last_log("panel:"):
+            bcast("nega.PANEL_HIDE")
+            time.sleep(2)
             return True
-        time.sleep(1)
+        time.sleep(3)
     return False
 
 
-def go_home():
-    """Brings the app to the front and backs out of whatever screen it is on, until Home shows."""
+def home_tap(y, tag):
+    """Taps a Home row by position, once the service is back and the layout has settled. No screen reading."""
     adb("shell", "am", "start", "-n", MAIN)
     time.sleep(2)
-    for _ in range(6):
-        if find("Open floating panel"):
-            return True
-        adb("shell", "input", "keyevent", "KEYCODE_BACK")
-        time.sleep(1.5)
-    return bool(find("Open floating panel"))
+    ready = wait_service()
+    time.sleep(3)
+    shot(tag)
+    adb("shell", "input", "tap", "540", str(y))
+    time.sleep(2)
+    return ready
 
 
-def open_row(label, expect):
-    """Taps a Home row and checks the screen it should open. Retries from Home if a layout shift hit another row."""
-    for _ in range(3):
-        if tap(label, timeout=15) and wait_for(expect, timeout=10):
-            return True
-        go_home()
-    return False
-
-
-def wizard_capture(start_label, box):
-    """Starts a wizard capture, switches to Settings during the countdown, drags a box and confirms it."""
-    step("open the wizard", lambda: open_row("Quick scenario", "What should it do?"))
-    step(f"choose {start_label}", lambda: tap(start_label))
+def tap_when_bound(label, **kwargs):
+    """Finds a button with a screen reading, waits for the service to return, then taps its position."""
+    node = None
+    end = time.time() + 30
+    while time.time() < end and not node:
+        node = find(label, **kwargs)
+        if not node:
+            time.sleep(1.5)
+    if not node:
+        return False
+    if not wait_service():
+        return False
+    adb("shell", "input", "tap", str(node["cx"]), str(node["cy"]))
+    return True
 
 
 def drag_crop(box, tag):
@@ -507,36 +519,21 @@ def drag_crop(box, tag):
     shot(f"{tag}_crop_confirmed")
 
 
-def service_pilot():
-    """Switches the service on and photographs Home in its settled, ready layout, with no screen reading at all."""
-    enable_service()
-    time.sleep(6)
-    shot("home_ready_a")
-    time.sleep(4)
-    shot("home_ready_b")
+def open_wizard():
+    home_tap(HOME_QUICK_Y, "home_before_wizard")
+    return wait_for("What should it do?", timeout=15)
 
 
 def service_tests():
     """Everything that needs the accessibility service on: the wizard's two capture scenarios, Run now, a real
-    detect-and-tap run, and Record mode into the editor."""
+    detect-and-tap run, and Record mode into the editor. Home is tapped by position and the service is confirmed
+    bound before every step that needs it, because reading the screen suspends the service."""
     enable_service()
-    bcast("nega.PANEL")
-    time.sleep(3)
-    first = last_log("panel:")
-    dump()
-    time.sleep(3)
-    bcast("nega.PANEL")
-    time.sleep(3)
-    second = last_log("panel:")
-    verify("service connected before screen reading", "Failure" not in first and first != "", first)
-    verify("service still connected after screen reading", "Failure" not in second and second != "", second)
-    bcast("nega.PANEL_HIDE")
-    time.sleep(2)
-    step("home is settled with the service on", lambda: go_home() and wait_gone("Turn on"))
+    verify("service connected", wait_service(), last_log("panel:"))
 
     # Tap every N milliseconds: 750 ms, on the middle of a box dragged over Settings.
-    step("home for every scenario", go_home)
-    wizard_capture("Tap every N milliseconds", None)
+    step("open the wizard", open_wizard)
+    step("choose every", lambda: tap("Tap every N milliseconds"))
     step("every step shows", lambda: wait_for("Milliseconds between taps"))
     step("focus interval", lambda: tap("1000", last=True))
     adb("shell", "input", "keyevent", "KEYCODE_MOVE_END")
@@ -546,7 +543,7 @@ def service_tests():
     if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
         adb("shell", "input", "keyevent", "KEYCODE_BACK")
         time.sleep(1)
-    step("start every capture", lambda: tap("Start"))
+    step("start every capture", lambda: tap_when_bound("Start"))
     drag_crop((300, 800, 700, 1000), "every")
     adb("shell", "am", "start", "-n", MAIN)
     step("every scenario saved", lambda: wait_for("Scenario saved"))
@@ -560,7 +557,7 @@ def service_tests():
             verify("every tap is in the middle of the box", abs(steps[0].get("x", 0) - 500) <= 6 and abs(steps[0].get("y", 0) - 900) <= 6, steps[0])
             verify("every interval is the typed 750 ms", steps[0].get("intervalMs") == 750, steps[0])
         verify("every scenario repeats until stopped", found[0].get("run", {}).get("loops") == 0, found[0].get("run"))
-    step("run every scenario", lambda: tap("Run now"))
+    step("run every scenario", lambda: tap_when_bound("Run now"))
     time.sleep(8)
     state = engine_state()
     verify("run now starts the run", "Running" in state or "Countdown" in state, state)
@@ -571,10 +568,10 @@ def service_tests():
     step("every done", lambda: tap("Done"))
 
     # Tap when this appears: crop the Network & internet row, then run against a fresh Settings screen.
-    step("home for image scenario", lambda: wait_for("Quick scenario"))
-    wizard_capture("Tap when this appears", None)
+    step("open the wizard again", open_wizard)
+    step("choose image", lambda: tap("Tap when this appears"))
     step("image step shows", lambda: wait_for("Start"))
-    step("start image capture", lambda: tap("Start"))
+    step("start image capture", lambda: tap_when_bound("Start"))
     drag_crop((60, 820, 1020, 950), "image")
     adb("shell", "am", "start", "-n", MAIN)
     step("image scenario saved", lambda: wait_for("Scenario saved"))
@@ -591,7 +588,7 @@ def service_tests():
         if files:
             head = adb("shell", "run-as", PKG, "head", "-c", "8", files[0])
             verify("template picture is a real PNG", "PNG" in head, repr(head))
-    step("run image scenario", lambda: tap("Run now"))
+    step("run image scenario", lambda: tap_when_bound("Run now"))
     adb("shell", "am", "force-stop", "com.android.settings")
     adb("shell", "am", "start", "-a", "android.settings.SETTINGS")
     time.sleep(3)
@@ -612,20 +609,23 @@ def service_tests():
     adb("shell", "am", "force-stop", "com.android.settings")
     adb("shell", "am", "start", "-a", "android.settings.SETTINGS")
     time.sleep(5)
+    verify("service connected for recording", wait_service(), last_log("panel:"))
+    adb("shell", "am", "force-stop", "com.android.settings")
+    adb("shell", "am", "start", "-a", "android.settings.SETTINGS")
+    time.sleep(5)
     bcast("nega.RECORD_START")
     time.sleep(3)
+    verify("recording started", "Success" in last_log("record start:"), last_log("record start:"))
     adb("shell", "input", "tap", "540", "884")
     time.sleep(4)
     adb("shell", "input", "swipe", "540", "1700", "540", "700", "400")
     time.sleep(4)
     bcast("nega.RECORD_STOP")
     time.sleep(3)
+    verify("recording stopped with two steps", "Success(value=2)" in last_log("record stop:"), last_log("record stop:"))
     bcast("nega.PANEL_HIDE")
     time.sleep(2)
-    step("home for the recorded script", go_home)
-    step("record row on home", lambda: wait_for("Script from the floating panel"))
-    shot("record_home_row")
-    step("open recorded script", lambda: tap("Script from the floating panel"))
+    home_tap(HOME_NEW_SCRIPT_Y, "home_with_recorded_draft")
     step("recorded editor shows", lambda: wait_for("Name"))
     shot("record_editor")
     step("save recorded script", lambda: tap("Save", scroll=True))
@@ -734,9 +734,6 @@ def main():
     step("later", lambda: tap("I'll do this later"))
     step("home shows", lambda: wait_for("Open floating panel"))
     shot("home_service_off")
-    if os.environ.get("EMU_SERVICE_PILOT") == "1":
-        service_pilot()
-        return
     if os.environ.get("EMU_SERVICE_ONLY") == "1":
         service_tests()
         return
