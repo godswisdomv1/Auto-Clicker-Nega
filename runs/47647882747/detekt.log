@@ -1,4 +1,0 @@
-/home/runner/work/Auto-Clicker-Nega/Auto-Clicker-Nega/app/src/debug/kotlin/com/zdmgold/autoclickernega/lab/DebugControlReceiver.kt:26:18: The function onReceive is too long (87). The maximum length is 80. [LongMethod]
-/home/runner/work/Auto-Clicker-Nega/Auto-Clicker-Nega/app/src/debug/kotlin/com/zdmgold/autoclickernega/lab/DebugControlReceiver.kt:26:18: The function onReceive appears to be too complex based on Cyclomatic Complexity (complexity: 20). Defined complexity threshold for methods is set to '20' [CyclomaticComplexMethod]
-
-Analysis failed with 2 weighted issues.

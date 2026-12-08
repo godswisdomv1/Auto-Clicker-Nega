@@ -1,0 +1,6 @@
+/home/runner/work/Auto-Clicker-Nega/Auto-Clicker-Nega/app/src/debug/kotlin/com/zdmgold/autoclickernega/sink/TapSinkActivity.kt:42:38: This expression contains a magic number. Consider defining it to a well named constant. [MagicNumber]
+/home/runner/work/Auto-Clicker-Nega/Auto-Clicker-Nega/app/src/debug/kotlin/com/zdmgold/autoclickernega/sink/TapSinkActivity.kt:42:43: This expression contains a magic number. Consider defining it to a well named constant. [MagicNumber]
+/home/runner/work/Auto-Clicker-Nega/Auto-Clicker-Nega/app/src/debug/kotlin/com/zdmgold/autoclickernega/sink/TapSinkActivity.kt:47:68: This expression contains a magic number. Consider defining it to a well named constant. [MagicNumber]
+/home/runner/work/Auto-Clicker-Nega/Auto-Clicker-Nega/app/src/debug/kotlin/com/zdmgold/autoclickernega/sink/TapSinkActivity.kt:47:73: This expression contains a magic number. Consider defining it to a well named constant. [MagicNumber]
+
+Analysis failed with 4 weighted issues.
