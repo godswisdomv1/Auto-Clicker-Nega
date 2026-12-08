@@ -6,5 +6,10 @@
     <receiver
         android:name="com.zdmgold.autoclickernega.lab.DebugControlReceiver"
         android:exported="true" />
+    <!-- Debug builds only: a page that counts the taps it receives, for the run-behaviour tests. -->
+    <activity
+        android:name="com.zdmgold.autoclickernega.sink.TapSinkActivity"
+        android:exported="true"
+        android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
   </application>
 </manifest>

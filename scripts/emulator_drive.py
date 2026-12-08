@@ -640,6 +640,222 @@ def service_tests():
             verify("recorded swipe path", steps[1].get("from") == [540, 1700] and steps[1].get("to") == [540, 700], steps[1])
 
 
+SINK = f"{PKG}/com.zdmgold.autoclickernega.sink.TapSinkActivity"
+
+
+def start_sink(secure=False):
+    """Opens the tap-counting page fresh, so its counts start at zero."""
+    adb("shell", "am", "start", "-n", SINK, "--activity-clear-task", "--ez", "secure", "true" if secure else "false")
+    time.sleep(3)
+
+
+def sink():
+    raw = adb("shell", "run-as", PKG, "cat", "files/taps.json")
+    try:
+        return json.loads(raw)
+    except ValueError:
+        return {"downs": [], "ups": 0, "moves": 0}
+
+
+def taps():
+    return sink()["downs"]
+
+
+def run_json(name, steps, loops=1, timer=0, delay=0):
+    return json.dumps({"schema": 1, "name": name, "mode": "simple", "screen": {"w": 1080, "h": 2400, "density": 420},
+                       "run": {"loops": loops, "globalTimerMs": timer, "startDelayMs": delay, "countdownSec": 0},
+                       "steps": steps}, separators=(",", ":"))
+
+
+def tap_step(x, y, interval):
+    return {"type": "tap", "x": x, "y": y, "holdMs": 40, "intervalMs": interval}
+
+
+def event_lines():
+    return [line.split("NegaLab:")[-1].strip() for line in lab_lines().splitlines() if "NegaLab" in line and " event: " in line]
+
+
+def start_run(js):
+    """Starts a run and returns how many engine events had been logged, and when the broadcast went out."""
+    mark = len(event_lines())
+    started = time.time()
+    bcast("nega.RUN", "--es", "json", "'" + js + "'")
+    time.sleep(2)
+    return mark, started
+
+
+def stat(values):
+    ordered = sorted(values)
+    return {"n": len(ordered), "min": ordered[0], "median": ordered[len(ordered) // 2],
+            "p95": ordered[min(len(ordered) - 1, int(len(ordered) * 0.95))], "max": ordered[-1]}
+
+
+def stopped_with(mark, reason):
+    return any("Stopped" in line and f"reason={reason}" in line for line in event_lines()[mark:])
+
+
+def run_tests():
+    """How runs behave on the real service, measured by a page that counts every tap it receives."""
+    enable_service()
+    verify("service connected", wait_service(), last_log("panel:"))
+
+    # A. Rate: 20 taps, 250 ms apart.
+    start_sink()
+    mark, _ = start_run(run_json("rate", [tap_step(540, 1200, 250)], loops=20))
+    time.sleep(8)
+    downs = taps()
+    verify("rate: exactly 20 taps arrive", len(downs) == 20, len(downs))
+    if len(downs) >= 2:
+        gaps = [b[0] - a[0] for a, b in zip(downs, downs[1:])]
+        info = stat(gaps)
+        log(f"rate: gaps ms {info}")
+        verify("rate: median gap is 250 ms within 15", abs(info["median"] - 250) <= 15, info)
+        verify("rate: no catch-up burst (no gap under 200 ms)", info["min"] >= 200, info)
+        verify("rate: slowest gap under 400 ms", info["max"] < 400, info)
+    verify("rate: every tap is at the point asked", all(abs(t[1] - 540) <= 2 and abs(t[2] - 1200) <= 2 for t in downs), downs[:3])
+    verify("rate: the run ended itself as Done", stopped_with(mark, "Done"), event_lines()[mark:])
+    verify("rate: the engine is idle after", "Idle" in engine_state(), engine_state())
+
+    # B. Loops: two different taps, three loops, in order.
+    start_sink()
+    mark, _ = start_run(run_json("loops", [tap_step(200, 400, 200), tap_step(880, 400, 200)], loops=3))
+    time.sleep(6)
+    downs = taps()
+    verify("loops: six taps arrive", len(downs) == 6, len(downs))
+    verify("loops: taps alternate in order", [t[1] for t in downs] == [200, 880] * 3, [t[1] for t in downs])
+    verify("loops: the run ended itself as Done", stopped_with(mark, "Done"), event_lines()[mark:])
+
+    # C. Global timer: runs forever except for a 3 second limit.
+    start_sink()
+    mark, _ = start_run(run_json("timer", [tap_step(540, 1200, 200)], loops=0, timer=3000))
+    time.sleep(7)
+    downs = taps()
+    span = downs[-1][0] - downs[0][0] if len(downs) > 1 else 0
+    verify("timer: between 10 and 17 taps before the limit", 10 <= len(downs) <= 17, len(downs))
+    verify("timer: taps spread over no more than 3.4 s", span <= 3400, span)
+    verify("timer: the run ended as Timer", stopped_with(mark, "Timer"), event_lines()[mark:])
+    count_after = len(taps())
+    time.sleep(3)
+    verify("timer: no taps after the limit", len(taps()) == count_after, (count_after, len(taps())))
+
+    # D. Pause and resume.
+    start_sink()
+    mark, _ = start_run(run_json("pause", [tap_step(540, 1200, 200)], loops=0))
+    time.sleep(3)
+    verify("pause: taps arrive while running", len(taps()) >= 8, len(taps()))
+    bcast("nega.PAUSE")
+    time.sleep(1.5)
+    before = len(taps())
+    state = engine_state()
+    time.sleep(3)
+    verify("pause: state is Paused", "Paused" in state, state)
+    verify("pause: no taps while paused", len(taps()) - before <= 1, (before, len(taps())))
+    bcast("nega.RESUME")
+    time.sleep(3)
+    verify("pause: taps arrive again after resume", len(taps()) - before >= 8, (before, len(taps())))
+    bcast("nega.STOP")
+    time.sleep(2)
+    verify("pause: stop ends the run as User", stopped_with(mark, "User"), event_lines()[mark:])
+
+    # E. Start in X: a 15 second wait, then a cancelled 60 second wait.
+    start_sink()
+    mark, started = start_run(run_json("wait", [tap_step(540, 1200, 300)], loops=3, delay=15000))
+    time.sleep(3)
+    state = engine_state()
+    verify("wait: state is Waiting", "Waiting" in state, state)
+    verify("wait: no taps during the wait", len(taps()) == 0, len(taps()))
+    first = None
+    while time.time() - started < 40 and first is None:
+        if taps():
+            first = time.time() - started
+        time.sleep(1)
+    log(f"wait: first tap after {first} s")
+    verify("wait: the first tap comes after about 15 s", first is not None and 14 <= first <= 22, first)
+    time.sleep(3)
+    start_sink()
+    mark, _ = start_run(run_json("cancel", [tap_step(540, 1200, 300)], loops=3, delay=60000))
+    time.sleep(2)
+    verify("cancel: state is Waiting", "Waiting" in engine_state(), engine_state())
+    bcast("nega.STOP")
+    time.sleep(3)
+    verify("cancel: state is Idle after cancelling", "Idle" in engine_state(), engine_state())
+    time.sleep(5)
+    verify("cancel: no tap ever arrives", len(taps()) == 0, len(taps()))
+    log("cancel: events " + str(event_lines()[mark:]))
+    verify("cancel: an end event was logged", any("Stopped" in line for line in event_lines()[mark:]), event_lines()[mark:])
+
+    # F. Screen off stops the run.
+    start_sink()
+    mark, _ = start_run(run_json("screenoff", [tap_step(540, 1200, 200)], loops=0))
+    time.sleep(3)
+    verify("screen off: taps arrive first", len(taps()) >= 8, len(taps()))
+    adb("shell", "input", "keyevent", "KEYCODE_SLEEP")
+    time.sleep(4)
+    adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
+    adb("shell", "wm", "dismiss-keyguard")
+    time.sleep(3)
+    verify("screen off: the run ended as ScreenOff", stopped_with(mark, "ScreenOff"), event_lines()[mark:])
+    verify("screen off: the engine is idle", "Idle" in engine_state(), engine_state())
+    count_after = len(taps())
+    time.sleep(3)
+    verify("screen off: no taps after waking", len(taps()) == count_after, (count_after, len(taps())))
+
+    # G. Losing the service, then getting it back.
+    start_sink()
+    mark, _ = start_run(run_json("loss", [tap_step(540, 1200, 200)], loops=0))
+    time.sleep(3)
+    verify("loss: taps arrive first", len(taps()) >= 8, len(taps()))
+    adb("shell", "settings", "delete", "secure", "enabled_accessibility_services")
+    adb("shell", "settings", "put", "secure", "accessibility_enabled", "0")
+    time.sleep(6)
+    count_after = len(taps())
+    time.sleep(3)
+    verify("loss: taps stop when the service is lost", len(taps()) - count_after <= 1, (count_after, len(taps())))
+    state = engine_state()
+    log(f"loss: state {state}; events {event_lines()[mark:]}")
+    verify("loss: the engine reports it", "ServiceLost" in state or stopped_with(mark, "ServiceLost"), (state, event_lines()[mark:]))
+    enable_service()
+    verify("loss: the service comes back", wait_service(90), last_log("panel:"))
+    start_sink()
+    start_run(run_json("recover", [tap_step(540, 1200, 200)], loops=10))
+    time.sleep(5)
+    verify("loss: a new run works after recovery", len(taps()) == 10, len(taps()))
+
+    # H. Colour condition on a real screen, a colour that is absent, and a screen that cannot be captured.
+    def colour_script(rgb):
+        return json.dumps({"schema": 1, "name": "colour", "mode": "smart", "screen": {"w": 1080, "h": 2400, "density": 420},
+                           "run": {"globalTimerMs": 0, "startDelayMs": 0, "countdownSec": 0}, "templates": {}, "counters": [],
+                           "events": [{"id": "e1", "name": "colour", "priority": 1, "cooldownMs": 300,
+                                       "when": {"op": "AND", "items": [{"type": "color", "x": 540, "y": 1200, "rgb": rgb, "tolerance": 20}]},
+                                       "do": [tap_step(540, 1200, 100)]}]}, separators=(",", ":"))
+
+    start_sink()
+    mark, _ = start_run(colour_script("#FF8800"))
+    time.sleep(6)
+    downs = taps()
+    log(f"colour: {len(downs)} taps")
+    verify("colour: the matching colour is found and tapped", len(downs) >= 5, len(downs))
+    verify("colour: every tap is on the point", all(abs(t[1] - 540) <= 2 and abs(t[2] - 1200) <= 2 for t in downs), downs[:3])
+    bcast("nega.STOP")
+    time.sleep(2)
+
+    start_sink()
+    start_run(colour_script("#0000FF"))
+    time.sleep(6)
+    verify("colour: a colour that is not there is never tapped", len(taps()) == 0, len(taps()))
+    bcast("nega.STOP")
+    time.sleep(2)
+
+    start_sink(secure=True)
+    mark, _ = start_run(colour_script("#FF8800"))
+    time.sleep(8)
+    log("secure: events " + str(event_lines()[mark:])[:400] + " state " + engine_state())
+    verify("secure screen: no tap is ever made", len(taps()) == 0, len(taps()))
+    verify("secure screen: the engine says it cannot see the screen", any("CaptureUnavailable" in line for line in event_lines()[mark:]) or "Blocked" in engine_state(), (event_lines()[mark:], engine_state()))
+    bcast("nega.STOP")
+    time.sleep(2)
+
+
 def record_test():
     """Records a tap and a swipe over Android Settings and checks each reached the app underneath as well."""
     adb("shell", "input", "keyevent", "KEYCODE_HOME")
@@ -734,6 +950,9 @@ def main():
     step("later", lambda: tap("I'll do this later"))
     step("home shows", lambda: wait_for("Open floating panel"))
     shot("home_service_off")
+    if os.environ.get("EMU_RUN_ONLY") == "1":
+        run_tests()
+        return
     if os.environ.get("EMU_SERVICE_ONLY") == "1":
         service_tests()
         return

@@ -31,6 +31,7 @@ class DebugControlReceiver : BroadcastReceiver() {
         intent: Intent,
     ) {
         val graph = (context.applicationContext as NegaApp).graph
+        DebugEvents.ensure(graph)
         if (!labCommand(graph, intent)) engineCommand(context, graph, intent)
     }
 
@@ -96,6 +97,14 @@ class DebugControlReceiver : BroadcastReceiver() {
         when (intent.action) {
             PANEL -> {
                 say("panel: ${graph.overlay.showPanel()}")
+            }
+
+            PAUSE -> {
+                say("pause: ${graph.engine.pause()}")
+            }
+
+            RESUME -> {
+                say("resume: ${graph.engine.resume()}")
             }
 
             STATE -> {
@@ -210,6 +219,8 @@ class DebugControlReceiver : BroadcastReceiver() {
         const val STOP = "nega.STOP"
         const val DUMP = "nega.DUMP"
         const val STATE = "nega.STATE"
+        const val PAUSE = "nega.PAUSE"
+        const val RESUME = "nega.RESUME"
         const val PANEL_HIDE = "nega.PANEL_HIDE"
         const val IMPORT = "nega.IMPORT"
         const val RECORD_START = "nega.RECORD_START"
