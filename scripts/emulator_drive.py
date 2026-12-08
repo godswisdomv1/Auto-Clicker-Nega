@@ -567,12 +567,12 @@ def service_tests():
     verify("stop ends the run", "Idle" in state, state)
     step("every done", lambda: tap("Done"))
 
-    # Tap when this appears: crop the Network & internet row, then run against a fresh Settings screen.
+    # Tap when this appears: crop the Network & internet row (clear of the screen edge, where a drag is a Back gesture), then run against a fresh Settings screen.
     step("open the wizard again", open_wizard)
     step("choose image", lambda: tap("Tap when this appears"))
     step("image step shows", lambda: wait_for("Start"))
     step("start image capture", lambda: tap_when_bound("Start"))
-    drag_crop((60, 820, 1020, 950), "image")
+    drag_crop((150, 820, 950, 950), "image")
     adb("shell", "am", "start", "-n", MAIN)
     step("image scenario saved", lambda: wait_for("Scenario saved"))
     found = pick(dump_scripts(), "smart", "Tap when image appears")
