@@ -15,17 +15,17 @@ Nothing below has Phone evidence apart from the Detection lab's one-time matcher
 | --- | --- | --- | --- | --- |
 | Script codec, validator, bundle, planners | Yes | Fixtures only | None | Contract fixtures not yet run against Studio (not built) |
 | Vision matcher (NCC, colour, stabiliser) | Yes (synthetic frames) | Lab match, repeat test | Match speed and rate probe, one run | Detection accuracy on real apps (T1 to T3) |
-| Condition evaluator, scheduler, counters | Yes (fake frames) | None | None | Never run against a real screen |
+| Condition evaluator, scheduler, counters | Yes (fake frames) | One image condition against a real Settings screen (via the wizard script) | None | Colour, number, text, timer and counter conditions never evaluated on a real screen; priority and cooldown on a real run |
 | Simple runner, run session, Start in X | Yes (fake clock) | One scripted tap | None | Loops, timer, pause, cancel, screen-off, service loss on the real service |
-| Smart runner (event runner) | Yes (fake frames) | None | None | Never matched a real screen and tapped |
-| Accessibility service, gestures, capture | None | Tap over Settings, capture, crop | Panel, capture, lab | No unit tests; vendor behaviour |
+| Smart runner (event runner) | Yes (fake frames) | One real run: a picture cropped from Settings was found on a fresh Settings screen and its tap opened a sub-screen (Settings home to SubSettings) | None | Multi-event scripts, counters and Stop on a real run; false-tap behaviour (T1, T2); Safe versus Fast |
+| Accessibility service, gestures, capture | None | Tap over Settings, capture, crop, a real detect-and-tap run; the service stays connected after the screen is read once | Panel, capture, lab | No unit tests; vendor behaviour; the service is suspended for a few seconds each time a screen is read |
 | Floating panel, markers, HUD | None | Shown, Start/add tap | Opened | No unit tests |
 | Crop overlay | None | Drag and confirm | None | |
 | Onboarding, Home | Logic only | Shown | Shown | Dark mode, large fonts, rotation |
 | Simple editor | Logic | Add steps, save, read back (step types, tap coordinates, wait) | None | Typing into step fields; editing a saved Simple script; delete and undo on a Simple script |
 | Smart editor | Logic | Read back: new Smart script (2 timers, AND, Stop). Imported script with all 6 condition kinds and 7 action kinds opened, renamed, event moved up, saved, and read back with every condition, action, counter, template reference and run setting unchanged. Delete and undo read back. | None | Adding each condition and action kind through the editor forms (they were imported, not built in the UI); the AND/OR toggle; the 3-condition limit; image, colour, number, counter forms |
-| Quick Scenario wizard | Logic | Text scenario only, read back (typed text, language, tap at match) | None | Image and tap-every scenarios, Run now |
-| Record mode | Classifier | One tap and one swipe replayed over Settings | None | Fidelity (T6), Record to editor, no unit tests of the layer |
+| Quick Scenario wizard | Logic | All three scenarios built in the UI and read back. Tap every N ms: typed 750 ms, tap at the middle of the dragged box, repeats until stopped, Run now starts and stop ends the run. Image: stored once, template referenced, real PNG on disk, tap at match. Text: typed text, language, tap at match. | None | Text scenario cannot find text until OCR exists (B16) |
+| Record mode | Classifier | A tap and a swipe over Settings recorded, replayed to the app, opened from Home as a Simple draft, saved and read back with exact coordinates (540, 884) and (540, 1700 to 700) | None | Fidelity and latency (T6, needs the phone); no unit tests of the layer itself |
 | Import (file, paste), export | Importer, exporter | Paste import read back (tap at 10, 20); import of the all-kinds fixture read back; share sheet shown | None | File picker, .nega round trip, private-pictures warning dialog |
 | Detection lab (debug) | Stats | Full run | One run | Repeat test on a still screen |
 | Settings, Help, About, Paywall | None | None | None | Not built (B15) |
@@ -47,3 +47,23 @@ The emulator driver verifies saved scripts by pulling them out of the app and co
 tests feed those comparisons deliberately wrong data (a wrong wait, a wrong coordinate, a wrong operator, a missing
 language) and require each to be caught. All sixteen pass, locally and on the emulator. The driver also dismisses a
 system "isn't responding" dialog, because one boot flake made an entire run invalid.
+
+## Open items, kept in one list
+
+- Build each condition and action kind through the editor forms (so far they were imported or built one at a time),
+  the AND/OR toggle and the 3-condition limit.
+- Edit, delete and undo for a Simple script (done for a Smart script only).
+- Dark mode and 200% font screenshots of every screen; rotation and process death in the editors.
+- Run behaviours on the real service: loops, global timer, pause and resume, 10 refused gestures, Start in X, cancel,
+  screen-off stop, service loss and recovery.
+- Colour, number and counter conditions on a real screen; multi-event priority and cooldown on a real run.
+- Android-side unit tests (record layer, overlay host, gesture dispatcher) and Compose UI tests.
+- Whether the "Imported ..." banner on Home is meant to stay until dismissed.
+- Phone-only: detection accuracy and speed on real apps (T1 to T4), T5, T6, T8, vendor background kills.
+
+## Driver facts that affect how the emulator tests can be written
+
+- Reading the screen suspends the accessibility service for a few seconds. While it is suspended, Home shows the
+  taller "not running" status card, so every row sits lower than in the settled layout. The service-on tests
+  therefore tap Home by position and wait for the service before any step that needs it.
+- A drag that starts in the left screen-edge zone is a system Back gesture, so crop drags start clear of the edge.
