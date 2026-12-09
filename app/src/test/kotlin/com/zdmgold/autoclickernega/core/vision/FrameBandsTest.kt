@@ -47,4 +47,52 @@ class FrameBandsTest {
             }
         assertFalse(FrameSanity.isBlank(oneBrightPixel))
     }
+
+    private fun withBars(
+        w: Int,
+        h: Int,
+        bars: Int,
+        body: Int,
+    ): Frame {
+        val px = ByteArray(w * h)
+        for (y in 0 until h) {
+            val inBar = y < bars || y >= h - bars
+            for (x in 0 until w) px[y * w + x] = if (inBar) 90 else body.toByte()
+        }
+        return Frame(w, h, px)
+    }
+
+    @Test
+    fun aBlackedOutWindowBetweenSystemBarsIsUnreadable() {
+        val blackedOut = withBars(100, 200, bars = 6, body = 0)
+        assertFalse(FrameSanity.isBlank(blackedOut))
+        assertTrue(FrameSanity.isMasked(blackedOut))
+        assertTrue(FrameSanity.isUnreadable(blackedOut))
+    }
+
+    @Test
+    fun aScreenWithContentInMostRowsIsReadable() {
+        val ordinary = withBars(100, 200, bars = 6, body = 120)
+        assertFalse(FrameSanity.isUnreadable(ordinary))
+    }
+
+    @Test
+    fun aDarkScreenWithContentInRowsIsStillReadable() {
+        val dark = SyntheticFrames.flat(100, 200, 0)
+        val px = dark.px.copyOf()
+        for (y in 0 until 200 step 4) px[y * 100 + 10] = 60
+        assertFalse(FrameSanity.isUnreadable(Frame(100, 200, px)))
+    }
+
+    @Test
+    fun aMostlyBlackScreenWithAHudAtTheTopIsStillReadable() {
+        val px = ByteArray(100 * 200)
+        for (y in 0 until 60) for (x in 0 until 100) px[y * 100 + x] = 80
+        assertFalse(FrameSanity.isUnreadable(Frame(100, 200, px)))
+    }
+
+    @Test
+    fun aFlatFrameIsUnreadableToo() {
+        assertTrue(FrameSanity.isUnreadable(SyntheticFrames.flat(50, 50, 128)))
+    }
 }

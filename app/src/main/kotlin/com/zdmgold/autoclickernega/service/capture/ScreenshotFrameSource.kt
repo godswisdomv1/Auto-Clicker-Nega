@@ -78,7 +78,7 @@ class ScreenshotFrameSource(
             } finally {
                 bitmap.recycle()
             }
-        return if (FrameSanity.isBlank(frame)) failure(CaptureCause.SecureScreen) else Outcome.Success(frame)
+        return if (FrameSanity.isUnreadable(frame)) failure(CaptureCause.SecureScreen) else Outcome.Success(frame)
     }
 
     private fun failure(cause: CaptureCause) = Outcome.Failure(AppError.CaptureUnavailable(cause))
