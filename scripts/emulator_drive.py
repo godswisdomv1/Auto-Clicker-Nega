@@ -822,11 +822,14 @@ def run_tests():
     verify("loss: a new run works after recovery", len(taps()) == 10, len(taps()))
 
     # H. Colour condition on a real screen, a colour that is absent, and a screen that cannot be captured.
-    def colour_script(rgb):
+    def colour_script(rgb, negate=False):
+        item = {"type": "color", "x": 540, "y": 1200, "rgb": rgb, "tolerance": 20}
+        if negate:
+            item["negate"] = True
         return json.dumps({"schema": 1, "name": "colour", "mode": "smart", "screen": {"w": 1080, "h": 2400, "density": 420},
                            "run": {"globalTimerMs": 0, "startDelayMs": 0, "countdownSec": 0}, "templates": {}, "counters": [],
                            "events": [{"id": "e1", "name": "colour", "priority": 1, "cooldownMs": 300,
-                                       "when": {"op": "AND", "items": [{"type": "color", "x": 540, "y": 1200, "rgb": rgb, "tolerance": 20}]},
+                                       "when": {"op": "AND", "items": [item]},
                                        "do": [tap_step(540, 1200, 100)]}]}, separators=(",", ":"))
 
     start_sink()
@@ -843,6 +846,20 @@ def run_tests():
     start_run(colour_script("#0000FF"))
     time.sleep(6)
     verify("colour: a colour that is not there is never tapped", len(taps()) == 0, len(taps()))
+    bcast("nega.STOP")
+    time.sleep(2)
+
+    start_sink()
+    start_run(colour_script("#0000FF", negate=True))
+    time.sleep(6)
+    verify("colour: a negated condition taps when the colour is absent", len(taps()) >= 5, len(taps()))
+    bcast("nega.STOP")
+    time.sleep(2)
+
+    start_sink(secure=True)
+    start_run(colour_script("#0000FF", negate=True))
+    time.sleep(8)
+    verify("secure screen: a NEGATED condition never taps blind", len(taps()) == 0, len(taps()))
     bcast("nega.STOP")
     time.sleep(2)
 
