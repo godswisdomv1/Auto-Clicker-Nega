@@ -710,7 +710,12 @@ def run_tests():
         info = stat(gaps)
         log(f"rate: gaps ms {info}")
         verify("rate: median gap is 250 ms within 15", abs(info["median"] - 250) <= 15, info)
-        verify("rate: no catch-up burst (no gap under 200 ms)", info["min"] >= 200, info)
+        span = downs[-1][0] - downs[0][0]
+        # Start-to-start timing: a tap that runs late is followed by one on time, so one gap can be short. What must
+        # not happen is drift (the total drifting from 19 x 250 ms) or a burst (several quick taps in a row).
+        verify("rate: no drift, 19 gaps add up to 4750 ms within 150", abs(span - 4750) <= 150, span)
+        verify("rate: no burst (no gap under 125 ms)", info["min"] >= 125, info)
+        verify("rate: no two short gaps in a row", not any(a < 200 and b < 200 for a, b in zip(gaps, gaps[1:])), gaps)
         verify("rate: slowest gap under 400 ms", info["max"] < 400, info)
     verify("rate: every tap is at the point asked", all(abs(t[1] - 540) <= 2 and abs(t[2] - 1200) <= 2 for t in downs), downs[:3])
     verify("rate: the run ended itself as Done", stopped_with(mark, "Done"), event_lines()[mark:])
