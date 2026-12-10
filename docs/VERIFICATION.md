@@ -15,10 +15,10 @@ Nothing below has Phone evidence apart from the Detection lab's one-time matcher
 | --- | --- | --- | --- | --- |
 | Script codec, validator, bundle, planners | Yes | Fixtures only | None | Contract fixtures not yet run against Studio (not built) |
 | Vision matcher (NCC, colour, stabiliser) | Yes (synthetic frames) | Lab match, repeat test | Match speed and rate probe, one run | Detection accuracy on real apps (T1 to T3) |
-| Condition evaluator, scheduler, counters | Yes (fake frames) | One image condition against a real Settings screen (via the wizard script) | None | Colour, number, text, timer and counter conditions never evaluated on a real screen; priority and cooldown on a real run |
-| Simple runner, run session, Start in X | Yes (fake clock) | One scripted tap | None | Loops, timer, pause, cancel, screen-off, service loss on the real service |
+| Condition evaluator, scheduler, counters | Yes (fake frames) | An image condition on a real Settings screen; a colour condition on a real page (found and tapped on the point, absent colour never tapped, negated condition taps when the colour is absent) | None | Number, text, timer and counter conditions never evaluated on a real screen; priority and cooldown on a real run |
+| Simple runner, run session, Start in X | Yes (fake clock) | Counted by a debug page that records every tap it receives (run 48531976391): 20 taps at 250 ms, gaps 246 to 256 ms; 3 loops of 2 different taps arrive as 6 taps in order and the run ends itself as Done; a 3 s global timer ends the run as Timer with no taps after; pause stops taps and resume restarts them; Start in X 15 s gives no taps during the wait and the first tap at 15.2 s; cancelling a 60 s wait ends as WaitCancelled (cause User) with no tap ever; screen off ends the run as ScreenOff; losing the service stops taps, reports ServiceLost, and a new run works after recovery | None | The 10-refused-gestures Blocked state; the exact scheduler lateness targets (emulator timing is not phone timing); long waits (T8) |
 | Smart runner (event runner) | Yes (fake frames) | One real run: a picture cropped from Settings was found on a fresh Settings screen and its tap opened a sub-screen (Settings home to SubSettings) | None | Multi-event scripts, counters and Stop on a real run; false-tap behaviour (T1, T2); Safe versus Fast |
-| Accessibility service, gestures, capture | None | Tap over Settings, capture, crop, a real detect-and-tap run; the service stays connected after the screen is read once | Panel, capture, lab | No unit tests; vendor behaviour; the service is suspended for a few seconds each time a screen is read |
+| Accessibility service, gestures, capture | None | Tap over Settings, capture, crop, a real detect-and-tap run; the service stays connected after the screen is read once; a secure (FLAG_SECURE) screen is reported as CaptureUnavailable(SecureScreen) and no tap is made, including for a NEGATED condition | Panel, capture, lab | No unit tests; vendor behaviour; the service is suspended for a few seconds each time a screen is read |
 | Floating panel, markers, HUD | None | Shown, Start/add tap | Opened | No unit tests |
 | Crop overlay | None | Drag and confirm | None | |
 | Onboarding, Home | Logic only | Shown | Shown | Dark mode, large fonts, rotation |
@@ -54,8 +54,7 @@ system "isn't responding" dialog, because one boot flake made an entire run inva
   the AND/OR toggle and the 3-condition limit.
 - Edit, delete and undo for a Simple script (done for a Smart script only).
 - Dark mode and 200% font screenshots of every screen; rotation and process death in the editors.
-- Run behaviours on the real service: loops, global timer, pause and resume, 10 refused gestures, Start in X, cancel,
-  screen-off stop, service loss and recovery.
+- The 10-refused-gestures Blocked state on the real service.
 - Colour, number and counter conditions on a real screen; multi-event priority and cooldown on a real run.
 - Android-side unit tests (record layer, overlay host, gesture dispatcher) and Compose UI tests.
 - Whether the "Imported ..." banner on Home is meant to stay until dismissed.
@@ -67,3 +66,17 @@ system "isn't responding" dialog, because one boot flake made an entire run inva
   taller "not running" status card, so every row sits lower than in the settled layout. The service-on tests
   therefore tap Home by position and wait for the service before any step that needs it.
 - A drag that starts in the left screen-edge zone is a system Back gesture, so crop drags start clear of the edge.
+
+## Defects the tests found in the app
+
+- **Secure screens were not detected (found by run 48228862816, fixed in 6b22b6f).** The blueprint assumed the system
+  returns an error for a protected window. On the emulator it does not: the window comes back as a black block with
+  the system bars still drawn, so the frame was not one flat colour and the blank-frame check never fired. A
+  condition that was negated ("tap when this is NOT on screen") passed on a secure screen and tapped blind. A frame
+  in which at least 85% of the rows are pure black is now unreadable, so no condition is evaluated, the engine
+  reports CaptureUnavailable(SecureScreen), and no tap is made. Trade-off: a screen that is almost entirely pure
+  black (a true-black game loading screen with no content in 85% of its rows) is also treated as unreadable. This is
+  measured on one emulator and a synthetic secure page only; real banking and DRM apps have not been tried.
+- **Lesson about the rate test:** an earlier assertion that no gap may be under 200 ms contradicted the engine's
+  start-to-start design, where a late tap is followed by an on-time one. The test now checks for no drift and no
+  burst instead.
