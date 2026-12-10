@@ -1,0 +1,61 @@
+14 / Physical size: 1080x2400
+Performing Streamed Install
+Success
+PASS  welcome shows
+PASS  continue
+PASS  disclosure shows
+PASS  agree
+PASS  enable step shows
+PASS  later
+PASS  home shows
+PASS  verify service connected
+PASS  verify rate: exactly 20 taps arrive
+rate: gaps ms {'n': 19, 'min': 246, 'median': 250, 'p95': 256, 'max': 256}
+PASS  verify rate: median gap is 250 ms within 15
+PASS  verify rate: no drift, 19 gaps add up to 4750 ms within 150
+PASS  verify rate: no burst (no gap under 125 ms)
+PASS  verify rate: no two short gaps in a row
+PASS  verify rate: slowest gap under 400 ms
+PASS  verify rate: every tap is at the point asked
+PASS  verify rate: the run ended itself as Done
+PASS  verify rate: the engine is idle after
+PASS  verify loops: six taps arrive
+PASS  verify loops: taps alternate in order
+PASS  verify loops: the run ended itself as Done
+PASS  verify timer: between 10 and 17 taps before the limit
+PASS  verify timer: taps spread over no more than 3.4 s
+PASS  verify timer: the run ended as Timer
+PASS  verify timer: no taps after the limit
+PASS  verify pause: taps arrive while running
+PASS  verify pause: state is Paused
+PASS  verify pause: no taps while paused
+PASS  verify pause: taps arrive again after resume
+PASS  verify pause: stop ends the run as User
+PASS  verify wait: state is Waiting
+PASS  verify wait: no taps during the wait
+wait: first tap after 15.226402282714844 s
+PASS  verify wait: the first tap comes after about 15 s
+PASS  verify cancel: state is Waiting
+PASS  verify cancel: state is Idle after cancelling
+PASS  verify cancel: no tap ever arrives
+cancel: events ['12-10 11:10:46.146  3447  3535 I NegaLab : event: Stopped(scriptId=, reason=WaitCancelled, waitCause=User)']
+PASS  verify cancel: an end event was logged
+PASS  verify screen off: taps arrive first
+PASS  verify screen off: the run ended as ScreenOff
+PASS  verify screen off: the engine is idle
+PASS  verify screen off: no taps after waking
+PASS  verify loss: taps arrive first
+PASS  verify loss: taps stop when the service is lost
+loss: state ServiceLost; events []
+PASS  verify loss: the engine reports it
+PASS  verify loss: the service comes back
+PASS  verify loss: a new run works after recovery
+colour: 19 taps
+PASS  verify colour: the matching colour is found and tapped
+PASS  verify colour: every tap is on the point
+PASS  verify colour: a colour that is not there is never tapped
+PASS  verify colour: a negated condition taps when the colour is absent
+PASS  verify secure screen: a NEGATED condition never taps blind
+secure: events ['12-10 11:13:03.408  3447  3537 I NegaLab : event: CaptureUnavailable(cause=SecureScreen)', '12-10 11:13:03.930  3447  3537 I NegaLab : event: CaptureUnavailable(cause=SecureScreen)', '12-10 11:13:04.607  3447  3537 I NegaLab : event: CaptureUnavailable(cause=SecureScreen)', '12-10 11:13:05.008  3447  3537 I NegaLab : event: CaptureUnavailable(cause=SecureScreen)', '12-10 11:13:05.412  3447  3537 state Running(scriptId=, startedAtMs=313435, capMs=null)
+PASS  verify secure screen: no tap is ever made
+PASS  verify secure screen: the engine says it cannot see the screen
