@@ -878,6 +878,129 @@ def run_tests():
     time.sleep(2)
 
 
+def keyboard_shown():
+    return "mInputShown=true" in adb("shell", "dumpsys", "input_method")
+
+
+def hide_keyboard():
+    if keyboard_shown():
+        adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        time.sleep(1)
+
+
+def type_field(label, value, dy=95):
+    """Taps the field under a label, replaces its text, and hides the keyboard. Refuses to send delete keys unless
+    the keyboard really is up, because a delete key with nothing focused acts as Back."""
+    node = find(label)
+    if not node:
+        return False
+    adb("shell", "input", "tap", str(node["cx"]), str(node["cy"] + dy))
+    time.sleep(1)
+    if not keyboard_shown():
+        return False
+    adb("shell", "input", "keyevent", "KEYCODE_MOVE_END")
+    adb("shell", "input", "keyevent", *(["KEYCODE_DEL"] * 14))
+    adb("shell", "input", "text", value)
+    time.sleep(0.5)
+    hide_keyboard()
+    return True
+
+
+def forms_stage_one():
+    """One event built entirely through the editor forms: three condition kinds, OR, the 3-condition limit, and four
+    action kinds, saved and read back."""
+    step("forms: new smart script", lambda: tap("New Smart script"))
+    step("forms: editor shows", lambda: wait_for("Add an event"))
+    step("forms: script name", lambda: type_field("Name", "Forms"))
+    step("forms: open counters", lambda: tap("Counters", scroll=True))
+    step("forms: add a counter", lambda: tap("Add a counter"))
+    step("forms: counter added", lambda: wait_for("Counter 1", contains=True))
+    step("forms: counters done", lambda: tap("Done", last=True))
+    step("forms: add an event", lambda: tap("Add an event", scroll=True))
+    step("forms: event sheet", lambda: wait_for("Add a condition"))
+    step("forms: event name", lambda: type_field("Event name", "Forms event"))
+    step("forms: operator Any of these", lambda: tap("Any of these"))
+    shot("forms_event_start")
+
+    step("forms: open the default timer", lambda: tap("Time >= 1 s", contains=True))
+    step("forms: timer form", lambda: wait_for("Wait (ms)"))
+    step("forms: timer wait 2500", lambda: type_field("Wait (ms)", "2500"))
+    shot("forms_timer")
+    step("forms: timer done", lambda: tap("Done", last=True))
+
+    step("forms: add a colour condition", lambda: tap("Add a condition"))
+    step("forms: condition kinds", lambda: wait_for("What should it look for?"))
+    step("forms: pick colour", lambda: tap("Colour"))
+    step("forms: colour form", lambda: wait_for("Colour (hex)"))
+    step("forms: colour x", lambda: type_field("X", "300"))
+    step("forms: colour y", lambda: type_field("Y", "500"))
+    step("forms: colour hex", lambda: type_field("Colour (hex)", "FF8800"))
+    shot("forms_colour")
+    step("forms: colour done", lambda: tap("Done", last=True))
+
+    step("forms: add a counter condition", lambda: tap("Add a condition"))
+    step("forms: condition kinds again", lambda: wait_for("What should it look for?"))
+    step("forms: pick counter", lambda: tap("Counter", last=True))
+    step("forms: counter form", lambda: wait_for("Compare"))
+    step("forms: choose the counter", lambda: tap("Counter 1"))
+    step("forms: counter value 5", lambda: type_field("Value", "5"))
+    shot("forms_counter")
+    step("forms: counter condition done", lambda: tap("Done", last=True))
+    shot("forms_three_conditions")
+    verify("forms: the 4th condition is not offered", find("Add a condition") is None, "Add a condition still shown")
+    verify("forms: the limit is explained", find("An event holds at most 3 conditions.") is not None, "no limit text")
+
+    step("forms: add a tap action", lambda: tap("Add an action", scroll=True))
+    step("forms: action kinds", lambda: wait_for("What should it do?"))
+    step("forms: pick tap", lambda: tap("Tap"))
+    step("forms: tap x", lambda: type_field("X", "100"))
+    step("forms: tap y", lambda: type_field("Y", "200"))
+    step("forms: tap done", lambda: tap("Done", last=True))
+    step("forms: add a wait action", lambda: tap("Add an action", scroll=True))
+    step("forms: pick wait", lambda: tap("Wait", last=True))
+    step("forms: wait 700", lambda: type_field("Wait (ms)", "700"))
+    step("forms: wait done", lambda: tap("Done", last=True))
+    step("forms: add a counter action", lambda: tap("Add an action", scroll=True))
+    step("forms: pick change a counter", lambda: tap("Change a counter"))
+    step("forms: counter action value", lambda: type_field("Value", "2"))
+    shot("forms_counter_action")
+    step("forms: counter action done", lambda: tap("Done", last=True))
+    step("forms: add a stop action", lambda: tap("Add an action", scroll=True))
+    step("forms: pick stop", lambda: tap("Stop the run"))
+    step("forms: stop done", lambda: tap("Done", last=True))
+    shot("forms_event_filled")
+    step("forms: event done", lambda: tap("Done", scroll=True, last=True))
+    step("forms: save", lambda: tap("Save", scroll=True))
+    step("forms: saved banner", lambda: wait_for("Saved"))
+
+    found = pick(dump_scripts(), "smart", "Forms")
+    verify("forms: script stored once", len(found) == 1, f"{len(found)} found")
+    if len(found) != 1:
+        return
+    script = found[0]
+    verify("forms: one counter exists", len(script.get("counters", [])) == 1, script.get("counters"))
+    events = script.get("events", [])
+    verify("forms: one event named as typed", len(events) == 1 and events[0].get("name") == "Forms event", events)
+    if len(events) != 1:
+        return
+    when = events[0].get("when", {})
+    items = when.get("items", [])
+    verify("forms: Any of these stored as OR", when.get("op") == "OR", when)
+    verify("forms: three conditions of the chosen kinds", [i.get("type") for i in items] == ["timer", "color", "counter"], items)
+    if len(items) == 3:
+        verify("forms: timer wait is 2500", items[0].get("ms") == 2500, items[0])
+        verify("forms: colour spot is 300, 500", items[1].get("x") == 300 and items[1].get("y") == 500, items[1])
+        verify("forms: colour is FF8800", "FF8800" in str(items[1].get("rgb", "")).upper(), items[1])
+        counters = script.get("counters", [])
+        verify("forms: counter condition uses the counter and value 5", counters and items[2].get("id") == counters[0].get("id") and items[2].get("value") == 5, (items[2], counters))
+    actions = events[0].get("do", [])
+    verify("forms: four actions of the chosen kinds", [a.get("type") for a in actions] == ["tap", "wait", "counter", "stop"], actions)
+    if len(actions) == 4:
+        verify("forms: tap is at 100, 200", actions[0].get("x") == 100 and actions[0].get("y") == 200, actions[0])
+        verify("forms: wait is 700", actions[1].get("ms") == 700, actions[1])
+        verify("forms: counter action adds 2", actions[2].get("value") == 2, actions[2])
+
+
 def record_test():
     """Records a tap and a swipe over Android Settings and checks each reached the app underneath as well."""
     adb("shell", "input", "keyevent", "KEYCODE_HOME")
@@ -1093,6 +1216,7 @@ def main():
     verify_wizard_text()
     controls()
     fixture_edit_test()
+    forms_stage_one()
     if os.environ.get("EMU_EDITOR_ONLY") == "1":
         log("editor-only run: stopping before the lab")
         return
