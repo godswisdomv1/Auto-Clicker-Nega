@@ -7,7 +7,7 @@
 > Task :app:generateReleaseRFile FROM-CACHE
 > Task :app:kspReleaseKotlin FROM-CACHE
 > Task :app:compileReleaseKotlin FROM-CACHE
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/release-1796707321788.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/release-1797073074828.json
 
 BUILD SUCCESSFUL in 1s
 7 actionable tasks: 7 from cache
