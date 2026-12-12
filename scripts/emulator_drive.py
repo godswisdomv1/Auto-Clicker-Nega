@@ -1084,6 +1084,135 @@ def gesture_forms_test():
     step("gform: back", lambda: tap("Back"))
 
 
+def tap_row_end(label, x=960):
+    """Taps the right-hand end of a row that holds a switch, where the switch is."""
+    node = find(label)
+    if not node:
+        return False
+    adb("shell", "input", "tap", str(x), str(node["cy"]))
+    time.sleep(0.8)
+    return True
+
+
+def smart_forms_test():
+    """Text and number conditions, and swipe, curve and multi-finger actions, built through the Smart editor's forms;
+    then the image condition of an imported script edited through its form. Everything is read back from storage."""
+    def xy(point):
+        return (point[0], point[1]) if isinstance(point, list) else (point.get("x"), point.get("y"))
+
+    step("sform: new smart script", lambda: tap("New Smart script"))
+    step("sform: editor shows", lambda: wait_for("Add an event"))
+    step("sform: script name", lambda: type_field("Name", "Cond forms"))
+    step("sform: add an event", lambda: tap("Add an event", scroll=True))
+    step("sform: event sheet", lambda: wait_for("Add a condition"))
+    step("sform: event name", lambda: type_field("Event name", "Cond event"))
+
+    step("sform: add a text condition", lambda: tap("Add a condition"))
+    step("sform: condition kinds", lambda: wait_for("What should it look for?"))
+    step("sform: pick text", lambda: tap("Text", last=True))
+    step("sform: text form", lambda: wait_for("Text to find"))
+    step("sform: text typed", lambda: type_field("Text to find", "Collect"))
+    step("sform: equals", lambda: tap("Equals"))
+    step("sform: match case on", lambda: tap_row_end("Match case"))
+    shot("sform_text")
+    step("sform: text done", lambda: tap("Done", scroll=True, last=True))
+
+    step("sform: back on the event sheet", lambda: wait_for("Add a condition"))
+    step("sform: add a number condition", lambda: tap("Add a condition"))
+    step("sform: kinds again", lambda: wait_for("What should it look for?"))
+    step("sform: pick number", lambda: tap("Number", last=True))
+    step("sform: number form", lambda: wait_for("Compare"))
+    step("sform: number region left 11", lambda: type_field("Left", "11"))
+    step("sform: number compare >=", lambda: tap(">="))
+    step("sform: number value 7", lambda: type_field("Value", "7"))
+    shot("sform_number")
+    step("sform: number done", lambda: tap("Done", scroll=True, last=True))
+
+    step("sform: back on the event sheet again", lambda: wait_for("Add a condition"))
+    step("sform: add a swipe action", lambda: tap("Add an action", scroll=True))
+    step("sform: action kinds", lambda: wait_for("What should it do?"))
+    step("sform: pick swipe", lambda: tap("Swipe", last=True))
+    step("sform: swipe from x 123", lambda: type_field("From X", "123"))
+    step("sform: swipe to y 456", lambda: type_field("To Y", "456"))
+    step("sform: swipe done", lambda: tap("Done", scroll=True, last=True))
+    step("sform: add a curve action", lambda: tap("Add an action", scroll=True))
+    step("sform: pick curve", lambda: tap("Curve", last=True))
+    step("sform: curve first x 222", lambda: type_field("X", "222"))
+    step("sform: curve add a point", lambda: tap("Add a point", scroll=True))
+    step("sform: curve done", lambda: tap("Done", scroll=True, last=True))
+    step("sform: add a multi action", lambda: tap("Add an action", scroll=True))
+    step("sform: pick multi", lambda: tap("Multi-finger", last=True))
+    step("sform: finger one from x 333", lambda: type_field("From X", "333"))
+    step("sform: multi add a finger", lambda: tap("Add a point", scroll=True))
+    shot("sform_multi")
+    step("sform: multi done", lambda: tap("Done", scroll=True, last=True))
+    step("sform: event done", lambda: tap("Done", scroll=True, last=True))
+    step("sform: save", lambda: tap("Save", scroll=True))
+    step("sform: saved banner", lambda: wait_for("Saved"))
+
+    found = pick(dump_scripts(), "smart", "Cond forms")
+    verify("sform: stored once", len(found) == 1, f"{len(found)} found")
+    if len(found) == 1:
+        events = found[0].get("events", [])
+        verify("sform: one event named as typed", len(events) == 1 and events[0].get("name") == "Cond event", events)
+        if events:
+            items = events[0].get("when", {}).get("items", [])
+            log("sform conditions: " + json.dumps(items))
+            kinds = [c.get("type") for c in items]
+            verify("sform: conditions are timer, text, number", kinds == ["timer", "text", "number"], kinds)
+            if kinds == ["timer", "text", "number"]:
+                text, number = items[1], items[2]
+                verify("sform: text is Collect", text.get("text") == "Collect", text)
+                verify("sform: text kind is equals", text.get("kind") == "equals", text)
+                verify("sform: match case is on", text.get("caseSensitive") is True, text)
+                verify("sform: number compares >=", number.get("cmp") == ">=", number)
+                verify("sform: number value is 7", float(number.get("value", -1)) == 7.0, number)
+                verify("sform: number region left is 11", number.get("region", [None])[0] == 11, number)
+            acts = events[0].get("do", [])
+            log("sform actions: " + json.dumps(acts))
+            verify("sform: actions are swipe, curve, multi", [a.get("type") for a in acts] == ["swipe", "curve", "multi"], acts)
+            if len(acts) == 3:
+                verify("sform: swipe from x 123 to y 456", xy(acts[0]["from"])[0] == 123 and xy(acts[0]["to"])[1] == 456, acts[0])
+                verify("sform: curve has four points, first x 222", len(acts[1].get("points", [])) == 4 and xy(acts[1]["points"][0])[0] == 222, acts[1])
+                verify("sform: multi has three fingers, first from x 333", len(acts[2].get("strokes", [])) == 3 and xy(acts[2]["strokes"][0]["from"])[0] == 333, acts[2])
+    step("sform: back", lambda: tap("Back"))
+
+    # The image condition of an imported script, edited through its form.
+    original = json.load(open(FIXTURE))
+    original["name"] = "Zq forms"
+    bcast("nega.IMPORT", "--es", "b64", base64.b64encode(json.dumps(original).encode()).decode())
+    time.sleep(4)
+    before = pick(dump_scripts(), "smart", "Zq forms")
+    verify("image forms: imported once", len(before) == 1, f"{len(before)} found")
+    if len(before) != 1:
+        return
+    step("image forms: home settled", lambda: wait_for("Quick scenario"))
+    step("image forms: open the script", lambda: tap("Zq forms"))
+    step("image forms: editor shows", lambda: wait_for("Add an event"))
+    step("image forms: open event e1", lambda: tap("e1", scroll=True))
+    step("image forms: event sheet", lambda: wait_for("Add a condition"))
+    step("image forms: open the image condition", lambda: tap("Image", contains=True, last=True))
+    step("image forms: image form", lambda: wait_for("Match mode"))
+    shot("iform_image")
+    step("image forms: fast mode", lambda: tap("Fast"))
+    step("image forms: not on", lambda: tap_row_end("Not (true when it is NOT found)"))
+    step("image forms: image done", lambda: tap("Done", scroll=True, last=True))
+    step("image forms: event done", lambda: tap("Done", scroll=True, last=True))
+    step("image forms: save", lambda: tap("Save", scroll=True))
+    step("image forms: saved banner", lambda: wait_for("Saved"))
+    after = pick(dump_scripts(), "smart", "Zq forms")
+    verify("image forms: still stored once", len(after) == 1, f"{len(after)} found")
+    if len(after) == 1:
+        old = before[0]["events"][0]["when"]["items"][0]
+        new = after[0]["events"][0]["when"]["items"][0]
+        log("image before: " + json.dumps(old) + " after: " + json.dumps(new))
+        verify("image forms: mode is now fast", new.get("mode") == "fast", new)
+        verify("image forms: negate is now on", new.get("negate") is True, new)
+        verify("image forms: template, confidence and region unchanged", all(new.get(k) == old.get(k) for k in ("template", "confidence", "region")), (old, new))
+        verify("image forms: the other conditions and the template list are unchanged", after[0]["events"][0]["when"]["items"][1:] == before[0]["events"][0]["when"]["items"][1:] and after[0].get("templates") == before[0].get("templates"), "differs")
+    step("image forms: back", lambda: tap("Back"))
+
+
 def forms_stage_one():
     """One event built entirely through the editor forms: three condition kinds, OR, the 3-condition limit, and four
     action kinds, saved and read back."""
@@ -1408,6 +1537,7 @@ def main():
     forms_stage_one()
     simple_edit_test()
     gesture_forms_test()
+    smart_forms_test()
     if os.environ.get("EMU_EDITOR_ONLY") == "1":
         log("editor-only run: stopping before the lab")
         return
