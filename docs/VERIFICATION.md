@@ -50,9 +50,8 @@ system "isn't responding" dialog, because one boot flake made an entire run inva
 
 ## Open items, kept in one list
 
-- Editor forms, remaining kinds: image, text and number conditions, and the swipe, curve and multi-finger actions,
-  built through the forms (timer, colour and counter conditions and the tap, wait, counter and stop actions are done,
-  see below).
+- Editor forms, remaining kinds: image, text and number conditions, and the swipe, curve and multi-finger ACTIONS
+  inside a Smart event (the Simple-editor steps are done, see below).
 - Dark mode and 200% font screenshots of every screen; rotation and process death in the editors.
 - The 10-refused-gestures Blocked state on the real service.
 - Colour, number and counter conditions on a real screen; multi-event priority and cooldown on a real run.
@@ -102,3 +101,24 @@ for confirmation and removed the script from storage; Undo restored it with iden
 48965898267) read back correctly too; its two failures were the driver waiting for the "Add a step" button, which is
 below the visible area. Not covered: editing swipe, curve and multi-finger steps through their forms, and a Simple
 script with more than one loop.
+
+## Swipe, curve and multi-finger: forms, Repeat, and delivery (runs 49035060876 and 49035067611)
+
+Forms (editor run, 288 passes, 0 failures): a Simple script was built through the editor with a swipe (From X 123, To Y
+456), a curve (first point X 222, one point added, so four points) and a multi-finger step (Finger 1 From X 333, one
+finger added, so three fingers), with Repeat stepped to 2. Read back from storage: steps swipe, curve, multi in that
+order, every edited value stored, loops 2. Stepping Repeat down to "Forever" and saving stored loops 0, with the steps
+unchanged.
+
+Delivery (run-behaviour run, 62 passes, 0 failures): a swipe, a curve and a two-finger step were run against the debug
+touch page, which now records each whole gesture. The swipe arrived from (200, 1800) to (800, 600) as one finger along a
+path. The two-finger step had two fingers down at once, the second landing at its own start point. The curve started
+and ended at its end points and reached x=896 towards its middle point at x=900.
+
+Defect found and fixed: before the fix the curve reached only x=663. ShapePaths used each middle point as a control
+point, so the finger followed a line that bent towards the placed points without passing through them, and the preview
+markers drew the same wrong line. The curve is now a smooth path through every placed point (CurveGeometry), with five
+unit tests (546 tests in total, 0 failures).
+
+Still not covered: swipe, curve and multi-finger on a real phone (T6 and real-app behaviour), more than three fingers
+(the product limit is three), and Repeat values above 2.
