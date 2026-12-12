@@ -877,6 +877,43 @@ def run_tests():
     bcast("nega.STOP")
     time.sleep(2)
 
+    gesture_dispatch_test()
+
+
+def gesture_dispatch_test():
+    """A swipe, a curve and a two-finger step delivered to the touch-recording page, counted by what it received."""
+    steps = [
+        {"type": "swipe", "from": [200, 1800], "to": [800, 600], "durationMs": 400, "intervalMs": 800},
+        {"type": "curve", "points": [[200, 1800], [900, 1200], [200, 600]], "durationMs": 600, "intervalMs": 800},
+        {"type": "multi", "strokes": [{"from": [300, 1500], "to": [300, 700]}, {"from": [780, 1500], "to": [780, 700]}],
+         "durationMs": 500, "intervalMs": 800},
+    ]
+    start_sink()
+    mark, _ = start_run(run_json("Gestures", steps, loops=1))
+    time.sleep(10)
+    verify("gestures: the run ends as Done", stopped_with(mark, "Done"), event_lines()[mark:][-3:])
+    got = sink().get("gestures", [])
+    log("gestures delivered: " + json.dumps(got)[:900])
+    verify("gestures: exactly three gestures arrive", len(got) == 3, len(got))
+    if len(got) != 3:
+        return
+
+    def near(a, b, tol=25):
+        return abs(a[0] - b[0]) <= tol and abs(a[1] - b[1]) <= tol
+
+    swipe, curve, multi = got
+    verify("gestures: swipe starts and ends where it should", near(swipe["down"], (200, 1800)) and near(swipe["up"], (800, 600)), (swipe["down"], swipe["up"]))
+    verify("gestures: swipe is a drag, not a tap", len(swipe["path"]) >= 3, len(swipe["path"]))
+    verify("gestures: swipe is one finger", swipe["max"] == 1, swipe["max"])
+    xs = [pt[0] for pt in curve["path"]]
+    verify("gestures: curve starts and ends at its end points", near(curve["down"], (200, 1800)) and near(curve["up"], (200, 600)), (curve["down"], curve["up"]))
+    verify("gestures: curve really bends out to its middle point", bool(xs) and max(xs) >= 750, max(xs) if xs else None)
+    verify("gestures: two fingers touch at once", multi["max"] == 2, multi["max"])
+    verify("gestures: first finger starts at its point", near(multi["down"], (300, 1500)) or near(multi["down"], (780, 1500)), multi["down"])
+    verify("gestures: second finger lands on its own point", len(multi["extra"]) == 1 and (near(multi["extra"][0], (780, 1500)) or near(multi["extra"][0], (300, 1500))), multi["extra"])
+    bcast("nega.STOP")
+    time.sleep(2)
+
 
 def keyboard_shown():
     return "mInputShown=true" in adb("shell", "dumpsys", "input_method")
@@ -972,6 +1009,79 @@ def simple_edit_test():
     verify("simple: undo restores the script", len(restored) == 1, f"{len(restored)} found")
     if len(restored) == 1:
         verify("simple: undo restores it unchanged", restored[0].get("steps") == after[0].get("steps"), restored[0].get("steps"))
+
+
+def gesture_forms_test():
+    """Swipe, curve and multi-finger steps built through the Simple editor's forms, with Repeat set to 2 and then to
+    Forever, saved and read back from storage."""
+    def xy(point):
+        return (point[0], point[1]) if isinstance(point, list) else (point.get("x"), point.get("y"))
+
+    step("gform: new script", lambda: tap("New script"))
+    step("gform: editor shows", lambda: wait_for("Search rate"))
+    step("gform: name", lambda: type_field("Name", "Gestures"))
+    step("gform: repeat up to 2", lambda: tap("Increase"))
+
+    step("gform: add a swipe", lambda: tap("Add a step", scroll=True))
+    step("gform: swipe kind sheet", lambda: wait_for("What should it do?"))
+    step("gform: pick swipe", lambda: tap("Swipe", last=True))
+    step("gform: swipe listed", lambda: wait_for("Swipe ", contains=True))
+    time.sleep(1)
+    step("gform: open the swipe", lambda: tap("Swipe ", contains=True, scroll=True, last=True))
+    step("gform: swipe form", lambda: wait_for("From X"))
+    step("gform: swipe from x 123", lambda: type_field("From X", "123"))
+    step("gform: swipe to y 456", lambda: type_field("To Y", "456"))
+    shot("gform_swipe")
+    step("gform: swipe done", lambda: tap("Done", last=True))
+
+    step("gform: add a curve", lambda: tap("Add a step", scroll=True))
+    step("gform: curve kind sheet", lambda: wait_for("What should it do?"))
+    step("gform: pick curve", lambda: tap("Curve", last=True))
+    time.sleep(1)
+    step("gform: open the curve", lambda: tap("Curve through", contains=True, scroll=True, last=True))
+    step("gform: curve form", lambda: wait_for("Point 1"))
+    step("gform: curve first x 222", lambda: type_field("X", "222"))
+    step("gform: curve add a point", lambda: tap("Add a point", scroll=True))
+    shot("gform_curve")
+    step("gform: curve done", lambda: tap("Done", last=True))
+
+    step("gform: add a multi-finger step", lambda: tap("Add a step", scroll=True))
+    step("gform: multi kind sheet", lambda: wait_for("What should it do?"))
+    step("gform: pick multi", lambda: tap("Multi-finger", last=True))
+    time.sleep(1)
+    step("gform: open the multi-finger step", lambda: tap("-finger gesture", contains=True, scroll=True, last=True))
+    step("gform: multi form", lambda: wait_for("Finger 1"))
+    step("gform: finger one from x 333", lambda: type_field("From X", "333"))
+    step("gform: multi add a finger", lambda: tap("Add a point", scroll=True))
+    shot("gform_multi")
+    step("gform: multi done", lambda: tap("Done", last=True))
+
+    step("gform: save", lambda: tap("Save", scroll=True))
+    step("gform: saved banner", lambda: wait_for("Saved"))
+    stored = pick(dump_scripts(), "simple", "Gestures")
+    verify("gform: stored once", len(stored) == 1, f"{len(stored)} found")
+    if len(stored) != 1:
+        return
+    steps = stored[0].get("steps", [])
+    verify("gform: steps are swipe, curve, multi", [x.get("type") for x in steps] == ["swipe", "curve", "multi"], steps)
+    verify("gform: Repeat 2 is stored as loops 2", stored[0].get("run", {}).get("loops") == 2, stored[0].get("run"))
+    if len(steps) == 3:
+        verify("gform: swipe from x 123", xy(steps[0]["from"])[0] == 123, steps[0])
+        verify("gform: swipe to y 456", xy(steps[0]["to"])[1] == 456, steps[0])
+        verify("gform: curve has four points", len(steps[1].get("points", [])) == 4, steps[1])
+        verify("gform: curve first point x 222", xy(steps[1]["points"][0])[0] == 222, steps[1])
+        verify("gform: multi has three fingers", len(steps[2].get("strokes", [])) == 3, steps[2])
+        verify("gform: finger one from x 333", xy(steps[2]["strokes"][0]["from"])[0] == 333, steps[2])
+
+    step("gform: repeat down to 1", lambda: tap("Decrease"))
+    step("gform: repeat down to forever", lambda: tap("Decrease"))
+    step("gform: forever is shown", lambda: wait_for("Forever"))
+    step("gform: save again", lambda: tap("Save", scroll=True))
+    step("gform: saved again", lambda: wait_for("Saved"))
+    again = pick(dump_scripts(), "simple", "Gestures")
+    verify("gform: forever is stored as loops 0", len(again) == 1 and again[0].get("run", {}).get("loops") == 0, again and again[0].get("run"))
+    verify("gform: steps unchanged by the Repeat edit", len(again) == 1 and again[0].get("steps") == steps, "steps differ")
+    step("gform: back", lambda: tap("Back"))
 
 
 def forms_stage_one():
@@ -1297,6 +1407,7 @@ def main():
     fixture_edit_test()
     forms_stage_one()
     simple_edit_test()
+    gesture_forms_test()
     if os.environ.get("EMU_EDITOR_ONLY") == "1":
         log("editor-only run: stopping before the lab")
         return
