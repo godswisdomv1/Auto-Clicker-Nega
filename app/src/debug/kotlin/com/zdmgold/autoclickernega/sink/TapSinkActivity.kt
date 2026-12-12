@@ -56,11 +56,15 @@ private class GestureLog {
 
     fun onEvent(event: MotionEvent) {
         when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> current = Gesture(event.rawX.toInt() to event.rawY.toInt())
+            MotionEvent.ACTION_DOWN -> {
+                current = Gesture(event.rawX.toInt() to event.rawY.toInt())
+            }
+
             MotionEvent.ACTION_POINTER_DOWN -> {
                 val i = event.actionIndex
                 current?.extraFingers?.add(event.getRawX(i).toInt() to event.getRawY(i).toInt())
             }
+
             MotionEvent.ACTION_MOVE -> {
                 current?.let {
                     if (it.path.size < MAX_PATH_POINTS) {
@@ -68,7 +72,10 @@ private class GestureLog {
                     }
                 }
             }
-            else -> Unit
+
+            else -> {
+                Unit
+            }
         }
         current?.let { it.maxPointers = maxOf(it.maxPointers, event.pointerCount) }
         if (event.actionMasked == MotionEvent.ACTION_UP) {
