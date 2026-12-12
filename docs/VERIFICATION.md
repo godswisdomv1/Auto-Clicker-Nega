@@ -53,7 +53,6 @@ system "isn't responding" dialog, because one boot flake made an entire run inva
 - Editor forms, remaining kinds: image, text and number conditions, and the swipe, curve and multi-finger actions,
   built through the forms (timer, colour and counter conditions and the tap, wait, counter and stop actions are done,
   see below).
-- Edit, delete and undo for a Simple script (done for a Smart script only).
 - Dark mode and 200% font screenshots of every screen; rotation and process death in the editors.
 - The 10-refused-gestures Blocked state on the real service.
 - Colour, number and counter conditions on a real screen; multi-event priority and cooldown on a real run.
@@ -92,3 +91,14 @@ text "An event holds at most 3 conditions." is shown. Five failures in the earli
 faults, confirmed from screenshots: the toggle was tapped before it existed, the limit was checked while the sheet
 was still closing and then before scrolling it into view, and adb `input text` dropped everything after a space. No
 app defect was found.
+
+## Simple script edit, reorder, delete and undo (run 48967279205: 240 passes, 0 failures)
+
+A three-step Simple script (tap 540,1200; wait 1000; tap 300,400) was imported, opened from Home, renamed to "Simple
+edited", its first tap changed to X=111 through the step form, and its third step moved up, then saved. Read back from
+storage: one script under the new name and none under the old, step order tap, tap, wait, the edited tap at (111,
+1200), the moved tap unchanged at (300, 400), the wait unchanged at 1000, and the run settings unchanged. Delete asked
+for confirmation and removed the script from storage; Undo restored it with identical steps. The first attempt (run
+48965898267) read back correctly too; its two failures were the driver waiting for the "Add a step" button, which is
+below the visible area. Not covered: editing swipe, curve and multi-finger steps through their forms, and a Simple
+script with more than one loop.
