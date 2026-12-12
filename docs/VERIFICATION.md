@@ -50,8 +50,9 @@ system "isn't responding" dialog, because one boot flake made an entire run inva
 
 ## Open items, kept in one list
 
-- Build each condition and action kind through the editor forms (so far they were imported or built one at a time),
-  the AND/OR toggle and the 3-condition limit.
+- Editor forms, remaining kinds: image, text and number conditions, and the swipe, curve and multi-finger actions,
+  built through the forms (timer, colour and counter conditions and the tap, wait, counter and stop actions are done,
+  see below).
 - Edit, delete and undo for a Simple script (done for a Smart script only).
 - Dark mode and 200% font screenshots of every screen; rotation and process death in the editors.
 - The 10-refused-gestures Blocked state on the real service.
@@ -80,3 +81,14 @@ system "isn't responding" dialog, because one boot flake made an entire run inva
 - **Lesson about the rate test:** an earlier assertion that no gap may be under 200 ms contradicted the engine's
   start-to-start design, where a late tap is followed by an on-time one. The test now checks for no drift and no
   burst instead.
+
+## Editor forms, built through the UI (run 48962516516: 207 passes, 0 failures)
+
+One Smart event built only through the editor forms, saved, and read back from the app's storage: a Timer (2500 ms),
+a Colour (300, 500, FF8800) and a Counter (c1 < 5) condition, "Any of these" stored as OR, the event named "Forms
+event", and the four actions tap (100, 200), wait 700, counter add 2 and stop, in that order. The operator toggle is
+absent with one condition and appears with two. The disabled fourth "Add a condition" opens nothing, and the limit
+text "An event holds at most 3 conditions." is shown. Five failures in the earlier run (48928477221) were all driver
+faults, confirmed from screenshots: the toggle was tapped before it existed, the limit was checked while the sheet
+was still closing and then before scrolling it into view, and adb `input text` dropped everything after a space. No
+app defect was found.
