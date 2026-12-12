@@ -25,3 +25,6 @@ Thumbs.db
 # Tools downloaded by CI
 tools/
 logs/
+
+__pycache__/
+*.pyc

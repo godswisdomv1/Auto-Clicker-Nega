@@ -900,7 +900,7 @@ def type_field(label, value, dy=95):
         return False
     adb("shell", "input", "keyevent", "KEYCODE_MOVE_END")
     adb("shell", "input", "keyevent", *(["KEYCODE_DEL"] * 14))
-    adb("shell", "input", "text", value)
+    adb("shell", "input", "text", value.replace(" ", "%s"))
     time.sleep(0.5)
     hide_keyboard()
     return True
@@ -919,7 +919,7 @@ def forms_stage_one():
     step("forms: add an event", lambda: tap("Add an event", scroll=True))
     step("forms: event sheet", lambda: wait_for("Add a condition"))
     step("forms: event name", lambda: type_field("Event name", "Forms event"))
-    step("forms: operator Any of these", lambda: tap("Any of these"))
+    verify("forms: no operator toggle with one condition", find("Any of these") is None, "toggle shown with 1 condition")
     shot("forms_event_start")
 
     step("forms: open the default timer", lambda: tap("Time >= 1 s", contains=True))
@@ -937,6 +937,8 @@ def forms_stage_one():
     step("forms: colour hex", lambda: type_field("Colour (hex)", "FF8800"))
     shot("forms_colour")
     step("forms: colour done", lambda: tap("Done", last=True))
+    step("forms: operator toggle appears with two conditions", lambda: wait_for("Any of these"))
+    step("forms: operator Any of these", lambda: tap("Any of these"))
 
     step("forms: add a counter condition", lambda: tap("Add a condition"))
     step("forms: condition kinds again", lambda: wait_for("What should it look for?"))
@@ -946,9 +948,14 @@ def forms_stage_one():
     step("forms: counter value 5", lambda: type_field("Value", "5"))
     shot("forms_counter")
     step("forms: counter condition done", lambda: tap("Done", last=True))
+    step("forms: back on the event sheet", lambda: wait_for("Then do"))
+    time.sleep(1)
     shot("forms_three_conditions")
-    verify("forms: the 4th condition is not offered", find("Add a condition") is None, "Add a condition still shown")
+    tap("Add a condition", scroll=True)
+    time.sleep(1.5)
+    verify("forms: the disabled 4th add opens nothing", find("What should it look for?") is None, "kinds sheet opened")
     verify("forms: the limit is explained", find("An event holds at most 3 conditions.") is not None, "no limit text")
+    shot("forms_limit")
 
     step("forms: add a tap action", lambda: tap("Add an action", scroll=True))
     step("forms: action kinds", lambda: wait_for("What should it do?"))
