@@ -1079,6 +1079,9 @@ def background_repeat():
 def main():
     log(adb("shell", "getprop", "ro.build.version.release").strip() + " / " + adb("shell", "wm", "size").strip())
     log(adb("install", "-r", "-g", APK).strip())
+    # A busy CI runner makes the emulator's own launcher hang again and again. Its "isn't responding" dialog steals
+    # focus from the app under test, so system error dialogs are switched off for the run.
+    adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
     adb("shell", "am", "force-stop", PKG)
     adb("logcat", "-c")
     adb("shell", "am", "start", "-n", MAIN)
