@@ -906,6 +906,74 @@ def type_field(label, value, dy=95):
     return True
 
 
+def simple_edit_test():
+    """Imports a Simple script, edits a step, renames and reorders it in the editor, saves, then deletes and undoes,
+    reading the stored script back at every stage."""
+    original = {
+        "schema": 1, "name": "Simple edit", "mode": "simple",
+        "screen": {"w": 1080, "h": 2400, "density": 420},
+        "run": {"loops": 1, "globalTimerMs": 0, "startDelayMs": 0, "countdownSec": 3},
+        "steps": [
+            {"type": "tap", "x": 540, "y": 1200, "holdMs": 40, "intervalMs": 100, "jitterPx": 0},
+            {"type": "wait", "ms": 1000},
+            {"type": "tap", "x": 300, "y": 400, "holdMs": 40, "intervalMs": 100, "jitterPx": 0},
+        ],
+    }
+    bcast("nega.IMPORT", "--es", "b64", base64.b64encode(json.dumps(original).encode()).decode())
+    time.sleep(4)
+    before = pick(dump_scripts(), "simple", "Simple edit")
+    verify("simple: imported once", len(before) == 1, f"{len(before)} found")
+    if len(before) != 1:
+        return
+    kinds = [x.get("type") for x in before[0].get("steps", [])]
+    verify("simple: imported steps are tap, wait, tap", kinds == ["tap", "wait", "tap"], before[0].get("steps"))
+
+    step("simple: back to home", lambda: tap("Back"))
+    step("simple: home settled", lambda: wait_for("Quick scenario"))
+    step("simple: open the script", lambda: tap("Simple edit"))
+    step("simple: editor shows", lambda: wait_for("Add a step"))
+    shot("simple_editor")
+    step("simple: rename", lambda: type_field("Name", "Simple edited"))
+    step("simple: open the first step", lambda: tap("Tap at 540, 1200"))
+    step("simple: step form", lambda: wait_for("Interval (ms)", contains=False))
+    step("simple: x is 111", lambda: type_field("X", "111"))
+    shot("simple_step_form")
+    step("simple: step done", lambda: tap("Done", last=True))
+    step("simple: back on the list", lambda: wait_for("Add a step"))
+    step("simple: move the third step up", lambda: tap("Move up", scroll=True, last=True))
+    shot("simple_after_edit")
+    step("simple: save", lambda: tap("Save", scroll=True))
+    step("simple: saved banner", lambda: wait_for("Saved"))
+
+    all_after = dump_scripts()
+    after = pick(all_after, "simple", "Simple edited")
+    verify("simple: stored once under the new name", len(after) == 1, f"{len(after)} found")
+    verify("simple: old name is gone, so it was updated not copied", not pick(all_after, "simple", "Simple edit"), "old name still stored")
+    if len(after) != 1:
+        return
+    steps = after[0].get("steps", [])
+    verify("simple: step order is tap, tap, wait", [x.get("type") for x in steps] == ["tap", "tap", "wait"], steps)
+    if len(steps) == 3:
+        verify("simple: edited tap is at 111, 1200", steps[0].get("x") == 111 and steps[0].get("y") == 1200, steps[0])
+        verify("simple: moved tap is unchanged at 300, 400", steps[1].get("x") == 300 and steps[1].get("y") == 400, steps[1])
+        verify("simple: wait is unchanged at 1000", steps[2].get("ms") == 1000, steps[2])
+    verify("simple: run settings unchanged", after[0].get("run") == before[0].get("run"), after[0].get("run"))
+
+    step("simple: back from editor", lambda: tap("Back"))
+    step("simple: edited on home", lambda: wait_for("Simple edited"))
+    step("simple: reopen", lambda: tap("Simple edited"))
+    step("simple: delete", lambda: tap("Delete", scroll=True))
+    step("simple: delete confirm", lambda: wait_for("Delete this script?"))
+    step("simple: confirm delete", lambda: tap("Delete", last=True))
+    step("simple: undo offered", lambda: wait_for("Undo"))
+    verify("simple: deleted script is gone from storage", not pick(dump_scripts(), "simple", "Simple edited"), "still stored")
+    step("simple: undo", lambda: tap("Undo"))
+    restored = pick(dump_scripts(), "simple", "Simple edited")
+    verify("simple: undo restores the script", len(restored) == 1, f"{len(restored)} found")
+    if len(restored) == 1:
+        verify("simple: undo restores it unchanged", restored[0].get("steps") == after[0].get("steps"), restored[0].get("steps"))
+
+
 def forms_stage_one():
     """One event built entirely through the editor forms: three condition kinds, OR, the 3-condition limit, and four
     action kinds, saved and read back."""
@@ -1228,6 +1296,7 @@ def main():
     controls()
     fixture_edit_test()
     forms_stage_one()
+    simple_edit_test()
     if os.environ.get("EMU_EDITOR_ONLY") == "1":
         log("editor-only run: stopping before the lab")
         return
