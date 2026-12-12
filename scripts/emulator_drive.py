@@ -907,7 +907,7 @@ def gesture_dispatch_test():
     verify("gestures: swipe is one finger", swipe["max"] == 1, swipe["max"])
     xs = [pt[0] for pt in curve["path"]]
     verify("gestures: curve starts and ends at its end points", near(curve["down"], (200, 1800)) and near(curve["up"], (200, 600)), (curve["down"], curve["up"]))
-    verify("gestures: curve really bends out to its middle point", bool(xs) and max(xs) >= 750, max(xs) if xs else None)
+    verify("gestures: curve really bends out to its middle point", bool(xs) and max(xs) >= 850, max(xs) if xs else None)
     verify("gestures: two fingers touch at once", multi["max"] == 2, multi["max"])
     verify("gestures: first finger starts at its point", near(multi["down"], (300, 1500)) or near(multi["down"], (780, 1500)), multi["down"])
     verify("gestures: second finger lands on its own point", len(multi["extra"]) == 1 and (near(multi["extra"][0], (780, 1500)) or near(multi["extra"][0], (300, 1500))), multi["extra"])
@@ -1043,7 +1043,7 @@ def gesture_forms_test():
     step("gform: curve first x 222", lambda: type_field("X", "222"))
     step("gform: curve add a point", lambda: tap("Add a point", scroll=True))
     shot("gform_curve")
-    step("gform: curve done", lambda: tap("Done", last=True))
+    step("gform: curve done", lambda: tap("Done", scroll=True, last=True))
 
     step("gform: add a multi-finger step", lambda: tap("Add a step", scroll=True))
     step("gform: multi kind sheet", lambda: wait_for("What should it do?"))
@@ -1054,7 +1054,7 @@ def gesture_forms_test():
     step("gform: finger one from x 333", lambda: type_field("From X", "333"))
     step("gform: multi add a finger", lambda: tap("Add a point", scroll=True))
     shot("gform_multi")
-    step("gform: multi done", lambda: tap("Done", last=True))
+    step("gform: multi done", lambda: tap("Done", scroll=True, last=True))
 
     step("gform: save", lambda: tap("Save", scroll=True))
     step("gform: saved banner", lambda: wait_for("Saved"))
