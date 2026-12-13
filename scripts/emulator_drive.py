@@ -878,6 +878,7 @@ def run_tests():
     time.sleep(2)
 
     gesture_dispatch_test()
+    blocked_state_test()
 
 
 def gesture_dispatch_test():
@@ -913,6 +914,40 @@ def gesture_dispatch_test():
     verify("gestures: second finger lands on its own point", len(multi["extra"]) == 1 and (near(multi["extra"][0], (780, 1500)) or near(multi["extra"][0], (300, 1500))), multi["extra"])
     bcast("nega.STOP")
     time.sleep(2)
+
+
+def rejected_counts(mark):
+    return [int(m) for line in event_lines()[mark:] for m in re.findall(r"GestureRejected\(consecutive=(\d+)", line)]
+
+
+def blocked_state_test():
+    """Gestures the dispatcher refuses (a negative position cannot be described, so it is Rejected before it reaches
+    the system): ten in a row block the run, fewer in a row, broken by a good tap, do not."""
+    bad = tap_step(-10, -10, 60)
+    good = tap_step(540, 1200, 60)
+
+    start_sink()
+    mark, _ = start_run(run_json("refused", [bad] * 12))
+    time.sleep(4)
+    counts = rejected_counts(mark)
+    log(f"refused in a row: {counts}; state {engine_state()}")
+    verify("blocked: refusals are counted one to ten", counts == list(range(1, 11)), counts)
+    verify("blocked: the run stops as Blocked", stopped_with(mark, "Blocked"), event_lines()[mark:][-3:])
+    verify("blocked: the state is Blocked, not Idle", "Blocked" in engine_state(), engine_state())
+    verify("blocked: refused taps never reach the screen", len(taps()) == 0, len(taps()))
+
+    start_sink()
+    mark, _ = start_run(run_json("refused-then-good", [bad] * 5 + [good] + [bad] * 5 + [good]))
+    time.sleep(5)
+    counts = rejected_counts(mark)
+    verify("blocked: a good tap resets the count", counts == [1, 2, 3, 4, 5, 1, 2, 3, 4, 5], counts)
+    verify("blocked: ten refusals not in a row do not block", stopped_with(mark, "Done") and not stopped_with(mark, "Blocked"), event_lines()[mark:][-3:])
+    verify("blocked: both good taps arrive", len(taps()) == 2, len(taps()))
+
+    start_sink()
+    mark, _ = start_run(run_json("after-blocked", [good]))
+    time.sleep(3)
+    verify("blocked: a new run works after a block", len(taps()) == 1 and stopped_with(mark, "Done"), (len(taps()), event_lines()[mark:][-2:]))
 
 
 def keyboard_shown():
