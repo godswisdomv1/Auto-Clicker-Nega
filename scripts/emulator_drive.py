@@ -1195,6 +1195,7 @@ def smart_forms_test():
     step("image forms: image form", lambda: wait_for("Match mode"))
     shot("iform_image")
     step("image forms: fast mode", lambda: tap("Fast"))
+    scroll_down()
     step("image forms: not on", lambda: tap_row_end("Not (true when it is NOT found)"))
     step("image forms: image done", lambda: tap("Done", scroll=True, last=True))
     step("image forms: event done", lambda: tap("Done", scroll=True, last=True))
