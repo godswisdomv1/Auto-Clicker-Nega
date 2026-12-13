@@ -1,7 +1,6 @@
 14 / Physical size: 1080x2400
 Performing Streamed Install
 Success
-dismissed a system not-responding dialog
 PASS  welcome shows
 PASS  continue
 PASS  disclosure shows
@@ -11,7 +10,7 @@ PASS  later
 PASS  home shows
 PASS  verify service connected
 PASS  verify rate: exactly 20 taps arrive
-rate: gaps ms {'n': 19, 'min': 177, 'median': 250, 'p95': 325, 'max': 325}
+rate: gaps ms {'n': 19, 'min': 248, 'median': 250, 'p95': 252, 'max': 252}
 PASS  verify rate: median gap is 250 ms within 15
 PASS  verify rate: no drift, 19 gaps add up to 4750 ms within 150
 PASS  verify rate: no burst (no gap under 125 ms)
@@ -34,12 +33,12 @@ PASS  verify pause: taps arrive again after resume
 PASS  verify pause: stop ends the run as User
 PASS  verify wait: state is Waiting
 PASS  verify wait: no taps during the wait
-wait: first tap after 15.517370223999023 s
+wait: first tap after 15.20774245262146 s
 PASS  verify wait: the first tap comes after about 15 s
 PASS  verify cancel: state is Waiting
 PASS  verify cancel: state is Idle after cancelling
 PASS  verify cancel: no tap ever arrives
-cancel: events ['12-12 22:40:04.042  3772  3820 I NegaLab : event: Stopped(scriptId=, reason=WaitCancelled, waitCause=User)']
+cancel: events ['12-13 08:41:57.378  2722  2920 I NegaLab : event: Stopped(scriptId=, reason=WaitCancelled, waitCause=User)']
 PASS  verify cancel: an end event was logged
 PASS  verify screen off: taps arrive first
 PASS  verify screen off: the run ended as ScreenOff
@@ -57,11 +56,11 @@ PASS  verify colour: every tap is on the point
 PASS  verify colour: a colour that is not there is never tapped
 PASS  verify colour: a negated condition taps when the colour is absent
 PASS  verify secure screen: a NEGATED condition never taps blind
-secure: events ['12-12 22:42:24.225  3772  3820 I NegaLab : event: CaptureUnavailable(cause=SecureScreen)', '12-12 22:42:24.728  3772  3820 I NegaLab : event: CaptureUnavailable(cause=SecureScreen)', '12-12 22:42:25.419  3772  3820 I NegaLab : event: CaptureUnavailable(cause=SecureScreen)', '12-12 22:42:25.824  3772  3820 I NegaLab : event: CaptureUnavailable(cause=SecureScreen)', '12-12 22:42:26.234  3772  3820 state Running(scriptId=, startedAtMs=348935, capMs=null)
+secure: events ['12-13 08:44:14.927  2722  2919 I NegaLab : event: CaptureUnavailable(cause=SecureScreen)', '12-13 08:44:15.425  2722  2919 I NegaLab : event: CaptureUnavailable(cause=SecureScreen)', '12-13 08:44:16.122  2722  2919 I NegaLab : event: CaptureUnavailable(cause=SecureScreen)', '12-13 08:44:16.527  2722  2919 I NegaLab : event: CaptureUnavailable(cause=SecureScreen)', '12-13 08:44:16.929  2722  2919 state Running(scriptId=, startedAtMs=304498, capMs=null)
 PASS  verify secure screen: no tap is ever made
 PASS  verify secure screen: the engine says it cannot see the screen
 PASS  verify gestures: the run ends as Done
-gestures delivered: [{"down": [200, 1800], "up": [800, 600], "max": 1, "extra": [], "path": [[236, 1728], [262, 1674], [312, 1574], [387, 1424], [462, 1274], [572, 1056], [637, 924], [712, 774], [800, 600]]}, {"down": [200, 1800], "up": [200, 600], "max": 1, "extra": [], "path": [[260, 1755], [304, 1726], [387, 1673], [567, 1555], [653, 1494], [846, 1319], [896, 1177], [780, 1008], [658, 908], [485, 789], [397, 732], [200, 600]]}, {"down": [300, 1500], "up": [780, 700], "max": 2, "extra": [[780, 1500]], "path": [[300, 1461], [300, 1436], [300, 1408], [300, 1301], [300, 1129], [300, 1114], [300, 1087], [300, 1034], [300, 1001], [300, 954], [300, 821], [300, 796], [300, 700]]}]
+gestures delivered: [{"down": [200, 1800], "up": [800, 600], "max": 1, "extra": [], "path": [[246, 1706], [271, 1656], [346, 1506], [371, 1456], [397, 1405], [421, 1356], [496, 1206], [546, 1106], [596, 1006], [644, 912], [746, 706], [771, 656], [800, 600]]}, {"down": [200, 1800], "up": [200, 600], "max": 1, "extra": [], "path": [[277, 1744], [321, 1715], [408, 1659], [452, 1631], [583, 1544], [626, 1514], [710, 1451], [750, 1417], [860, 1304], [896, 1208], [837, 1070], [802, 1031], [683, 928], [599, 866], [513, 807], [424, 750], [337, 693], [249, 636], [200, 600]]}, {"down": [300, 1500], "up": [780, 700], "max": 2, "extra": [[780, 1500]], "path": [[300, 1450], [300, 1423], [300, 1396], [300, 1369], [300, 1342], [300, 1289], [300, 1209], [300, 1129], [300, 1103], [300, 1077], [300, 1049], [300, 996], [300, 943], [300, 863], [300, 756], [300, 729], [300, 700]]}]
 PASS  verify gestures: exactly three gestures arrive
 PASS  verify gestures: swipe starts and ends where it should
 PASS  verify gestures: swipe is a drag, not a tap
@@ -71,3 +70,11 @@ PASS  verify gestures: curve really bends out to its middle point
 PASS  verify gestures: two fingers touch at once
 PASS  verify gestures: first finger starts at its point
 PASS  verify gestures: second finger lands on its own point
+cancelled in a row: []; state Idle; last events ['12-13 08:45:12.628  2722  2920 I NegaLab : event: Stopped(scriptId=, reason=Done, waitCause=null)']
+FAIL  verify blocked: cancelled gestures are counted one to ten
+   []
+FAIL  verify blocked: the run stops as Blocked
+   ['12-13 08:45:12.628  2722  2920 I NegaLab : event: Stopped(scriptId=, reason=Done, waitCause=null)']
+FAIL  verify blocked: the state is Blocked, not Idle
+   Idle
+PASS  verify blocked: a new run works after a block
