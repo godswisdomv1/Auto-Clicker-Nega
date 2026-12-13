@@ -281,6 +281,30 @@ class RunSessionTest {
         }
 
     @Test
+    fun tenCancelledGesturesInARowBlockTheRunToo() =
+        runTest { rig ->
+            rig.gestures.default = GestureOutcome.Cancelled
+            rig.session(simple(tap(1), loops = 0), this).start()
+            rig.clock.advanceBy(5_000)
+            assertEquals(EngineState.Blocked(EngineBlockReason.GesturesRejected), rig.state)
+            assertEquals(StopReason.Blocked, rig.stopped.reason)
+            assertEquals(10, rig.gestures.calls.size)
+        }
+
+    @Test
+    fun aCompletedGestureStartsTheCountAgain() =
+        runTest { rig ->
+            repeat(9) { rig.gestures.queued += GestureOutcome.Cancelled }
+            rig.gestures.queued += GestureOutcome.Completed
+            repeat(9) { rig.gestures.queued += GestureOutcome.Rejected }
+            rig.session(simple(tap(1), loops = 19), this).start()
+            rig.clock.advanceBy(5_000)
+            assertEquals(StopReason.Done, rig.stopped.reason)
+            val counts = rig.events.filterIsInstance<EngineEvent.GestureRejected>().map { it.consecutive }
+            assertEquals((1..9).toList() + (1..9).toList(), counts)
+        }
+
+    @Test
     fun theStopActionEndsTheRunAsDone() =
         runTest { rig ->
             rig.session(simple(tap(1), Action.Stop, tap(2)), this).start()

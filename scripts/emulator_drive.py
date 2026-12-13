@@ -921,31 +921,25 @@ def rejected_counts(mark):
 
 
 def blocked_state_test():
-    """Gestures the dispatcher refuses (a negative position cannot be described, so it is Rejected before it reaches
-    the system): ten in a row block the run, fewer in a row, broken by a good tap, do not."""
-    bad = tap_step(-10, -10, 60)
-    good = tap_step(540, 1200, 60)
-
+    """Long swipes are cancelled by touching the screen while they run, which Android reports as a cancelled gesture.
+    Ten in a row must block the run with a visible state. The planner clamps positions to the screen, so a bad
+    position cannot be used to make the system refuse a gesture."""
+    swipe = {"type": "swipe", "from": [200, 1800], "to": [800, 600], "durationMs": 1500, "intervalMs": 100}
     start_sink()
-    mark, _ = start_run(run_json("refused", [bad] * 12))
-    time.sleep(4)
+    mark, _ = start_run(run_json("cancelled", [swipe] * 14))
+    deadline = time.time() + 40
+    while time.time() < deadline and not stopped_with(mark, "Blocked") and not stopped_with(mark, "Done"):
+        adb("shell", "input", "tap", "540", "1200")
+        time.sleep(0.45)
+    time.sleep(2)
     counts = rejected_counts(mark)
-    log(f"refused in a row: {counts}; state {engine_state()}")
-    verify("blocked: refusals are counted one to ten", counts == list(range(1, 11)), counts)
+    log(f"cancelled in a row: {counts}; state {engine_state()}; last events {event_lines()[mark:][-3:]}")
+    verify("blocked: cancelled gestures are counted one to ten", counts[:10] == list(range(1, 11)), counts)
     verify("blocked: the run stops as Blocked", stopped_with(mark, "Blocked"), event_lines()[mark:][-3:])
     verify("blocked: the state is Blocked, not Idle", "Blocked" in engine_state(), engine_state())
-    verify("blocked: refused taps never reach the screen", len(taps()) == 0, len(taps()))
 
     start_sink()
-    mark, _ = start_run(run_json("refused-then-good", [bad] * 5 + [good] + [bad] * 5 + [good]))
-    time.sleep(5)
-    counts = rejected_counts(mark)
-    verify("blocked: a good tap resets the count", counts == [1, 2, 3, 4, 5, 1, 2, 3, 4, 5], counts)
-    verify("blocked: ten refusals not in a row do not block", stopped_with(mark, "Done") and not stopped_with(mark, "Blocked"), event_lines()[mark:][-3:])
-    verify("blocked: both good taps arrive", len(taps()) == 2, len(taps()))
-
-    start_sink()
-    mark, _ = start_run(run_json("after-blocked", [good]))
+    mark, _ = start_run(run_json("after-blocked", [tap_step(540, 1200, 60)]))
     time.sleep(3)
     verify("blocked: a new run works after a block", len(taps()) == 1 and stopped_with(mark, "Done"), (len(taps()), event_lines()[mark:][-2:]))
 

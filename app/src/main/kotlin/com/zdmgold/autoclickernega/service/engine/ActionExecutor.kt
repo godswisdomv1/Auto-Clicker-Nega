@@ -7,8 +7,10 @@ import com.zdmgold.autoclickernega.core.run.ExecSignal
 import com.zdmgold.autoclickernega.core.vision.GestureOutcome
 
 /**
- * Performs one planned action. Timing between actions belongs to the caller. Ten gestures in a row that the
- * system refuses block the run, since some apps and secure screens do not accept injected gestures.
+ * Performs one planned action. Timing between actions belongs to the caller. Ten gestures in a row that are not
+ * delivered block the run, since some apps and secure screens do not accept injected gestures. Android only returns
+ * false from dispatchGesture when the service is not connected; a gesture it will not perform arrives later as
+ * cancelled, so a refused and a cancelled gesture both count. One that completes starts the count again.
  */
 class ActionExecutor(
     private val gestures: GesturePort,
@@ -50,7 +52,7 @@ class ActionExecutor(
     private suspend fun gesture(g: Action.Gesture): ExecSignal {
         val outcome = gestures.dispatch(g)
         lastOutcome = outcome
-        if (outcome == GestureOutcome.Rejected) {
+        if (outcome == GestureOutcome.Rejected || outcome == GestureOutcome.Cancelled) {
             rejectedInRow++
             onRejected(rejectedInRow)
         } else if (outcome == GestureOutcome.Completed) {
