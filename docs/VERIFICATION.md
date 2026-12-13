@@ -50,8 +50,6 @@ system "isn't responding" dialog, because one boot flake made an entire run inva
 
 ## Open items, kept in one list
 
-- Editor forms, remaining kinds: image, text and number conditions, and the swipe, curve and multi-finger ACTIONS
-  inside a Smart event (the Simple-editor steps are done, see below).
 - Dark mode and 200% font screenshots of every screen; rotation and process death in the editors.
 - The 10-refused-gestures Blocked state on the real service.
 - Colour, number and counter conditions on a real screen; multi-event priority and cooldown on a real run.
@@ -122,3 +120,18 @@ unit tests (546 tests in total, 0 failures).
 
 Still not covered: swipe, curve and multi-finger on a real phone (T6 and real-app behaviour), more than three fingers
 (the product limit is three), and Repeat values above 2.
+
+## Smart editor: text, number and image conditions, and swipe, curve and multi-finger actions (run 49083966360: 365 passes, 0 failures)
+
+Built through the forms in a new Smart script, saved and read back from storage: an event named "Cond event" with
+conditions timer, text and number, and actions swipe, curve and multi-finger. Text: "Collect", kind equals, match case
+on. Number: compare >=, value 7, region left 11. Swipe: From X 123, To Y 456. Curve: four points, first X 222.
+Multi-finger: three fingers, finger one From X 333.
+
+The image condition was edited on an imported copy of the contract fixture: Match mode changed to Fast and "Not" turned
+on through the form. Read back: mode fast, negate true, and the template, confidence and region unchanged, with the
+other conditions and the template list identical to before. Two failures in the first attempt (run 49037774755) were
+the driver not scrolling to the "Not" switch.
+
+Not covered: the confidence slider and the search-area fields on the image form, picking a different saved image, the
+text language sheet, colour and counter forms inside a second event, and every one of these on a real phone.
