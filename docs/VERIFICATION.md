@@ -51,7 +51,7 @@ system "isn't responding" dialog, because one boot flake made an entire run inva
 ## Open items, kept in one list
 
 - Dark mode and 200% font screenshots of every screen; rotation and process death in the editors.
-- The 10-refused-gestures Blocked state on the real service.
+- The Blocked state against a real refusal on a phone (it cannot be reproduced on the emulator, see below).
 - Colour, number and counter conditions on a real screen; multi-event priority and cooldown on a real run.
 - Android-side unit tests (record layer, overlay host, gesture dispatcher) and Compose UI tests.
 - Whether the "Imported ..." banner on Home is meant to stay until dismissed.
@@ -135,3 +135,20 @@ the driver not scrolling to the "Not" switch.
 
 Not covered: the confidence slider and the search-area fields on the image form, picking a different saved image, the
 text language sheet, colour and counter forms inside a second event, and every one of these on a real phone.
+
+## The Blocked state (ten gestures in a row not delivered)
+
+Finding, verified against the Android source: AccessibilityService.dispatchGesture returns false only when the service
+connection is null. Otherwise it returns true and the outcome arrives later as completed or cancelled. Nega's
+dispatcher counted only a false return (or a gesture that could not be described), so an app or the system refusing
+injected gestures, which arrives as cancelled, never counted and the run never blocked. The blueprint's error table
+says a cancelled gesture is a rejected one. Fixed: a cancelled gesture now counts toward the ten in a row, and a
+completed one starts the count again. Two new unit tests cover ten cancelled gestures blocking the run, and nine
+cancelled, one completed, then nine refused not blocking (548 tests, 0 failures). The existing test of ten refused
+gestures is unchanged.
+
+Not reproducible on the emulator, so there is no real-service test: positions outside the screen are clamped by the
+planner, so a bad position cannot make the system refuse (run 49086847535: twelve taps at a negative position ran to
+Done with no refusals); and touches injected with adb during 1.5 s swipes did not cancel them (run 49088053754: no
+cancellations, run ended Done). Whether a real phone cancels gestures for a blocking app is therefore unknown, and an
+app that silently ignores an injected tap still reports it as completed, which Nega cannot detect.

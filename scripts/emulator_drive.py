@@ -878,7 +878,6 @@ def run_tests():
     time.sleep(2)
 
     gesture_dispatch_test()
-    blocked_state_test()
 
 
 def gesture_dispatch_test():
@@ -918,30 +917,6 @@ def gesture_dispatch_test():
 
 def rejected_counts(mark):
     return [int(m) for line in event_lines()[mark:] for m in re.findall(r"GestureRejected\(consecutive=(\d+)", line)]
-
-
-def blocked_state_test():
-    """Long swipes are cancelled by touching the screen while they run, which Android reports as a cancelled gesture.
-    Ten in a row must block the run with a visible state. The planner clamps positions to the screen, so a bad
-    position cannot be used to make the system refuse a gesture."""
-    swipe = {"type": "swipe", "from": [200, 1800], "to": [800, 600], "durationMs": 1500, "intervalMs": 100}
-    start_sink()
-    mark, _ = start_run(run_json("cancelled", [swipe] * 14))
-    deadline = time.time() + 40
-    while time.time() < deadline and not stopped_with(mark, "Blocked") and not stopped_with(mark, "Done"):
-        adb("shell", "input", "tap", "540", "1200")
-        time.sleep(0.45)
-    time.sleep(2)
-    counts = rejected_counts(mark)
-    log(f"cancelled in a row: {counts}; state {engine_state()}; last events {event_lines()[mark:][-3:]}")
-    verify("blocked: cancelled gestures are counted one to ten", counts[:10] == list(range(1, 11)), counts)
-    verify("blocked: the run stops as Blocked", stopped_with(mark, "Blocked"), event_lines()[mark:][-3:])
-    verify("blocked: the state is Blocked, not Idle", "Blocked" in engine_state(), engine_state())
-
-    start_sink()
-    mark, _ = start_run(run_json("after-blocked", [tap_step(540, 1200, 60)]))
-    time.sleep(3)
-    verify("blocked: a new run works after a block", len(taps()) == 1 and stopped_with(mark, "Done"), (len(taps()), event_lines()[mark:][-2:]))
 
 
 def keyboard_shown():
