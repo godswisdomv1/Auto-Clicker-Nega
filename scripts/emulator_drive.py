@@ -1426,6 +1426,71 @@ def import_export_test():
     verify("export: nothing else was stored by the refused imports", len(dump_scripts()) == base_count + 2, (len(dump_scripts()), base_count))
 
 
+def push_download(name, data):
+    local = os.path.join(OUT, "push_" + name)
+    with open(local, "wb") as handle:
+        handle.write(data)
+    adb("push", local, "/sdcard/Download/" + name)
+    adb("shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d", "file:///sdcard/Download/" + name)
+
+
+def choose_file(name):
+    """Opens the Import sheet from Home, taps Choose a file and picks `name` in Android's document picker."""
+    step("picker: home", lambda: wait_for("Quick scenario"))
+    step("picker: open the import sheet", lambda: tap("Import a script"))
+    step("picker: choose a file", lambda: tap("Choose a .json or .nega file"))
+    time.sleep(3)
+    shot("picker_opened")
+    if not find(name, contains=True):
+        for label in ("Show roots", "Navigate up"):
+            if find(label, contains=True):
+                tap(label, contains=True)
+                time.sleep(1.5)
+                break
+        if find("Downloads"):
+            tap("Downloads", last=True)
+            time.sleep(2)
+        shot("picker_downloads")
+    step("picker: the file is listed", lambda: wait_for(name, contains=True))
+    step("picker: pick the file", lambda: tap(name, contains=True, last=True))
+    time.sleep(3)
+
+
+def file_picker_test():
+    """Scripts chosen through Android's own document picker: a valid script, a broken file and a real bundle."""
+    good = json.dumps({"schema": 1, "name": "Picked file", "mode": "simple", "screen": {"w": 1080, "h": 2400, "density": 420},
+                       "run": {"loops": 1, "globalTimerMs": 0, "startDelayMs": 0, "countdownSec": 0},
+                       "steps": [{"type": "tap", "x": 321, "y": 654, "holdMs": 40, "intervalMs": 100, "jitterPx": 0}]}).encode()
+    png = png_bytes()
+    bundle = make_bundle(bundle_script("Picked bundle"), {"t1": png})
+    push_download("picked_file.json", good)
+    push_download("broken_file.json", b"this is not a script")
+    push_download("picked_bundle.nega", bundle)
+    base = len(dump_scripts())
+
+    choose_file("picked_file.json")
+    step("picker: imported banner", lambda: wait_for("Imported Picked file"))
+    shot("picker_imported")
+    found = pick(dump_scripts(), "simple", "Picked file")
+    verify("picker: the chosen script is stored once", len(found) == 1, f"{len(found)} found")
+    if len(found) == 1:
+        st = found[0].get("steps", [])
+        verify("picker: with its tap at 321, 654", len(st) == 1 and st[0].get("x") == 321 and st[0].get("y") == 654, st)
+
+    choose_file("broken_file.json")
+    step("picker: the broken file is explained", lambda: wait_for("That file is not a script this app can read."))
+    shot("picker_broken")
+    verify("picker: the broken file stores nothing", len(dump_scripts()) == base + 1, len(dump_scripts()))
+
+    pngs_before = len(device_pngs())
+    choose_file("picked_bundle.nega")
+    step("picker: bundle banner", lambda: wait_for("Imported Picked bundle"))
+    shot("picker_bundle")
+    bundled = pick(dump_scripts(), "smart", "Picked bundle")
+    verify("picker: the chosen bundle is stored once", len(bundled) == 1, f"{len(bundled)} found")
+    verify("picker: its picture arrived byte for byte", [h for _, h in device_pngs()].count(sha(png)) >= 1 and len(device_pngs()) == pngs_before + 1, device_pngs())
+
+
 def forms_stage_one():
     """One event built entirely through the editor forms: three condition kinds, OR, the 3-condition limit, and four
     action kinds, saved and read back."""
@@ -1752,6 +1817,7 @@ def main():
     gesture_forms_test()
     smart_forms_test()
     import_export_test()
+    file_picker_test()
     if os.environ.get("EMU_EDITOR_ONLY") == "1":
         log("editor-only run: stopping before the lab")
         return
