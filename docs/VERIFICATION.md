@@ -50,12 +50,41 @@ system "isn't responding" dialog, because one boot flake made an entire run inva
 
 ## Open items, kept in one list
 
-- Dark mode and 200% font screenshots of every screen; rotation and process death in the editors.
-- The Blocked state against a real refusal on a phone (it cannot be reproduced on the emulator, see below).
-- Number and text conditions on a real screen (they need the OCR engine, batch B16).
-- Android-side unit tests (record layer, overlay host, gesture dispatcher) and Compose UI tests.
-- Whether the "Imported ..." banner on Home is meant to stay until dismissed.
-- Phone-only: detection accuracy and speed on real apps (T1 to T4), T5, T6, T8, vendor background kills.
+Checked against every "not covered" note in this file. 16 can be closed on the emulator or by a decision, 3 wait for a
+later batch, and 8 only a phone can settle.
+
+Can be closed now (emulator or a decision):
+1. Dark mode and 200% font screenshots of every screen.
+2. Rotation in the editors.
+3. Process death in the editors.
+4. Android-side unit tests: record layer, overlay host, gesture dispatcher.
+5. Compose UI tests.
+6. Priority and cooldown with image conditions.
+7. AND/OR across mixed condition kinds on a real screen.
+8. A timer condition measured from when an event last fired.
+9. Image form: confidence slider, search-area fields, picking a different saved image.
+10. Colour and counter condition forms.
+11. Editing an existing swipe, curve or multi-finger step; Repeat above 2.
+12. The form refusing a fourth finger, a sixth curve point and a fourth condition on every sheet.
+13. A .nega bundle: import, export with pictures, and the private-content warning dialog.
+14. The file-picker import.
+15. Malformed and oversized imports on a device.
+16. Whether the "Imported ..." banner on Home is meant to stay until dismissed (a decision).
+
+Waiting for a later batch:
+17. Number and text conditions on a real screen (OCR engine, B16).
+18. The language pack sheet (B16).
+19. RTL and TalkBack reading order (B18).
+
+Phone only:
+20. Detection accuracy and speed on real apps (T1 to T4).
+21. Recovery on a real device (T5).
+22. Record fidelity and swipe, curve and multi-finger on a phone (T6).
+23. Long Start in X waits (T8).
+24. Real gesture refusals and cancellations.
+25. Vendor background kills of the service.
+26. The memory-leak fix and a long run on the phone.
+27. Secure-screen behaviour in real banking and DRM apps.
 
 ## Driver facts that affect how the emulator tests can be written
 
