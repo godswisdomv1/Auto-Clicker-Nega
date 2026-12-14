@@ -878,6 +878,7 @@ def run_tests():
     time.sleep(2)
 
     gesture_dispatch_test()
+    smart_priority_test()
 
 
 def gesture_dispatch_test():
@@ -913,12 +914,6 @@ def gesture_dispatch_test():
     verify("gestures: second finger lands on its own point", len(multi["extra"]) == 1 and (near(multi["extra"][0], (780, 1500)) or near(multi["extra"][0], (300, 1500))), multi["extra"])
     bcast("nega.STOP")
     time.sleep(2)
-
-
-def rejected_counts(mark):
-    return [int(m) for line in event_lines()[mark:] for m in re.findall(r"GestureRejected\(consecutive=(\d+)", line)]
-
-    smart_priority_test()
 
 
 def smart_priority_test():
