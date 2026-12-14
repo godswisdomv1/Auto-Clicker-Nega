@@ -36,7 +36,7 @@ Wrote HTML report to file:///home/runner/work/Auto-Clicker-Nega/Auto-Clicker-Neg
 Wrote SARIF report to file:///home/runner/work/Auto-Clicker-Nega/Auto-Clicker-Nega/app/build/reports/lint-results-debug.sarif
 
 > Task :app:lintDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/lint-1797070811254.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/lint-1797214298418.json
 
 BUILD SUCCESSFUL in 19s
 28 actionable tasks: 10 executed, 18 from cache
