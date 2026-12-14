@@ -8,13 +8,18 @@ reads the results from logcat. Everything lands in the output folder. A failed s
 on, so one run shows as much as possible.
 """
 import base64
+import hashlib
+import io
 import json
 import os
 import re
 import subprocess
 import sys
+import struct
 import time
 import xml.etree.ElementTree as ET
+import zipfile
+import zlib
 
 APK, OUT = sys.argv[1], sys.argv[2]
 PKG = "com.zdmgold.autoclickernega.debug"
@@ -1264,6 +1269,163 @@ def smart_forms_test():
     step("image forms: back", lambda: tap("Back"))
 
 
+def png_bytes(w=96, h=64):
+    """A real, decodable 8-bit grey PNG."""
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+    rows = b"".join(b"\x00" + bytes((x * 2 + y * 3) % 256 for x in range(w)) for y in range(h))
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 0, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def bundle_script(name):
+    return {
+        "schema": 1, "name": name, "mode": "smart", "screen": {"w": 1080, "h": 2400, "density": 420},
+        "run": {"globalTimerMs": 0, "startDelayMs": 0, "countdownSec": 3},
+        "templates": {"t1": {"file": "t1.png", "w": 96, "h": 64, "refDensity": 420}}, "counters": [],
+        "events": [{"id": "e1", "name": "Pic", "priority": 1, "cooldownMs": 500,
+                    "when": {"op": "AND", "items": [{"type": "image", "template": "t1", "confidence": 0.85,
+                                                      "mode": "safe", "region": [0, 1600, 1080, 2400]}]},
+                    "do": [{"type": "tap", "at": "match", "offset": [0, 0], "holdMs": 40}]}],
+    }
+
+
+def make_bundle(script, pngs, manifest=None, extra=None, script_text=None):
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("script.json", script_text if script_text is not None else json.dumps(script))
+        z.writestr("manifest.json", json.dumps(manifest if manifest is not None else
+                                               {"schema": 1, "appVersion": "0.1.0", "templates": {k: sha(v) for k, v in pngs.items()}}))
+        for key, data in pngs.items():
+            z.writestr(f"templates/{key}.png", data)
+        for entry, data in (extra or {}).items():
+            z.writestr(entry, data)
+    return buf.getvalue()
+
+
+def import_bytes(data):
+    """Imports through the same path the Import sheet uses and returns the app's one-line answer."""
+    def answers():
+        return [line for line in lab_lines().splitlines() if " import: " in line]
+    before = len(answers())
+    bcast("nega.IMPORT", "--es", "b64", base64.b64encode(data).decode())
+    for _ in range(30):
+        time.sleep(0.5)
+        now = answers()
+        if len(now) > before:
+            return now[-1].split(" import: ", 1)[1].strip()
+    return "no answer"
+
+
+def device_pngs():
+    """Every stored template as (path, sha256), read on the device."""
+    paths = adb("shell", "run-as", PKG, "find", "files/templates", "-name", "*.png").split()
+    out = []
+    for path in paths:
+        digest = adb("shell", "run-as", PKG, "sha256sum", path).split()
+        out.append((path, digest[0] if digest else ""))
+    return out
+
+
+def device_file(path):
+    return subprocess.run(["adb", "exec-out", "run-as", PKG, "cat", path], capture_output=True, timeout=60).stdout
+
+
+def import_export_test():
+    """A real .nega bundle in and out, hostile and malformed input refused without storing anything, and the exported
+    file read back from the device and imported again."""
+    png = png_bytes()
+    base_count = len(dump_scripts())
+    base_pngs = device_pngs()
+
+    good = make_bundle(bundle_script("Pic bundle"), {"t1": png})
+    answer = import_bytes(good)
+    log("bundle import: " + answer)
+    verify("import: a valid .nega bundle is accepted", answer.startswith("ok"), answer)
+    stored = pick(dump_scripts(), "smart", "Pic bundle")
+    verify("import: it is stored once with its template reference", len(stored) == 1 and list(stored[0].get("templates", {})) == ["t1"], stored)
+    now_pngs = device_pngs()
+    new_hashes = [h for _, h in now_pngs if (_, h) not in base_pngs]
+    verify("import: its picture is on the device, byte for byte", new_hashes == [sha(png)], (new_hashes, sha(png)))
+
+    def refused(name, data, reason=None):
+        stored_before = len(dump_scripts())
+        files_before = len(device_pngs())
+        answer = import_bytes(data)
+        ok = answer.startswith("failed") and (reason is None or reason in answer)
+        verify(f"refused: {name}", ok, answer[:300])
+        unchanged = len(dump_scripts()) == stored_before and len(device_pngs()) == files_before
+        verify(f"refused: {name} stores nothing", unchanged, "a script or picture was stored")
+
+    script = bundle_script("Bad bundle")
+    refused("a picture whose hash does not match", make_bundle(script, {"t1": png}, manifest={"schema": 1, "templates": {"t1": "0" * 64}}), "HashMismatch")
+    refused("a template that is not a PNG", make_bundle(script, {"t1": b"this is not a picture"}), "BadBundle")
+    refused("a missing picture", make_bundle(script, {}, manifest={"schema": 1, "templates": {"t1": sha(png)}}), "BadBundle")
+    refused("an unexpected extra file", make_bundle(script, {"t1": png}, extra={"templates/extra.png": png}), "BadBundle")
+    refused("a path that climbs out of the folder", make_bundle(script, {"t1": png}, extra={"templates/../evil.png": png}), "BadBundle")
+    refused("a bundle made by a newer version", make_bundle(script, {"t1": png}, manifest={"schema": 2, "templates": {"t1": sha(png)}}))
+    refused("one picture over 2 MB once unpacked", make_bundle(script, {"t1": b"\x89PNG\r\n\x1a\n" + b"\x00" * (2 * 1024 * 1024 + 10)}), "TooLarge")
+    refused("a script.json over 256 KB", make_bundle(script, {"t1": png}, script_text=json.dumps(script) + " " * (300 * 1024)), "TooLarge")
+    many = {f"p{i}": b"\x89PNG\r\n\x1a\n" + b"\x00" * (1900 * 1024) for i in range(10)}
+    refused("a bundle that unpacks past 16 MB", make_bundle(script, {"t1": png}, extra={f"templates/p{i}.png": v for i, v in many.items()}), "TooLarge")
+    refused("a zip header with garbage after it", b"PK\x03\x04" + b"garbage" * 50, None)
+
+    text = json.dumps({"schema": 1, "name": "Plain", "mode": "simple", "screen": {"w": 1080, "h": 2400, "density": 420},
+                       "run": {"loops": 1, "globalTimerMs": 0, "startDelayMs": 0, "countdownSec": 0},
+                       "steps": [{"type": "wait", "ms": 100}]})
+    refused("text that is not JSON", b"hello there")
+    refused("JSON cut off half way", text[: len(text) // 2].encode())
+    refused("JSON that is not a script", b"[]")
+    refused("an empty file", b"")
+    refused("JSON nested 40 levels deep", ('{"a":' * 40 + "1" + "}" * 40).encode())
+    refused("a script with 501 steps", json.dumps({**json.loads(text), "steps": [{"type": "wait", "ms": 100}] * 501}).encode())
+    refused("a script made by a newer version", json.dumps({**json.loads(text), "schema": 2}).encode())
+    refused("a script with a number where the name goes", json.dumps({**json.loads(text), "name": 5}).encode())
+    refused("an unknown step type", json.dumps({**json.loads(text), "steps": [{"type": "explode"}]}).encode())
+
+    # Export through the editor, read the file back from the device, and import it again.
+    step("export: home", lambda: wait_for("Quick scenario"))
+    step("export: open the bundle script", lambda: tap("Pic bundle"))
+    step("export: editor", lambda: wait_for("Add an event"))
+    step("export: tap export", lambda: tap("Export", scroll=True))
+    step("export: the private-content warning", lambda: wait_for("Share pictures from your screen?"))
+    shot("export_warning")
+    step("export: share", lambda: tap("Share", last=True))
+    time.sleep(3)
+    shot("export_share_sheet")
+    name = adb("shell", "run-as", PKG, "ls", "cache/exports").strip()
+    log("exported file: " + name)
+    verify("export: one .nega file was written", name.endswith(".nega") and "\n" not in name, name)
+    data = device_file("cache/exports/" + name) if name.endswith(".nega") else b""
+    try:
+        z = zipfile.ZipFile(io.BytesIO(data))
+        names = sorted(z.namelist())
+        exported_script = json.loads(z.read("script.json"))
+        manifest = json.loads(z.read("manifest.json"))
+        exported_png = z.read("templates/t1.png")
+    except (zipfile.BadZipFile, KeyError, ValueError) as err:
+        log("exported file unreadable: " + str(err))
+        names, exported_script, manifest, exported_png = [], {}, {}, b""
+    verify("export: the file holds script, manifest and the picture", names == ["manifest.json", "script.json", "templates/t1.png"], names)
+    verify("export: the picture is byte for byte the original", exported_png == png, len(exported_png))
+    verify("export: the manifest hash matches the picture", manifest.get("templates", {}).get("t1") == sha(png), manifest)
+    verify("export: the script is the stored one", exported_script.get("name") == "Pic bundle" and exported_script.get("events") == stored[0].get("events"), exported_script.get("name"))
+    adb("shell", "input", "keyevent", "KEYCODE_BACK")
+    time.sleep(1)
+    answer = import_bytes(data) if data else "no file"
+    log("round trip import: " + answer)
+    verify("export: the exported file imports again", answer.startswith("ok"), answer)
+    again = pick(dump_scripts(), "smart", "Pic bundle")
+    verify("export: the copy has the same events and template list", len(again) == 2 and again[0].get("events") == again[1].get("events") and again[0].get("templates") == again[1].get("templates"), len(again))
+    hashes = [h for _, h in device_pngs() if h == sha(png)]
+    verify("export: both copies keep the picture byte for byte", len(hashes) == 2, hashes)
+    verify("export: nothing else was stored by the refused imports", len(dump_scripts()) == base_count + 2, (len(dump_scripts()), base_count))
+
+
 def forms_stage_one():
     """One event built entirely through the editor forms: three condition kinds, OR, the 3-condition limit, and four
     action kinds, saved and read back."""
@@ -1589,6 +1751,7 @@ def main():
     simple_edit_test()
     gesture_forms_test()
     smart_forms_test()
+    import_export_test()
     if os.environ.get("EMU_EDITOR_ONLY") == "1":
         log("editor-only run: stopping before the lab")
         return
