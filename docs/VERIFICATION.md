@@ -52,7 +52,7 @@ system "isn't responding" dialog, because one boot flake made an entire run inva
 
 - Dark mode and 200% font screenshots of every screen; rotation and process death in the editors.
 - The Blocked state against a real refusal on a phone (it cannot be reproduced on the emulator, see below).
-- Colour, number and counter conditions on a real screen; multi-event priority and cooldown on a real run.
+- Number and text conditions on a real screen (they need the OCR engine, batch B16).
 - Android-side unit tests (record layer, overlay host, gesture dispatcher) and Compose UI tests.
 - Whether the "Imported ..." banner on Home is meant to stay until dismissed.
 - Phone-only: detection accuracy and speed on real apps (T1 to T4), T5, T6, T8, vendor background kills.
@@ -152,3 +152,16 @@ planner, so a bad position cannot make the system refuse (run 49086847535: twelv
 Done with no refusals); and touches injected with adb during 1.5 s swipes did not cancel them (run 49088053754: no
 cancellations, run ended Done). Whether a real phone cancels gestures for a blocking app is therefore unknown, and an
 app that silently ignores an injected tap still reports it as completed, which Nega cannot detect.
+
+## Smart run on a real screen: priority, cooldown and counter (run 49198060025: 70 passes, 0 failures)
+
+Three events that all pass on the same solid orange page, told apart by where they tap: "cnt" (priority 0, counter
+c1 < 3, cooldown 300 ms, adds 1 to c1 after its tap), "hi" (priority 1, cooldown 2000 ms) and "lo" (priority 2, no
+cooldown, listed first in the file). Taps received over 11 s, in order: CCC A BBBB A BBBB A BBBB A BBBB A BBBB A BBB.
+The counter capped the top event at exactly three fires and it fired first. Priority 1 then beat priority 2 although
+it was listed second. Priority 1 never fired twice within 2 s, every cooldown was filled by the lower priority, and the
+lower priority never fired before the first priority-1 fire. This is the first time the event scheduler, cooldowns,
+counters and colour condition have run together against real captured frames.
+
+Not covered: priority and cooldown with image conditions, AND/OR across mixed kinds on a real screen, and a timer
+condition that depends on "time since an event last fired".
