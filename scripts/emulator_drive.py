@@ -918,6 +918,57 @@ def gesture_dispatch_test():
 def rejected_counts(mark):
     return [int(m) for line in event_lines()[mark:] for m in re.findall(r"GestureRejected\(consecutive=(\d+)", line)]
 
+    smart_priority_test()
+
+
+def smart_priority_test():
+    """Three events that all pass on the same orange page, told apart by where they tap. The highest priority runs
+    first, a cooldown lets the next one fill in, and a counter caps an event at three fires."""
+    orange = {"type": "color", "x": 540, "y": 1200, "rgb": "#FF8800", "tolerance": 20}
+    pos_c, pos_a, pos_b = (300, 600), (500, 900), (800, 1800)
+    events = [
+        # Listed first but the lowest priority, with no cooldown: it fires whenever the others cannot.
+        {"id": "lo", "name": "lo", "priority": 2, "cooldownMs": 0, "when": {"op": "AND", "items": [orange]},
+         "do": [tap_step(pos_b[0], pos_b[1], 50)]},
+        {"id": "hi", "name": "hi", "priority": 1, "cooldownMs": 2000, "when": {"op": "AND", "items": [orange]},
+         "do": [tap_step(pos_a[0], pos_a[1], 50)]},
+        {"id": "cnt", "name": "cnt", "priority": 0, "cooldownMs": 300,
+         "when": {"op": "AND", "items": [{"type": "counter", "id": "c1", "cmp": "<", "value": 3}, orange]},
+         "do": [tap_step(pos_c[0], pos_c[1], 50), {"type": "counter", "id": "c1", "op": "add", "value": 1}]},
+    ]
+    script = json.dumps({"schema": 1, "name": "priority", "mode": "smart", "screen": {"w": 1080, "h": 2400, "density": 420},
+                         "run": {"globalTimerMs": 0, "startDelayMs": 0, "countdownSec": 0}, "templates": {},
+                         "counters": [{"id": "c1", "name": "n", "start": 0}], "events": events}, separators=(",", ":"))
+    start_sink()
+    start_run(script)
+    time.sleep(11)
+    bcast("nega.STOP")
+    time.sleep(2)
+    downs = taps()
+
+    def kind(t):
+        for name, pos in (("C", pos_c), ("A", pos_a), ("B", pos_b)):
+            if abs(t[1] - pos[0]) <= 6 and abs(t[2] - pos[1]) <= 6:
+                return name
+        return "?"
+
+    seq = [(kind(t), t[0]) for t in downs]
+    order = "".join(k for k, _ in seq)
+    log(f"priority sequence: {order}")
+    verify("priority: every tap is on one of the three spots", "?" not in order, order)
+    verify("priority: the counter capped its event at exactly three fires", order.count("C") == 3, order)
+    verify("priority: the highest priority runs first, three times", order.startswith("CCC"), order)
+    verify("priority: then priority 1 beats priority 2 although it is listed second", order[3:4] == "A", order)
+    a_times = [t for k, t in seq if k == "A"]
+    gaps = [b - a for a, b in zip(a_times, a_times[1:])]
+    verify("priority: the cooldown keeps priority 1 at least 2 s apart", len(gaps) >= 2 and min(gaps) >= 1950, gaps)
+    verify("priority: priority 1 fires again after each cooldown", len(a_times) >= 3, len(a_times))
+    between = [any(k == "B" and a1 < t < a2 for k, t in seq) for a1, a2 in zip(a_times, a_times[1:])]
+    verify("priority: the lower priority fills in during every cooldown", bool(between) and all(between), between)
+    first_a = a_times[0] if a_times else None
+    verify("priority: the lower priority never fires before the first priority-1 fire",
+           first_a is not None and not any(k == "B" and t < first_a for k, t in seq), order)
+
 
 def keyboard_shown():
     return "mInputShown=true" in adb("shell", "dumpsys", "input_method")
