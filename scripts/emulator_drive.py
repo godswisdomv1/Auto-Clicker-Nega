@@ -1380,7 +1380,7 @@ def import_export_test():
     refused("text that is not JSON", b"hello there")
     refused("JSON cut off half way", text[: len(text) // 2].encode())
     refused("JSON that is not a script", b"[]")
-    refused("an empty file", b"")
+    refused("a file holding only a blank line", b"\n\n")
     refused("JSON nested 40 levels deep", ('{"a":' * 40 + "1" + "}" * 40).encode())
     refused("a script with 501 steps", json.dumps({**json.loads(text), "steps": [{"type": "wait", "ms": 100}] * 501}).encode())
     refused("a script made by a newer version", json.dumps({**json.loads(text), "schema": 2}).encode())

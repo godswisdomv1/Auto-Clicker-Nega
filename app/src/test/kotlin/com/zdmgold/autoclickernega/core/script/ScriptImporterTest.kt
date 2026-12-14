@@ -95,4 +95,14 @@ class ScriptImporterTest {
         val r = ScriptImporter.import(ScriptCodec.encode(a).toByteArray()) { if (it == "b") b else null }
         assertEquals(ImportProblem.Cycle, ((r as Outcome.Failure).error as AppError.MalformedImport).reason)
     }
+
+    @Test
+    fun anEmptyOrBlankFileIsRefusedNotCrashedOn() {
+        val inputs =
+            listOf(ByteArray(0), " ".toByteArray(), "\n\n".toByteArray(), byteArrayOf(0x50), byteArrayOf(0x50, 0x4B))
+        for (bytes in inputs) {
+            val r = ScriptImporter.import(bytes)
+            assertTrue("accepted ${bytes.toList()}", r is Outcome.Failure)
+        }
+    }
 }
