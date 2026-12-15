@@ -980,10 +980,10 @@ def hide_keyboard():
         time.sleep(1)
 
 
-def type_field(label, value, dy=95):
+def type_field(label, value, dy=95, last=False):
     """Taps the field under a label, replaces its text, and hides the keyboard. Refuses to send delete keys unless
     the keyboard really is up, because a delete key with nothing focused acts as Back."""
-    node = find(label)
+    node = find(label, last=last)
     if not node:
         return False
     adb("shell", "input", "tap", str(node["cx"]), str(node["cy"] + dy))
@@ -1494,6 +1494,165 @@ def file_picker_test():
     verify("picker: its picture arrived byte for byte", [h for _, h in device_pngs()].count(sha(png)) >= 1 and len(device_pngs()) == pngs_before + 1, device_pngs())
 
 
+def open_home_script(name):
+    step(f"items: home for {name}", lambda: wait_for("Quick scenario"))
+    step(f"items: open {name}", lambda: tap(name, scroll=True))
+
+
+def slider_drag(to_right):
+    """Drags the confidence slider's track from its middle to one end."""
+    tracks = [n for n in dump() if n["desc"] == "Confidence" or n["text"] == "Confidence"]
+    track = max(tracks, key=lambda n: n["box"][2] - n["box"][0]) if tracks else None
+    if not track:
+        return False
+    left, top, right, bottom = track["box"]
+    end = right - 4 if to_right else left + 4
+    adb("shell", "input", "swipe", str((left + right) // 2), str(track["cy"]), str(end), str(track["cy"]), "400")
+    time.sleep(1)
+    return True
+
+
+def editor_items_test():
+    """Existing gesture steps edited, the finger, point and Repeat limits, the image form's slider, search area and a
+    second saved image, colour tolerance and Not, and the counter manager, each read back from storage."""
+    def xy(point):
+        return (point[0], point[1]) if isinstance(point, list) else (point.get("x"), point.get("y"))
+
+    gestures = {"schema": 1, "name": "Gestures", "mode": "simple", "screen": {"w": 1080, "h": 2400, "density": 420},
+                "run": {"loops": 0, "globalTimerMs": 0, "startDelayMs": 0, "countdownSec": 3},
+                "steps": [{"type": "swipe", "from": [100, 200], "to": [300, 400], "durationMs": 400, "intervalMs": 500},
+                          {"type": "curve", "points": [[100, 100], [300, 500], [200, 900], [400, 1300]], "durationMs": 500, "intervalMs": 500},
+                          {"type": "multi", "strokes": [{"from": [100, 100], "to": [100, 500]}, {"from": [300, 100], "to": [300, 500]},
+                                                        {"from": [500, 100], "to": [500, 500]}], "durationMs": 400, "intervalMs": 500}]}
+    verify("items: gestures script imported", import_bytes(json.dumps(gestures).encode()).startswith("ok"), "import failed")
+    open_home_script("Gestures")
+    step("items: editor", lambda: wait_for("Search rate"))
+    step("items: open the swipe", lambda: tap("Swipe ", contains=True, scroll=True, last=True))
+    step("items: swipe form", lambda: wait_for("From X"))
+    step("items: swipe to x 777", lambda: type_field("To X", "777"))
+    step("items: swipe done", lambda: tap("Done", scroll=True, last=True))
+    step("items: open the curve", lambda: tap("Curve through", contains=True, scroll=True, last=True))
+    step("items: curve form", lambda: wait_for("Point 1"))
+    step("items: curve add a fifth point", lambda: tap("Add a point", scroll=True))
+    tap("Add a point", scroll=True)
+    time.sleep(1)
+    shot("items_curve_max")
+    step("items: curve done", lambda: tap("Done", scroll=True, last=True))
+    step("items: open the multi-finger step", lambda: tap("-finger gesture", contains=True, scroll=True, last=True))
+    step("items: multi form", lambda: wait_for("Finger 1"))
+    tap("Add a point", scroll=True)
+    time.sleep(1)
+    shot("items_multi_max")
+    step("items: multi done", lambda: tap("Done", scroll=True, last=True))
+    scroll_up()
+    scroll_up()
+    for n in range(4):
+        step(f"items: repeat up {n + 1}", lambda: tap("Increase"))
+    step("items: save the gestures", lambda: tap("Save", scroll=True))
+    step("items: saved", lambda: wait_for("Saved"))
+    got = pick(dump_scripts(), "simple", "Gestures")
+    verify("items: gestures stored once", len(got) == 1, f"{len(got)} found")
+    if len(got) == 1:
+        st = got[0].get("steps", [])
+        verify("items: steps keep their kinds and order", [x.get("type") for x in st] == ["swipe", "curve", "multi"], st)
+        if len(st) == 3:
+            verify("items: swipe to x is 777 and the rest of the swipe is unchanged", xy(st[0]["to"])[0] == 777 and xy(st[0]["to"])[1] == 400 and xy(st[0]["from"]) == (100, 200), st[0])
+            verify("items: the curve stops at five points, a sixth is refused", len(st[1].get("points", [])) == 5, st[1])
+            verify("items: the first four curve points are unchanged", [xy(q) for q in st[1]["points"][:4]] == [(100, 100), (300, 500), (200, 900), (400, 1300)], st[1])
+            verify("items: multi stays at three fingers, a fourth is refused", len(st[2].get("strokes", [])) == 3, st[2])
+        verify("items: Repeat stepped up from Forever is stored as 4", got[0].get("run", {}).get("loops") == 4, got[0].get("run"))
+    step("items: back", lambda: tap("Back"))
+
+    # The image form: confidence slider, search area, and a second saved image.
+    other = png_bytes(80, 50)
+    script = bundle_script("Img forms")
+    script["templates"]["t2"] = {"file": "t2.png", "w": 80, "h": 50, "refDensity": 420}
+    verify("items: two-image bundle imported", import_bytes(make_bundle(script, {"t1": png_bytes(), "t2": other})).startswith("ok"), "import failed")
+
+    def image_pass(label, edit):
+        open_home_script("Img forms")
+        step(f"items: {label}: editor", lambda: wait_for("Add an event"))
+        step(f"items: {label}: open the event", lambda: tap("Pic", scroll=True))
+        step(f"items: {label}: event sheet", lambda: wait_for("Add a condition"))
+        step(f"items: {label}: open the image condition", lambda: tap("Image", contains=True, last=True))
+        step(f"items: {label}: image form", lambda: wait_for("Match mode"))
+        edit()
+        step(f"items: {label}: image done", lambda: tap("Done", scroll=True, last=True))
+        step(f"items: {label}: event done", lambda: tap("Done", scroll=True, last=True))
+        step(f"items: {label}: save", lambda: tap("Save", scroll=True))
+        step(f"items: {label}: saved", lambda: wait_for("Saved"))
+        step(f"items: {label}: back", lambda: tap("Back"))
+        found = pick(dump_scripts(), "smart", "Img forms")
+        return found[0]["events"][0]["when"]["items"][0] if len(found) == 1 else {}
+
+    def first_edit():
+        step("items: pick the second saved image", lambda: tap("t2"))
+        step("items: slider to the top", lambda: slider_drag(True))
+        shot("items_slider_top")
+        scroll_down()
+        step("items: search area left 25", lambda: type_field("Left", "25"))
+
+    cond = image_pass("first", first_edit)
+    log("image condition after the first pass: " + json.dumps(cond))
+    verify("items: the second image is selected", cond.get("template") == "t2", cond)
+    verify("items: the slider reaches the top of its range", 0.97 <= cond.get("confidence", 0) <= 0.98, cond.get("confidence"))
+    verify("items: search area left is 25, the rest unchanged", cond.get("region") == [25, 1600, 1080, 2400], cond.get("region"))
+    cond = image_pass("second", lambda: step("items: slider to the bottom", lambda: slider_drag(False)))
+    verify("items: the slider reaches the bottom of its range", 0.59 <= cond.get("confidence", 0) <= 0.61, cond.get("confidence"))
+    verify("items: the second pass kept the image and area", cond.get("template") == "t2" and cond.get("region") == [25, 1600, 1080, 2400], cond)
+
+    # Colour tolerance and Not, and the counter manager.
+    step("items: home", lambda: wait_for("Quick scenario"))
+    step("items: new smart script", lambda: tap("New Smart script"))
+    step("items: smart editor", lambda: wait_for("Add an event"))
+    step("items: script name", lambda: type_field("Name", "Tol forms"))
+    step("items: open counters", lambda: tap("Counters", scroll=True))
+    step("items: add a counter", lambda: tap("Add a counter"))
+    step("items: counter shown", lambda: wait_for("Starts at"))
+    step("items: counter name", lambda: type_field("Name", "Collected", last=True))
+    step("items: counter start 7", lambda: type_field("Starts at", "7"))
+    step("items: add a second counter", lambda: tap("Add a counter"))
+    time.sleep(1)
+    step("items: remove the second counter", lambda: tap("Remove counter", scroll=True, last=True))
+    shot("items_counters")
+    step("items: counters done", lambda: tap("Done", scroll=True, last=True))
+
+    def colour_event(name, edited):
+        step(f"items: add event {name}", lambda: tap("Add an event", scroll=True))
+        step(f"items: event {name} sheet", lambda: wait_for("Add a condition"))
+        step(f"items: event {name} name", lambda: type_field("Event name", name))
+        step(f"items: event {name} add colour", lambda: tap("Add a condition"))
+        step(f"items: event {name} kinds", lambda: wait_for("What should it look for?"))
+        step(f"items: event {name} pick colour", lambda: tap("Colour"))
+        step(f"items: event {name} colour form", lambda: wait_for("Colour (hex)"))
+        step(f"items: event {name} hex", lambda: type_field("Colour (hex)", "00FF00"))
+        if edited:
+            step("items: tolerance up", lambda: tap("Increase", last=True))
+            step("items: tolerance up again", lambda: tap("Increase", last=True))
+            scroll_down()
+            step("items: colour Not on", lambda: tap_row_end("Not (true when it is NOT found)"))
+        step(f"items: event {name} colour done", lambda: tap("Done", scroll=True, last=True))
+        step(f"items: event {name} done", lambda: tap("Done", scroll=True, last=True))
+
+    colour_event("A", True)
+    colour_event("B", False)
+    step("items: save the tolerance script", lambda: tap("Save", scroll=True))
+    step("items: tolerance script saved", lambda: wait_for("Saved"))
+    tol = pick(dump_scripts(), "smart", "Tol forms")
+    verify("items: tolerance script stored once", len(tol) == 1, f"{len(tol)} found")
+    if len(tol) == 1:
+        counters = tol[0].get("counters", [])
+        verify("items: one counter named Collected starting at 7, the second removed", len(counters) == 1 and counters[0].get("name") == "Collected" and counters[0].get("start") == 7, counters)
+        colours = [c for e in tol[0].get("events", []) for c in e["when"]["items"] if c.get("type") == "color"]
+        log("colour conditions: " + json.dumps(colours))
+        verify("items: two colour conditions", len(colours) == 2, colours)
+        if len(colours) == 2:
+            verify("items: tolerance went up on the edited one only", colours[0].get("tolerance", 0) > colours[1].get("tolerance", 0), colours)
+            verify("items: Not is on for the edited one only", colours[0].get("negate") is True and colours[1].get("negate") is not True, colours)
+            verify("items: the hex was stored", str(colours[0].get("rgb", "")).lower() == "#00ff00", colours[0])
+    step("items: back", lambda: tap("Back"))
+
+
 def forms_stage_one():
     """One event built entirely through the editor forms: three condition kinds, OR, the 3-condition limit, and four
     action kinds, saved and read back."""
@@ -1702,6 +1861,9 @@ def main():
         return
     if os.environ.get("EMU_PICKER_ONLY") == "1":
         file_picker_test()
+        return
+    if os.environ.get("EMU_ITEMS_ONLY") == "1":
+        editor_items_test()
         return
     # The Simple editor: a new script with a tap and a wait, saved, then found on Home.
     step("new script row", lambda: tap("New script"))
