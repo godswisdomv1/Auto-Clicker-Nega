@@ -20,16 +20,16 @@
 > Task :app:processDebugManifestForPackage UP-TO-DATE
 > Task :app:processDebugResources UP-TO-DATE
 > Task :app:bundleDebugClassesToCompileJar UP-TO-DATE
+> Task :app:bundleDebugClassesToRuntimeJar
 > Task :app:kspDebugUnitTestKotlin FROM-CACHE
 > Task :app:preDebugUnitTestBuild UP-TO-DATE
-> Task :app:bundleDebugClassesToRuntimeJar
 > Task :app:compileDebugUnitTestKotlin FROM-CACHE
 > Task :app:javaPreCompileDebugUnitTest FROM-CACHE
 > Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processDebugJavaRes
 > Task :app:processDebugUnitTestJavaRes
 > Task :app:testDebugUnitTest FROM-CACHE
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/test-1797150291164.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/test-1797330765454.json
 
 BUILD SUCCESSFUL in 1s
 26 actionable tasks: 3 executed, 4 from cache, 19 up-to-date
