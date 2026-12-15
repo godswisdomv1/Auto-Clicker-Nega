@@ -1323,7 +1323,8 @@ def import_bytes(data):
 
 def device_pngs():
     """Every stored template as (path, sha256), read on the device."""
-    paths = adb("shell", "run-as", PKG, "find", "files/templates", "-name", "*.png").split()
+    paths = [x for x in adb("shell", "run-as", PKG, "find", "files/templates", "-name", "*.png").split()
+             if x.startswith("files/templates/") and x.endswith(".png")]
     out = []
     for path in paths:
         digest = adb("shell", "run-as", PKG, "sha256sum", path).split()
