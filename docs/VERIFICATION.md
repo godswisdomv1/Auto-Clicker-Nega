@@ -50,8 +50,9 @@ system "isn't responding" dialog, because one boot flake made an entire run inva
 
 ## Open items, kept in one list
 
-Checked against every "not covered" note in this file. 16 can be closed on the emulator or by a decision, 3 wait for a
-later batch, and 8 only a phone can settle.
+Checked against every "not covered" note in this file. 13 can be closed on the emulator or by a decision (items 13 to 15
+of the first count, the bundle, the file picker and malformed imports, are done and removed), 3 wait for a later batch,
+and 8 only a phone can settle.
 
 Can be closed now (emulator or a decision):
 1. Dark mode and 200% font screenshots of every screen.
@@ -66,9 +67,6 @@ Can be closed now (emulator or a decision):
 10. Colour and counter condition forms.
 11. Editing an existing swipe, curve or multi-finger step; Repeat above 2.
 12. The form refusing a fourth finger, a sixth curve point and a fourth condition on every sheet.
-13. A .nega bundle: import, export with pictures, and the private-content warning dialog.
-14. The file-picker import.
-15. Malformed and oversized imports on a device.
 16. Whether the "Imported ..." banner on Home is meant to stay until dismissed (a decision).
 
 Waiting for a later batch:
@@ -194,3 +192,35 @@ counters and colour condition have run together against real captured frames.
 
 Not covered: priority and cooldown with image conditions, AND/OR across mixed kinds on a real screen, and a timer
 condition that depends on "time since an event last fired".
+
+## Import and export: bundle, malformed input, document picker (runs 49265767192: 421 passes; 49515703854: 30 passes)
+
+Bundle (editor run): a real .nega bundle with a decodable 96x64 PNG was imported, stored once with its template
+reference, and the picture on the device matched byte for byte (sha256sum on the device). Export from the editor showed
+the "Share pictures from your screen?" warning, then wrote one .nega file. Pulled off the device, it held manifest.json,
+script.json and templates/t1.png, the picture byte for byte the original, the manifest hash matching, and the script
+equal to the stored one. Importing that exported file again gave a second copy with identical events and template list
+and the picture intact.
+
+Refused with nothing stored (each case checked that no script and no picture was added): a picture whose hash does not
+match, a template that is not a PNG, a missing picture, an unexpected extra file, a path climbing out of the folder, a
+bundle from a newer version, one picture over 2 MB unpacked, a script.json over 256 KB, a bundle unpacking past 16 MB, a
+zip header followed by garbage, text that is not JSON, truncated JSON, JSON that is not a script, a blank file, JSON nested
+40 levels, 501 steps, a script from a newer version, a number where the name goes, and an unknown step type. A unit test
+also requires an empty, blank, one-byte and two-byte file to be refused (549 tests, 0 failures). A zero-length command-line
+argument cannot be sent through adb, so the emulator case sends a blank line.
+
+Document picker (picker-only run): three files pushed to Downloads were chosen through Android's own picker. A valid
+script was stored once with its tap at (321, 654). A file holding only "this is not a script" showed "That file is not a
+script this app can read." and stored nothing. A real .nega bundle imported, was stored once, and its picture matched the
+expected hash. The picker offered the .nega file for selection.
+
+Harness mistakes found on the way, all in the driver: the test started inside an editor, the Import row was below the
+visible list, my tap landed on the picker's "Preview" button instead of the file, and a helper split an error message
+into fake picture paths.
+
+Not covered: the document picker on a real phone (Xiaomi has its own file manager), and a picked file larger than the
+size cap.
+
+Observation (item 16): the "Imported Pasted" banner from an earlier test was still on Home many minutes later. It has
+an OK button, so it is dismissible, but it does not leave on its own.
