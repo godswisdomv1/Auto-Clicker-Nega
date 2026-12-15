@@ -19,6 +19,10 @@ on:
         description: "Stop after the editor walkthrough"
         type: boolean
         default: false
+      picker_only:
+        description: "Onboard, then run only the file-picker import test"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -52,6 +56,7 @@ jobs:
           EMU_RECORD_ONLY: ${{ inputs.record_only && '1' || '0' }}
           EMU_SERVICE_ONLY: ${{ inputs.service_only && '1' || '0' }}
           EMU_RUN_ONLY: ${{ inputs.run_only && '1' || '0' }}
+          EMU_PICKER_ONLY: ${{ inputs.picker_only && '1' || '0' }}
         uses: reactivecircus/android-emulator-runner@v2.38.0
         with:
           api-level: 34

@@ -1424,6 +1424,8 @@ def import_export_test():
     hashes = [h for _, h in device_pngs() if h == sha(png)]
     verify("export: both copies keep the picture byte for byte", len(hashes) == 2, hashes)
     verify("export: nothing else was stored by the refused imports", len(dump_scripts()) == base_count + 2, (len(dump_scripts()), base_count))
+    step("export: leave the editor", lambda: tap("Back"))
+    step("export: back on home", lambda: wait_for("Quick scenario"))
 
 
 def push_download(name, data):
@@ -1437,7 +1439,7 @@ def push_download(name, data):
 def choose_file(name):
     """Opens the Import sheet from Home, taps Choose a file and picks `name` in Android's document picker."""
     step("picker: home", lambda: wait_for("Quick scenario"))
-    step("picker: open the import sheet", lambda: tap("Import a script"))
+    step("picker: open the import sheet", lambda: tap("Import a script", scroll=True))
     step("picker: choose a file", lambda: tap("Choose a .json or .nega file"))
     time.sleep(3)
     shot("picker_opened")
@@ -1468,8 +1470,6 @@ def file_picker_test():
     push_download("picked_bundle.nega", bundle)
     base = len(dump_scripts())
 
-    step("picker: leave the editor left open by the export test", lambda: tap("Back"))
-    step("picker: on home", lambda: wait_for("Quick scenario"))
     choose_file("picked_file.json")
     step("picker: imported banner", lambda: wait_for("Imported Picked file"))
     shot("picker_imported")
@@ -1698,6 +1698,9 @@ def main():
         return
     if os.environ.get("EMU_SERVICE_ONLY") == "1":
         service_tests()
+        return
+    if os.environ.get("EMU_PICKER_ONLY") == "1":
+        file_picker_test()
         return
     # The Simple editor: a new script with a tap and a wait, saved, then found on Home.
     step("new script row", lambda: tap("New script"))
