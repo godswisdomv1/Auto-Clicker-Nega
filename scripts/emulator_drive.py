@@ -1468,6 +1468,8 @@ def file_picker_test():
     push_download("picked_bundle.nega", bundle)
     base = len(dump_scripts())
 
+    step("picker: leave the editor left open by the export test", lambda: tap("Back"))
+    step("picker: on home", lambda: wait_for("Quick scenario"))
     choose_file("picked_file.json")
     step("picker: imported banner", lambda: wait_for("Imported Picked file"))
     shot("picker_imported")
