@@ -1454,7 +1454,7 @@ def choose_file(name):
             time.sleep(2)
         shot("picker_downloads")
     step("picker: the file is listed", lambda: wait_for(name, contains=True))
-    step("picker: pick the file", lambda: tap(name, contains=True, last=True))
+    step("picker: pick the file", lambda: tap(name))
     time.sleep(3)
 
 
