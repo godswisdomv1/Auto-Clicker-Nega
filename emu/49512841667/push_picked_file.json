@@ -1,0 +1,1 @@
+{"schema": 1, "name": "Picked file", "mode": "simple", "screen": {"w": 1080, "h": 2400, "density": 420}, "run": {"loops": 1, "globalTimerMs": 0, "startDelayMs": 0, "countdownSec": 0}, "steps": [{"type": "tap", "x": 321, "y": 654, "holdMs": 40, "intervalMs": 100, "jitterPx": 0}]}
