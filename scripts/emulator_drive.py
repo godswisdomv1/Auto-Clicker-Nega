@@ -1506,7 +1506,7 @@ def slider_drag(to_right):
     if not track:
         return False
     left, top, right, bottom = track["box"]
-    end = right - 4 if to_right else left + 4
+    end = right + 80 if to_right else max(2, left - 80)
     adb("shell", "input", "swipe", str((left + right) // 2), str(track["cy"]), str(end), str(track["cy"]), "400")
     time.sleep(1)
     return True
