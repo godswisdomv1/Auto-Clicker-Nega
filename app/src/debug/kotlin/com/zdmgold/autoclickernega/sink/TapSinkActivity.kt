@@ -2,6 +2,7 @@ package com.zdmgold.autoclickernega.sink
 
 import android.app.Activity
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -33,6 +34,25 @@ private const val LABEL_SIZE = 64f
 private const val LABEL_X = 40f
 private const val LABEL_Y = 300f
 private const val MAX_PATH_POINTS = 400
+private const val PATCH_WIDTH = 96
+private const val PATCH_HEIGHT = 64
+private const val PATCH_LEFT = 400f
+private const val PATCH_TOP = 1000f
+private const val PATCH_STEP_X = 2
+private const val PATCH_STEP_Y = 3
+private const val BYTE_RANGE = 256
+
+/** A fixed grey pattern the harness can cut a template from: the same formula builds both, so a match is exact. */
+private fun patchBitmap(): Bitmap {
+    val pixels =
+        IntArray(PATCH_WIDTH * PATCH_HEIGHT) { i ->
+            val v = ((i % PATCH_WIDTH) * PATCH_STEP_X + (i / PATCH_WIDTH) * PATCH_STEP_Y) % BYTE_RANGE
+            Color.rgb(v, v, v)
+        }
+    return Bitmap.createBitmap(pixels, PATCH_WIDTH, PATCH_HEIGHT, Bitmap.Config.ARGB_8888).also {
+        it.density = Bitmap.DENSITY_NONE
+    }
+}
 
 /** One touch, first finger down to last finger up: where it began and ended, extra fingers, and the first path. */
 private class Gesture(
@@ -97,6 +117,7 @@ private class SinkView(
     private var ups = 0
     private var moves = 0
     private val gestures = GestureLog()
+    private val patch = patchBitmap()
     private val paint =
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.BLACK
@@ -110,6 +131,7 @@ private class SinkView(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         canvas.drawText("taps ${downs.size}  swipes-moves $moves", LABEL_X, LABEL_Y, paint)
+        canvas.drawBitmap(patch, PATCH_LEFT, PATCH_TOP, null)
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {

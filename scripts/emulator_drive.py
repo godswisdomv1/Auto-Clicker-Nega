@@ -884,6 +884,7 @@ def run_tests():
 
     gesture_dispatch_test()
     smart_priority_test()
+    smart_image_tests()
 
 
 def gesture_dispatch_test():
@@ -968,6 +969,126 @@ def smart_priority_test():
     first_a = a_times[0] if a_times else None
     verify("priority: the lower priority never fires before the first priority-1 fire",
            first_a is not None and not any(k == "B" and t < first_a for k, t in seq), order)
+
+
+
+def smart_run_script(name, events, counters=None, templates=None):
+    return {"schema": 1, "name": name, "mode": "smart", "screen": {"w": 1080, "h": 2400, "density": 420},
+            "run": {"globalTimerMs": 0, "startDelayMs": 0, "countdownSec": 0}, "templates": templates or {},
+            "counters": counters or [], "events": events}
+
+
+PATCH_TEMPLATES = {"t1": {"file": "t1.png", "w": 96, "h": 64, "refDensity": 420},
+                   "t2": {"file": "t2.png", "w": 80, "h": 50, "refDensity": 420}}
+
+
+def patch_image(template="t1", negate=False):
+    return {"type": "image", "template": template, "confidence": 0.85, "mode": "safe", "negate": negate,
+            "region": [300, 900, 700, 1200]}
+
+
+def spot_colour(rgb, negate=False):
+    return {"type": "color", "x": 900, "y": 1800, "rgb": rgb, "tolerance": 20, "negate": negate}
+
+
+def run_saved_script(script, seconds):
+    """Imports a script with the pattern pictures, runs it from the library on the pattern page and returns the taps."""
+    answer = import_bytes(make_bundle(script, {"t1": png_bytes(), "t2": png_bytes(80, 50, 5, 7)}))
+    verify(f"images: {script['name']} imported", answer.startswith("ok"), answer)
+    start_sink()
+    mark = len(event_lines())
+    bcast("nega.RUN_SAVED", "--es", "name", script["name"])
+    time.sleep(seconds)
+    bcast("nega.STOP")
+    time.sleep(2)
+    return mark, taps()
+
+
+def kind_at(t, spots):
+    for name, (x, y) in spots.items():
+        if abs(t[1] - x) <= 14 and abs(t[2] - y) <= 14:
+            return name
+    return "?"
+
+
+def smart_image_tests():
+    """Priority and cooldown with an image condition, AND, OR and NOT across image, colour and counter conditions, and
+    a timer measured from an event's last fire, all on the page that draws the known pattern."""
+    # Priority and cooldown driven by an image, with a tap at the match.
+    at_match = {"type": "tap", "at": "match", "offset": [0, 0], "holdMs": 40}
+    events = [
+        {"id": "lo", "name": "lo", "priority": 2, "cooldownMs": 0, "when": {"op": "AND", "items": [patch_image()]},
+         "do": [tap_step(800, 1800, 50)]},
+        {"id": "hi", "name": "hi", "priority": 1, "cooldownMs": 2000, "when": {"op": "AND", "items": [patch_image()]},
+         "do": [at_match]},
+    ]
+    mark, downs = run_saved_script(smart_run_script("img-priority", events, templates=PATCH_TEMPLATES), 10)
+    spots = {"A": (448, 1032), "B": (800, 1800)}
+    seq = [(kind_at(t, spots), t[0]) for t in downs]
+    order = "".join(k for k, _ in seq)
+    log(f"image priority sequence: {order}; first match taps: {[t[1:] for t in downs if kind_at(t, spots) == 'A'][:3]}")
+    verify("images: every tap is at the match or at the fixed spot", "?" not in order and order != "", order)
+    verify("images: the tap at the match fired several times, each on the middle of the pattern", order.count("A") >= 3, order)
+    verify("images: priority 1 fires first although it is listed second", order[:1] == "A", order)
+    a_times = [t for k, t in seq if k == "A"]
+    gaps = [b - a for a, b in zip(a_times, a_times[1:])]
+    verify("images: the cooldown keeps priority 1 at least 2 s apart", len(gaps) >= 2 and min(gaps) >= 1950, gaps)
+    between = [any(k == "B" and a1 < t < a2 for k, t in seq) for a1, a2 in zip(a_times, a_times[1:])]
+    verify("images: the lower priority fills in during every cooldown", bool(between) and all(between), between)
+
+    # AND, OR and NOT across kinds.
+    blue, orange = "#0000FF", "#FF8800"
+    spots = {"D": (200, 300), "E": (200, 700), "F": (200, 1100), "G": (200, 1500), "H": (200, 1900), "I": (900, 300)}
+    counters = [{"id": "c1", "name": "n", "start": 0}]
+
+    def ev(eid, priority, cooldown, op, items, tap):
+        return {"id": eid, "name": eid, "priority": priority, "cooldownMs": cooldown, "when": {"op": op, "items": items},
+                "do": [tap_step(tap[0], tap[1], 50)] + ([{"type": "counter", "id": "c1", "op": "add", "value": 1}] if eid == "D" else [])}
+
+    events = [
+        ev("D", 0, 300, "AND", [patch_image(), spot_colour(orange), {"type": "counter", "id": "c1", "cmp": "<", "value": 2}], spots["D"]),
+        ev("E", 1, 3000, "OR", [spot_colour(blue), patch_image()], spots["E"]),
+        ev("F", 2, 0, "OR", [spot_colour(blue), patch_image("t2")], spots["F"]),
+        ev("G", 3, 0, "AND", [patch_image(), spot_colour(blue)], spots["G"]),
+        ev("H", 4, 3000, "AND", [patch_image(), spot_colour(blue, negate=True)], spots["H"]),
+        ev("I", 5, 0, "AND", [patch_image(), spot_colour(orange, negate=True)], spots["I"]),
+    ]
+    mark, downs = run_saved_script(smart_run_script("img-logic", events, counters, PATCH_TEMPLATES), 14)
+    counts = {k: sum(1 for t in downs if kind_at(t, spots) == k) for k in spots}
+    log(f"logic taps by event: {counts}; unplaced: {sum(1 for t in downs if kind_at(t, spots) == '?')}")
+    verify("logic: AND of an image, a colour and a counter fires exactly twice", counts["D"] == 2, counts)
+    verify("logic: OR with a true image fires although the colour is absent", counts["E"] >= 3, counts)
+    verify("logic: OR of an absent colour and an absent image never fires", counts["F"] == 0, counts)
+    verify("logic: AND with an absent colour never fires", counts["G"] == 0, counts)
+    verify("logic: a negated absent colour makes its AND true", counts["H"] >= 3, counts)
+    verify("logic: a negated present colour makes its AND false", counts["I"] == 0, counts)
+    verify("logic: no tap landed anywhere else", all(kind_at(t, spots) != "?" for t in downs), len(downs))
+
+    # A timer measured from when another event last fired.
+    spots = {"A": (300, 600), "B": (800, 1800)}
+    orange_here = {"type": "color", "x": 540, "y": 1200, "rgb": orange, "tolerance": 20}
+    counters = [{"id": "c1", "name": "a", "start": 0}, {"id": "c2", "name": "b", "start": 0}]
+    events = [
+        {"id": "base", "name": "base", "priority": 0, "cooldownMs": 1500,
+         "when": {"op": "AND", "items": [{"type": "counter", "id": "c1", "cmp": "<", "value": 3}, orange_here]},
+         "do": [tap_step(300, 600, 50), {"type": "counter", "id": "c1", "op": "add", "value": 1}]},
+        {"id": "after", "name": "after", "priority": 1, "cooldownMs": 0,
+         "when": {"op": "AND", "items": [{"type": "timer", "since": "event:base", "cmp": ">=", "ms": 3000},
+                                         {"type": "counter", "id": "c2", "cmp": "<", "value": 1}]},
+         "do": [tap_step(800, 1800, 50), {"type": "counter", "id": "c2", "op": "add", "value": 1}]},
+    ]
+    start_sink()
+    start_run(json.dumps(smart_run_script("timer-since", events, counters), separators=(",", ":")))
+    time.sleep(13)
+    bcast("nega.STOP")
+    time.sleep(2)
+    seq = [(kind_at(t, spots), t[0]) for t in taps()]
+    order = "".join(k for k, _ in seq)
+    log(f"timer sequence: {order}; times: {[t for _, t in seq]}")
+    verify("timer: the base event fires exactly three times, then the timed one once", order == "AAAB", order)
+    if order == "AAAB":
+        gap = seq[3][1] - seq[2][1]
+        verify("timer: the timed event waits 3 s after the base event's last fire", 2950 <= gap <= 4500, gap)
 
 
 def keyboard_shown():
@@ -1269,11 +1390,11 @@ def smart_forms_test():
     step("image forms: back", lambda: tap("Back"))
 
 
-def png_bytes(w=96, h=64):
+def png_bytes(w=96, h=64, fx=2, fy=3):
     """A real, decodable 8-bit grey PNG."""
     def chunk(kind, data):
         return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
-    rows = b"".join(b"\x00" + bytes((x * 2 + y * 3) % 256 for x in range(w)) for y in range(h))
+    rows = b"".join(b"\x00" + bytes((x * fx + y * fy) % 256 for x in range(w)) for y in range(h))
     return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 0, 0, 0, 0))
             + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
 

@@ -140,6 +140,10 @@ class DebugControlReceiver : BroadcastReceiver() {
                 run(context, graph, intent.getStringExtra("json").orEmpty())
             }
 
+            RUN_SAVED -> {
+                runSaved(context, graph, intent.getStringExtra("name").orEmpty())
+            }
+
             else -> {
                 say("unknown action ${intent.action}")
             }
@@ -202,6 +206,23 @@ class DebugControlReceiver : BroadcastReceiver() {
         }
     }
 
+    /** Starts a script from the library by name, so the engine loads its stored template pictures. */
+    private fun runSaved(
+        context: Context,
+        graph: AppGraph,
+        name: String,
+    ) {
+        CoroutineScope(Dispatchers.Default).launch {
+            val summary = graph.scripts.scripts.first().firstOrNull { it.name == name }
+            val script = summary?.let { (graph.scripts.get(it.id) as? Outcome.Success)?.value }
+            if (script == null) {
+                say("run: no saved script named $name")
+            } else {
+                say("run: ${graph.engine.start(RunRequest(script, DisplayInfo.screenSpec(context)))}")
+            }
+        }
+    }
+
     private fun say(text: String) {
         Log.i(DetectionLab.TAG, text)
     }
@@ -226,5 +247,6 @@ class DebugControlReceiver : BroadcastReceiver() {
         const val RECORD_START = "nega.RECORD_START"
         const val RECORD_STOP = "nega.RECORD_STOP"
         const val RUN = "nega.RUN"
+        const val RUN_SAVED = "nega.RUN_SAVED"
     }
 }
