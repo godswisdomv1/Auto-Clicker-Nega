@@ -1026,7 +1026,7 @@ def smart_image_tests():
     spots = {"A": (448, 1032), "B": (800, 1800)}
     seq = [(kind_at(t, spots), t[0]) for t in downs]
     order = "".join(k for k, _ in seq)
-    log(f"image priority sequence: {order}; first match taps: {[t[1:] for t in downs if kind_at(t, spots) == 'A'][:3]}")
+    log(f"image priority sequence: {order}; taps at the match, as x,y: {[t[1:] for t in downs if kind_at(t, spots) != 'B'][:6]}")
     verify("images: every tap is at the match or at the fixed spot", "?" not in order and order != "", order)
     verify("images: the tap at the match fired several times, each on the middle of the pattern", order.count("A") >= 3, order)
     verify("images: priority 1 fires first although it is listed second", order[:1] == "A", order)
