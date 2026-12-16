@@ -149,7 +149,11 @@ private class SinkView(
 
     fun save() {
         val body = downs.joinToString(",") { "[${it.first},${it.second},${it.third}]" }
-        val json = "{\"downs\":[$body],\"ups\":$ups,\"moves\":$moves,\"gestures\":${gestures.json()}}"
+        val at = IntArray(2)
+        getLocationOnScreen(at)
+        val json =
+            "{\"origin\":[${at[0]},${at[1]}],\"downs\":[$body],\"ups\":$ups,\"moves\":$moves," +
+                "\"gestures\":${gestures.json()}}"
         File(context.filesDir, "taps.json").writeText(json)
     }
 }

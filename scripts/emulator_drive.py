@@ -1023,7 +1023,9 @@ def smart_image_tests():
          "do": [at_match]},
     ]
     mark, downs = run_saved_script(smart_run_script("img-priority", events, templates=PATCH_TEMPLATES), 10)
-    spots = {"A": (448, 1032), "B": (800, 1800)}
+    origin = sink().get("origin", [0, 0])
+    spots = {"A": (origin[0] + 448, origin[1] + 1032), "B": (800, 1800)}
+    log(f"the tap page sits at {origin} on the screen, so the pattern centre is {spots['A']}")
     seq = [(kind_at(t, spots), t[0]) for t in downs]
     order = "".join(k for k, _ in seq)
     log(f"image priority sequence: {order}; taps at the match, as x,y: {[t[1:] for t in downs if kind_at(t, spots) != 'B'][:6]}")
