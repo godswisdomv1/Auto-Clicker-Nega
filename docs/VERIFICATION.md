@@ -50,8 +50,8 @@ system "isn't responding" dialog, because one boot flake made an entire run inva
 
 ## Open items, kept in one list
 
-Checked against every "not covered" note in this file. 13 can be closed on the emulator or by a decision (items 13 to 15
-of the first count, the bundle, the file picker and malformed imports, are done and removed), 3 wait for a later batch,
+Checked against every "not covered" note in this file. 9 can be closed on the emulator or by a decision (the bundle, file picker,
+malformed imports and the editor form items are done and removed), 3 wait for a later batch,
 and 8 only a phone can settle.
 
 Can be closed now (emulator or a decision):
@@ -63,10 +63,6 @@ Can be closed now (emulator or a decision):
 6. Priority and cooldown with image conditions.
 7. AND/OR across mixed condition kinds on a real screen.
 8. A timer condition measured from when an event last fired.
-9. Image form: confidence slider, search-area fields, picking a different saved image.
-10. Colour and counter condition forms.
-11. Editing an existing swipe, curve or multi-finger step; Repeat above 2.
-12. The form refusing a fourth finger, a sixth curve point and a fourth condition on every sheet.
 16. Whether the "Imported ..." banner on Home is meant to stay until dismissed (a decision).
 
 Waiting for a later batch:
@@ -224,3 +220,23 @@ size cap.
 
 Observation (item 16): the "Imported Pasted" banner from an earlier test was still on Home many minutes later. It has
 an OK button, so it is dismissible, but it does not leave on its own.
+
+## Editor items (run 49744032650: 114 passes, 0 failures)
+
+Existing steps edited, imported Simple script with a swipe, a four-point curve and a three-finger step, Repeat on Forever:
+swipe To X changed to 777 with the rest of the swipe unchanged; the curve form stopped at five points after two taps of
+"Add a point" (a sixth refused), its first four points unchanged; the multi-finger form stayed at three fingers after a
+tap of "Add a point" (a fourth refused); Repeat stepped up four times from Forever stored loops 4.
+
+Image form (script with two saved images t1 and t2): choosing the second saved image stored template t2; dragging the
+confidence slider past its right end stored 0.97 to 0.98 and past its left end stored 0.59 to 0.61; search area Left set
+to 25 stored region [25, 1600, 1080, 2400] with the other three values unchanged and the image and area kept on a later
+pass. A first attempt (run 49519537522) stored 0.63 for the bottom because my drag stopped 4 px inside the edge; dragging
+past the edge reached the limit, so no app defect was found.
+
+Colour and counters: a script with a counter added, renamed "Collected", started at 7, a second counter added and
+removed stored exactly one counter with that name and start; two colour conditions stored with the edited one's
+tolerance higher than the untouched one, Not on for the edited one only, and the hex #00FF00 stored.
+
+Not covered: the colour sampler that picks a colour from the live screen, which needs the service on, the confidence
+slider by keyboard or TalkBack, and these forms on a phone.
