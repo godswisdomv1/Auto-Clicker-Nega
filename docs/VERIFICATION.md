@@ -50,7 +50,7 @@ system "isn't responding" dialog, because one boot flake made an entire run inva
 
 ## Open items, kept in one list
 
-Checked against every "not covered" note in this file. 9 can be closed on the emulator or by a decision (the bundle, file picker,
+Checked against every "not covered" note in this file. 6 can be closed on the emulator or by a decision (the bundle, file picker,
 malformed imports and the editor form items are done and removed), 3 wait for a later batch,
 and 8 only a phone can settle.
 
@@ -60,9 +60,6 @@ Can be closed now (emulator or a decision):
 3. Process death in the editors.
 4. Android-side unit tests: record layer, overlay host, gesture dispatcher.
 5. Compose UI tests.
-6. Priority and cooldown with image conditions.
-7. AND/OR across mixed condition kinds on a real screen.
-8. A timer condition measured from when an event last fired.
 16. Whether the "Imported ..." banner on Home is meant to stay until dismissed (a decision).
 
 Waiting for a later batch:
@@ -240,3 +237,30 @@ tolerance higher than the untouched one, Not on for the edited one only, and the
 
 Not covered: the colour sampler that picks a colour from the live screen, which needs the service on, the confidence
 slider by keyboard or TalkBack, and these forms on a phone.
+
+## Smart runs with image conditions, mixed logic and a timer since an event fired (run 49903598085: 86 passes, 0 failures)
+
+The debug tap page now draws a fixed 96x64 grey pattern and reports where it sits on screen, and a RUN_SAVED debug
+command runs a script from the library so the engine loads its stored template files. The template was imported inside
+a real .nega bundle, so the whole path (bundle, stored picture, capture, matcher, evaluator, scheduler, dispatcher) ran.
+
+Image priority and cooldown: two events with the same image condition, priority 1 (cooldown 2000, tap at the match,
+listed second) and priority 2 (no cooldown, fixed tap). Taps over 10 s: A BBBB A BBBB A BBBB A BBB. Every tap at the
+match landed on (448, 1160), the exact centre of the pattern: the page sits 128 px below the top of the screen, so the
+pattern is at screen y 1128. Priority 1 fired first, never twice within 2 s, and the lower priority filled every
+cooldown.
+
+AND, OR and NOT across kinds, taps per event over 14 s: D 2, E 4, F 0, G 0, H 3, I 0, nothing elsewhere.
+D = AND of image, colour present and counter < 2: exactly twice. E = OR of an absent colour and a present image: fires.
+F = OR of an absent colour and an absent image: never. G = AND of a present image and an absent colour: never.
+H = AND of an image and a negated absent colour: fires. I = AND of an image and a negated present colour: never.
+
+Timer since an event last fired: a base event capped by a counter at three fires, then a second event whose condition is
+"3 s or more since the base event last fired" capped at one. Taps: A A A B, the B 3.1 s after the third A.
+
+First attempts and mistakes: the first run (49748133245) showed the right rhythm but 5 failures, all because I expected
+the tap at (448, 1032); the page's 128 px offset puts the match at y=1160, which the engine hit exactly. The page now
+reports its own offset and the test uses it.
+
+Not covered: image matching at other scales and densities on a real device, a moving target, several images in one
+event beyond t1 and t2, and all of this on a phone.
