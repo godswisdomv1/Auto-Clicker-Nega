@@ -213,7 +213,8 @@ class DebugControlReceiver : BroadcastReceiver() {
         name: String,
     ) {
         CoroutineScope(Dispatchers.Default).launch {
-            val summary = graph.scripts.scripts.first().firstOrNull { it.name == name }
+            val summaries = graph.scripts.scripts.first()
+            val summary = summaries.firstOrNull { it.name == name }
             val script = summary?.let { (graph.scripts.get(it.id) as? Outcome.Success)?.value }
             if (script == null) {
                 say("run: no saved script named $name")
