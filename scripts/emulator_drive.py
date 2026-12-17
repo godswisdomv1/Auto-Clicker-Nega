@@ -1783,13 +1783,20 @@ def set_look(dark, scale):
     time.sleep(4)
 
 
+def on_home():
+    """Home is the screen with the Quick scenario row and no Back button; the wizard has the same words as a title."""
+    nodes = dump()
+    return bool(find("Quick scenario", nodes=nodes)) and not find("Back", nodes=nodes) \
+        and not find("Choose a .json or .nega file", nodes=nodes)
+
+
 def go_home():
-    for _ in range(6):
-        if find("Quick scenario"):
+    for _ in range(7):
+        if on_home():
             return True
         adb("shell", "input", "keyevent", "KEYCODE_BACK")
         time.sleep(1.2)
-    return bool(find("Quick scenario"))
+    return on_home()
 
 
 def look_check(label, dark):
@@ -1818,7 +1825,7 @@ def look_check(label, dark):
     sideways, faint = [], []
     for n in dump():
         text = (n.get("text") or "").strip()
-        if not text:
+        if not text or re.fullmatch(r"\d{1,2}:\d{2}", text):
             continue
         left, top, right, bottom = n["box"]
         if left < -2 or right > width + 2:
