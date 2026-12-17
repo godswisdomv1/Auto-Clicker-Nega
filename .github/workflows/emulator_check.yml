@@ -19,6 +19,10 @@ on:
         description: "Stop after the editor walkthrough"
         type: boolean
         default: false
+      look_only:
+        description: "Onboard, then dark mode, large font, rotation and process death"
+        type: boolean
+        default: false
       items_only:
         description: "Onboard, then run only the editor items test"
         type: boolean
@@ -54,6 +58,9 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      - name: Install the image library for the screenshot checks
+        run: python3 -m pip install --break-system-packages pillow
+
       - name: Drive the app on an emulator
         env:
           EMU_EDITOR_ONLY: ${{ inputs.editor_only && '1' || '0' }}
@@ -62,6 +69,7 @@ jobs:
           EMU_RUN_ONLY: ${{ inputs.run_only && '1' || '0' }}
           EMU_PICKER_ONLY: ${{ inputs.picker_only && '1' || '0' }}
           EMU_ITEMS_ONLY: ${{ inputs.items_only && '1' || '0' }}
+          EMU_LOOK_ONLY: ${{ inputs.look_only && '1' || '0' }}
         uses: reactivecircus/android-emulator-runner@v2.38.0
         with:
           api-level: 34

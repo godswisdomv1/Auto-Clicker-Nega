@@ -49,6 +49,7 @@ def shot(name):
     data = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True, timeout=60).stdout
     with open(path, "wb") as handle:
         handle.write(data)
+    return path
 
 
 def dump():
@@ -1776,6 +1777,161 @@ def editor_items_test():
     step("items: back", lambda: tap("Back"))
 
 
+def set_look(dark, scale):
+    adb("shell", "cmd", "uimode", "night", "yes" if dark else "no")
+    adb("shell", "settings", "put", "system", "font_scale", str(scale))
+    time.sleep(4)
+
+
+def go_home():
+    for _ in range(6):
+        if find("Quick scenario"):
+            return True
+        adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        time.sleep(1.2)
+    return bool(find("Quick scenario"))
+
+
+def look_check(label, dark):
+    """Screenshot plus automatic checks: nothing sticks out sideways, text keeps a readable contrast against what is
+    drawn behind it, and a dark look really is dark."""
+    path = shot(label)
+    try:
+        from PIL import Image
+    except ImportError:
+        verify(f"look: {label}: the image library is available", False, "Pillow is missing")
+        return
+    img = Image.open(path).convert("RGB")
+    width, height = img.size
+    px = img.load()
+
+    def luminance(rgb):
+        def lin(c):
+            c /= 255
+            return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+        return 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2])
+
+    sample = [luminance(px[x, y]) for x in range(0, width, 40) for y in range(200, height - 200, 40)]
+    mean = sum(sample) / len(sample)
+    if dark:
+        verify(f"look: {label}: the screen is dark", mean < 0.25, round(mean, 3))
+    sideways, faint = [], []
+    for n in dump():
+        text = (n.get("text") or "").strip()
+        if not text:
+            continue
+        left, top, right, bottom = n["box"]
+        if left < -2 or right > width + 2:
+            sideways.append((text[:30], left, right))
+        if right - left < 24 or bottom - top < 24 or top < 0 or bottom > height or left < 0 or right > width:
+            continue
+        values = sorted(luminance(px[x, y]) for x in range(left, right, 3) for y in range(top, bottom, 3))
+        low, high = values[len(values) // 20], values[-len(values) // 20 - 1]
+        ratio = (max(low, high) + 0.05) / (min(low, high) + 0.05)
+        if ratio < 3.0:
+            faint.append((text[:30], round(ratio, 2)))
+    verify(f"look: {label}: no text sticks out sideways", not sideways, sideways[:5])
+    verify(f"look: {label}: every text keeps a contrast of at least 3", not faint, faint[:6])
+
+
+def look_tour(tag, dark):
+    """The built screens, one after another, each checked."""
+    go_home()
+    look_check(f"{tag}_home", dark)
+    scroll_down()
+    look_check(f"{tag}_home_bottom", dark)
+    tap("Import a script", scroll=True)
+    time.sleep(1.5)
+    look_check(f"{tag}_import_sheet", dark)
+    go_home()
+    tap("Quick scenario")
+    time.sleep(1.5)
+    look_check(f"{tag}_wizard", dark)
+    go_home()
+    tap("Look simple", scroll=True)
+    time.sleep(2)
+    look_check(f"{tag}_simple_editor", dark)
+    tap("Tap at", contains=True, scroll=True)
+    time.sleep(1.5)
+    look_check(f"{tag}_step_sheet", dark)
+    go_home()
+    tap("Look smart", scroll=True)
+    time.sleep(2)
+    look_check(f"{tag}_smart_editor", dark)
+    tap("e1", scroll=True)
+    time.sleep(1.5)
+    look_check(f"{tag}_event_sheet", dark)
+    tap("Image", contains=True, last=True)
+    time.sleep(1.5)
+    look_check(f"{tag}_image_form", dark)
+    scroll_down()
+    look_check(f"{tag}_image_form_bottom", dark)
+    go_home()
+    tap("Detection lab", scroll=True)
+    time.sleep(2)
+    look_check(f"{tag}_lab", dark)
+    go_home()
+
+
+def current_pid():
+    return adb("shell", "pidof", PKG).strip()
+
+
+def look_test():
+    """Dark mode and 200% font over every built screen, then rotation and process death in the editor."""
+    simple = {"schema": 1, "name": "Look simple", "mode": "simple", "screen": {"w": 1080, "h": 2400, "density": 420},
+              "run": {"loops": 1, "globalTimerMs": 0, "startDelayMs": 0, "countdownSec": 3},
+              "steps": [{"type": "tap", "x": 540, "y": 1200, "holdMs": 40, "intervalMs": 100, "jitterPx": 0},
+                        {"type": "wait", "ms": 1000},
+                        {"type": "swipe", "from": [100, 200], "to": [300, 400], "durationMs": 400, "intervalMs": 500}]}
+    smart = json.load(open(FIXTURE))
+    smart["name"] = "Look smart"
+    verify("look: scripts imported", import_bytes(json.dumps(simple).encode()).startswith("ok") and import_bytes(json.dumps(smart).encode()).startswith("ok"), "import failed")
+    step("look: home", lambda: wait_for("Quick scenario"))
+    for tag, dark, scale in (("dark", True, 1.0), ("large", False, 2.0), ("darklarge", True, 2.0)):
+        set_look(dark, scale)
+        look_tour(tag, dark)
+    set_look(False, 1.0)
+    adb("shell", "cmd", "uimode", "night", "auto")
+
+    # Rotation: a typed name and an open sheet must survive turning the phone.
+    go_home()
+    tap("Look simple", scroll=True)
+    step("rotate: editor", lambda: wait_for("Search rate"))
+    step("rotate: type a name", lambda: type_field("Name", "Rot test"))
+    adb("shell", "settings", "put", "system", "accelerometer_rotation", "0")
+    adb("shell", "settings", "put", "system", "user_rotation", "1")
+    time.sleep(4)
+    look_check("rotate_landscape_editor", False)
+    verify("rotate: the typed name survives turning to landscape", find("Rot test") is not None, "name lost")
+    tap("Tap at", contains=True, scroll=True)
+    time.sleep(1.5)
+    look_check("rotate_landscape_sheet", False)
+    adb("shell", "settings", "put", "system", "user_rotation", "0")
+    time.sleep(4)
+    shot("rotate_back_to_portrait")
+    verify("rotate: the open step sheet survives turning back", find("Interval (ms)") is not None or find("X") is not None, "sheet lost")
+    verify("rotate: the typed name is still there in portrait", find("Rot test") is not None, "name lost")
+    adb("shell", "settings", "put", "system", "accelerometer_rotation", "1")
+
+    # Process death: unsaved typing, app sent away and killed, then brought back.
+    go_home()
+    tap("Look simple", scroll=True)
+    step("death: editor", lambda: wait_for("Search rate"))
+    step("death: type a name", lambda: type_field("Name", "Proc test"))
+    before = current_pid()
+    adb("shell", "input", "keyevent", "KEYCODE_HOME")
+    time.sleep(2)
+    adb("shell", "am", "kill", PKG)
+    time.sleep(2)
+    verify("death: the process really died", current_pid() != before and not current_pid(), (before, current_pid()))
+    adb("shell", "am", "start", "-n", f"{PKG}/com.zdmgold.autoclickernega.MainActivity")
+    time.sleep(5)
+    shot("death_after_restore")
+    verify("death: the editor is back on screen", find("Search rate") is not None, "not on the editor")
+    verify("death: the unsaved name was restored", find("Proc test") is not None, "name lost")
+
+
 def forms_stage_one():
     """One event built entirely through the editor forms: three condition kinds, OR, the 3-condition limit, and four
     action kinds, saved and read back."""
@@ -1987,6 +2143,9 @@ def main():
         return
     if os.environ.get("EMU_ITEMS_ONLY") == "1":
         editor_items_test()
+        return
+    if os.environ.get("EMU_LOOK_ONLY") == "1":
+        look_test()
         return
     # The Simple editor: a new script with a tap and a wait, saved, then found on Home.
     step("new script row", lambda: tap("New script"))
