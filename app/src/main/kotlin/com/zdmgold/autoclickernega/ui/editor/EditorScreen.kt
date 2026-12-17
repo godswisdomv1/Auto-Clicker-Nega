@@ -12,7 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -53,10 +53,10 @@ fun EditorScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state.finished) { if (state.finished) onClose() }
     BackHandler { viewModel.onBack() }
-    var openStep by remember { mutableStateOf<Int?>(null) }
-    var choosingKind by remember { mutableStateOf(false) }
-    var pickingWait by remember { mutableStateOf(false) }
-    var smartSheet by remember { mutableStateOf<SmartSheet>(SmartSheet.None) }
+    var openStep by rememberSaveable { mutableStateOf<Int?>(null) }
+    var choosingKind by rememberSaveable { mutableStateOf(false) }
+    var pickingWait by rememberSaveable { mutableStateOf(false) }
+    var smartSheet by rememberSaveable(stateSaver = SmartSheetSaver) { mutableStateOf<SmartSheet>(SmartSheet.None) }
     val script = state.script
     val smart = script?.body is ScriptBody.Smart
     val newEventName =

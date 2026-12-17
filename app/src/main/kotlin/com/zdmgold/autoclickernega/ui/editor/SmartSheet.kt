@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
@@ -59,6 +60,37 @@ sealed interface SmartSheet {
 
     data object Images : SmartSheet
 }
+
+/** Keeps the open Smart sheet across a rotation or a process restart, as plain values the system can store. */
+val SmartSheetSaver: Saver<SmartSheet, List<Any>> =
+    Saver(
+        save = { sheet ->
+            when (sheet) {
+                SmartSheet.None -> listOf("none")
+                is SmartSheet.Event -> listOf("event", sheet.id)
+                is SmartSheet.Cond -> listOf("cond", sheet.eventId, sheet.index)
+                is SmartSheet.Act -> listOf("act", sheet.eventId, sheet.index)
+                is SmartSheet.PickCond -> listOf("pickCond", sheet.eventId)
+                is SmartSheet.PickAct -> listOf("pickAct", sheet.eventId)
+                is SmartSheet.Language -> listOf("language", sheet.back.eventId, sheet.back.index)
+                SmartSheet.Counters -> listOf("counters")
+                SmartSheet.Images -> listOf("images")
+            }
+        },
+        restore = { saved ->
+            when (saved.firstOrNull()) {
+                "event" -> SmartSheet.Event(saved[1] as String)
+                "cond" -> SmartSheet.Cond(saved[1] as String, saved[2] as Int)
+                "act" -> SmartSheet.Act(saved[1] as String, saved[2] as Int)
+                "pickCond" -> SmartSheet.PickCond(saved[1] as String)
+                "pickAct" -> SmartSheet.PickAct(saved[1] as String)
+                "language" -> SmartSheet.Language(SmartSheet.Cond(saved[1] as String, saved[2] as Int))
+                "counters" -> SmartSheet.Counters
+                "images" -> SmartSheet.Images
+                else -> SmartSheet.None
+            }
+        },
+    )
 
 private const val QUARTER_TURN = 90f
 
