@@ -1,0 +1,131 @@
+14 / Physical size: 1080x2400
+Performing Streamed Install
+Success
+PASS  welcome shows
+PASS  continue
+PASS  disclosure shows
+PASS  agree
+PASS  enable step shows
+PASS  later
+PASS  home shows
+PASS  verify look: scripts imported
+PASS  look: home
+PASS  verify look: dark_home: the screen is dark
+PASS  verify look: dark_home: no text sticks out sideways
+PASS  verify look: dark_home: every text keeps a contrast of at least 3
+PASS  verify look: dark_home_bottom: the screen is dark
+PASS  verify look: dark_home_bottom: no text sticks out sideways
+PASS  verify look: dark_home_bottom: every text keeps a contrast of at least 3
+PASS  verify look: dark_import_sheet: the screen is dark
+PASS  verify look: dark_import_sheet: no text sticks out sideways
+PASS  verify look: dark_import_sheet: every text keeps a contrast of at least 3
+PASS  verify look: dark_wizard: the screen is dark
+PASS  verify look: dark_wizard: no text sticks out sideways
+PASS  verify look: dark_wizard: every text keeps a contrast of at least 3
+PASS  verify look: dark_simple_editor: the screen is dark
+PASS  verify look: dark_simple_editor: no text sticks out sideways
+FAIL  verify look: dark_simple_editor: every text keeps a contrast of at least 3
+   [('3:11', 2.45)]
+PASS  verify look: dark_step_sheet: the screen is dark
+PASS  verify look: dark_step_sheet: no text sticks out sideways
+FAIL  verify look: dark_step_sheet: every text keeps a contrast of at least 3
+   [('3:12', 2.45)]
+PASS  verify look: dark_smart_editor: the screen is dark
+PASS  verify look: dark_smart_editor: no text sticks out sideways
+FAIL  verify look: dark_smart_editor: every text keeps a contrast of at least 3
+   [('3:12', 2.45)]
+PASS  verify look: dark_event_sheet: the screen is dark
+PASS  verify look: dark_event_sheet: no text sticks out sideways
+PASS  verify look: dark_event_sheet: every text keeps a contrast of at least 3
+PASS  verify look: dark_image_form: the screen is dark
+PASS  verify look: dark_image_form: no text sticks out sideways
+FAIL  verify look: dark_image_form: every text keeps a contrast of at least 3
+   [('3:14', 2.45)]
+PASS  verify look: dark_image_form_bottom: the screen is dark
+PASS  verify look: dark_image_form_bottom: no text sticks out sideways
+FAIL  verify look: dark_image_form_bottom: every text keeps a contrast of at least 3
+   [('3:14', 2.45)]
+PASS  verify look: dark_lab: the screen is dark
+PASS  verify look: dark_lab: no text sticks out sideways
+FAIL  verify look: dark_lab: every text keeps a contrast of at least 3
+   [('3:14', 2.45)]
+PASS  verify look: large_home: no text sticks out sideways
+PASS  verify look: large_home: every text keeps a contrast of at least 3
+PASS  verify look: large_home_bottom: no text sticks out sideways
+PASS  verify look: large_home_bottom: every text keeps a contrast of at least 3
+PASS  verify look: large_import_sheet: no text sticks out sideways
+PASS  verify look: large_import_sheet: every text keeps a contrast of at least 3
+PASS  verify look: large_wizard: no text sticks out sideways
+PASS  verify look: large_wizard: every text keeps a contrast of at least 3
+PASS  verify look: large_simple_editor: no text sticks out sideways
+PASS  verify look: large_simple_editor: every text keeps a contrast of at least 3
+PASS  verify look: large_step_sheet: no text sticks out sideways
+PASS  verify look: large_step_sheet: every text keeps a contrast of at least 3
+PASS  verify look: large_smart_editor: no text sticks out sideways
+PASS  verify look: large_smart_editor: every text keeps a contrast of at least 3
+PASS  verify look: large_event_sheet: no text sticks out sideways
+PASS  verify look: large_event_sheet: every text keeps a contrast of at least 3
+PASS  verify look: large_image_form: no text sticks out sideways
+PASS  verify look: large_image_form: every text keeps a contrast of at least 3
+PASS  verify look: large_image_form_bottom: no text sticks out sideways
+PASS  verify look: large_image_form_bottom: every text keeps a contrast of at least 3
+PASS  verify look: large_lab: no text sticks out sideways
+PASS  verify look: large_lab: every text keeps a contrast of at least 3
+PASS  verify look: darklarge_home: the screen is dark
+PASS  verify look: darklarge_home: no text sticks out sideways
+PASS  verify look: darklarge_home: every text keeps a contrast of at least 3
+PASS  verify look: darklarge_home_bottom: the screen is dark
+PASS  verify look: darklarge_home_bottom: no text sticks out sideways
+PASS  verify look: darklarge_home_bottom: every text keeps a contrast of at least 3
+PASS  verify look: darklarge_import_sheet: the screen is dark
+PASS  verify look: darklarge_import_sheet: no text sticks out sideways
+PASS  verify look: darklarge_import_sheet: every text keeps a contrast of at least 3
+PASS  verify look: darklarge_wizard: the screen is dark
+PASS  verify look: darklarge_wizard: no text sticks out sideways
+PASS  verify look: darklarge_wizard: every text keeps a contrast of at least 3
+PASS  verify look: darklarge_simple_editor: the screen is dark
+PASS  verify look: darklarge_simple_editor: no text sticks out sideways
+PASS  verify look: darklarge_simple_editor: every text keeps a contrast of at least 3
+PASS  verify look: darklarge_step_sheet: the screen is dark
+PASS  verify look: darklarge_step_sheet: no text sticks out sideways
+PASS  verify look: darklarge_step_sheet: every text keeps a contrast of at least 3
+PASS  verify look: darklarge_smart_editor: the screen is dark
+PASS  verify look: darklarge_smart_editor: no text sticks out sideways
+PASS  verify look: darklarge_smart_editor: every text keeps a contrast of at least 3
+PASS  verify look: darklarge_event_sheet: the screen is dark
+PASS  verify look: darklarge_event_sheet: no text sticks out sideways
+PASS  verify look: darklarge_event_sheet: every text keeps a contrast of at least 3
+PASS  verify look: darklarge_image_form: the screen is dark
+PASS  verify look: darklarge_image_form: no text sticks out sideways
+PASS  verify look: darklarge_image_form: every text keeps a contrast of at least 3
+PASS  verify look: darklarge_image_form_bottom: the screen is dark
+PASS  verify look: darklarge_image_form_bottom: no text sticks out sideways
+PASS  verify look: darklarge_image_form_bottom: every text keeps a contrast of at least 3
+PASS  verify look: darklarge_lab: the screen is dark
+PASS  verify look: darklarge_lab: no text sticks out sideways
+PASS  verify look: darklarge_lab: every text keeps a contrast of at least 3
+FAIL  rotate: editor
+   on screen: 3:25  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Back | Quick scenario | What should it do? | Tap when this appears | Pick something on screen to watch for | Tap when this text appears | Watch for words on screen | Tap every N milliseconds | Repeat a tap on one spot
+FAIL  rotate: type a name
+   on screen: 3:25  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Back | Quick scenario | What should it do? | Tap when this appears | Pick something on screen to watch for | Tap when this text appears | Watch for words on screen | Tap every N milliseconds | Repeat a tap on one spot
+PASS  verify look: rotate_landscape_editor: no text sticks out sideways
+FAIL  verify look: rotate_landscape_editor: every text keeps a contrast of at least 3
+   [('Quick scenario', 1.0)]
+FAIL  verify rotate: the typed name survives turning to landscape
+   name lost
+PASS  verify look: rotate_landscape_sheet: no text sticks out sideways
+FAIL  verify look: rotate_landscape_sheet: every text keeps a contrast of at least 3
+   [('Quick scenario', 1.0)]
+FAIL  verify rotate: the open step sheet survives turning back
+   sheet lost
+FAIL  verify rotate: the typed name is still there in portrait
+   name lost
+FAIL  death: editor
+   on screen: 3:27  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Back | Quick scenario | What should it do? | Tap when this appears | Pick something on screen to watch for | Tap when this text appears | Watch for words on screen | Tap every N milliseconds | Repeat a tap on one spot
+FAIL  death: type a name
+   on screen: 3:27  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Back | Quick scenario | What should it do? | Tap when this appears | Pick something on screen to watch for | Tap when this text appears | Watch for words on screen | Tap every N milliseconds | Repeat a tap on one spot
+PASS  verify death: the process really died
+FAIL  verify death: the editor is back on screen
+   not on the editor
+FAIL  verify death: the unsaved name was restored
+   name lost
