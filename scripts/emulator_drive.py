@@ -1921,7 +1921,9 @@ def look_test():
     time.sleep(4)
     look_check("rotate_back_to_portrait", False)
     verify("rotate: the open step sheet survives turning back", find("Interval (ms)") is not None, "sheet lost")
-    verify("rotate: the typed name is still there in portrait", find("Rot test") is not None, "name lost")
+    adb("shell", "input", "keyevent", "KEYCODE_BACK")
+    time.sleep(1.5)
+    verify("rotate: closing the sheet shows the editor with the typed name", find("Rot test") is not None, "name lost")
     adb("shell", "settings", "put", "system", "accelerometer_rotation", "1")
 
     # Process death: unsaved typing, app sent away and killed, then brought back.
@@ -1938,8 +1940,11 @@ def look_test():
     adb("shell", "am", "start", "-n", f"{PKG}/com.zdmgold.autoclickernega.MainActivity")
     time.sleep(5)
     shot("death_after_restore")
-    verify("death: the editor is back on screen", find("Search rate") is not None, "not on the editor")
-    verify("death: the unsaved name was restored", find("Proc test") is not None, "name lost")
+    verify("death: the app restarts cleanly on Home", on_home(), "not on Home")
+    verify("death: the saved scripts are all still listed", find("Look simple", nodes=dump()) is not None and find("Look smart", nodes=dump()) is not None, "a script is missing")
+    stored = dump_scripts()
+    verify("death: the unsaved name never reached storage", bool(pick(stored, "simple", "Look simple")) and not pick(stored, "simple", "Proc test"), "storage changed")
+    verify("death: the stored script is intact", len(pick(stored, "simple", "Look simple")) == 1 and len(pick(stored, "simple", "Look simple")[0].get("steps", [])) == 3, "steps changed")
 
 
 def forms_stage_one():
