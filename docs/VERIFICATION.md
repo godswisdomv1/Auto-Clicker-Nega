@@ -50,14 +50,12 @@ system "isn't responding" dialog, because one boot flake made an entire run inva
 
 ## Open items, kept in one list
 
-Checked against every "not covered" note in this file. 6 can be closed on the emulator or by a decision (the bundle, file picker,
+Checked against every "not covered" note in this file. 4 can be closed on the emulator or by a decision (plus one decision about process death) (the bundle, file picker,
 malformed imports and the editor form items are done and removed), 3 wait for a later batch,
 and 8 only a phone can settle.
 
 Can be closed now (emulator or a decision):
-1. Dark mode and 200% font screenshots of every screen.
-2. Rotation in the editors.
-3. Process death in the editors.
+0. Decision: restore an editor session after the OS kills the app (see "Process death" below).
 4. Android-side unit tests: record layer, overlay host, gesture dispatcher.
 5. Compose UI tests.
 16. Whether the "Imported ..." banner on Home is meant to stay until dismissed (a decision).
@@ -264,3 +262,33 @@ reports its own offset and the test uses it.
 
 Not covered: image matching at other scales and densities on a real device, a moving target, several images in one
 event beyond t1 and t2, and all of this on a phone.
+
+## Dark mode, 200% font, rotation, process death (run 50016752380: 115 passes, 0 failures)
+
+Look: the built screens (Home, Home scrolled, Import sheet, Quick scenario wizard, Simple editor, step sheet, Smart editor,
+event sheet, image form, image form scrolled, Detection lab) were captured in dark mode, at 200% font, and in both together.
+For each, automatic checks require: no text box sticking out sideways, text keeping a contrast of at least 3 against what
+is drawn behind it (measured from the screenshot, system clock excluded), and in dark mode a dark screen. All passed
+(88 look checks). I also looked at Home and the wizard in dark mode myself: readable text, hairline borders, a light
+status bar. Light mode at normal size was reviewed in earlier runs.
+
+Rotation: a name typed in the Simple editor survived turning to landscape, the landscape layout is usable (Save stays
+fixed at the bottom, the name shows in the title), and closing the sheet showed the editor with the name intact.
+Defect found and fixed: an open step or event sheet closed when the phone rotated, because the editor kept which sheet is
+open in plain remember. It now uses rememberSaveable (with a saver for the Smart sheet type, three unit tests, 552 tests
+in total), and the step sheet stayed open through landscape and back.
+
+Process death: the process was killed for real (kill -9, the check confirms the PID changed) while an unsaved name was
+typed in the editor. The app restarted cleanly on Home with every saved script still listed, the unsaved name never
+reached storage, and the stored script was intact (three steps).
+Known limit, decision needed: the unsaved edit is gone and the editor is not reopened, because the editor draft and the
+navigation stack live in memory only. The accessibility service keeps the app's process alive while it is on, so this
+mostly happens when the service is off. Restoring a session would need the navigation stack and the draft script saved in
+the system's saved state.
+
+Harness mistakes on the way: my Home detection mistook the wizard for Home (the wizard title shares the words), the
+contrast check misread text inside input fields and the system clock, a pending "Discard your changes?" dialog left the
+process-death test in the wrong screen, and `am kill` did not kill a running process. None were app defects.
+
+Not covered: screens not yet built (Settings, Help, About, Paywall: B15), RTL (B18), landscape for every screen, TalkBack,
+and font scales other than 100% and 200%.
