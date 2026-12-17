@@ -16,7 +16,6 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
 import com.zdmgold.autoclickernega.R
-import com.zdmgold.autoclickernega.core.model.Point
 import com.zdmgold.autoclickernega.core.model.Rect
 import com.zdmgold.autoclickernega.ui.theme.Tokens
 
@@ -149,14 +148,11 @@ private class CropView(
 ) : View(context) {
     var onSelectionChanged: () -> Unit = {}
 
-    /** The chosen area, or null while there is none or it is too small to be a target. */
-    val selection: Rect?
-        get() = rect?.takeIf { it.width >= minSide && it.height >= minSide }
+    private val crop = CropSelection(theme.dp(MIN_SIDE_DP), theme.dpf(HIT_DP))
 
-    private var rect: Rect? = null
-    private var drag: Drag? = null
-    private val minSide = theme.dp(MIN_SIDE_DP)
-    private val hit = theme.dpf(HIT_DP)
+    /** The chosen area, or null while there is none or it is too small to be a target. */
+    val selection: Rect? get() = crop.selection
+
     private val dim = Paint().apply { color = theme.scrim }
     private val line =
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -166,17 +162,10 @@ private class CropView(
         }
     private val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = theme.accent }
 
-    private class Drag(
-        val kind: Int,
-        val startX: Float,
-        val startY: Float,
-        val origin: Rect?,
-    )
-
     override fun onDraw(canvas: Canvas) {
         val w = width.toFloat()
         val h = height.toFloat()
-        val r = rect
+        val r = crop.rect
         if (r == null) {
             canvas.drawRect(0f, 0f, w, h, dim)
             return
@@ -186,101 +175,40 @@ private class CropView(
         canvas.drawRect(0f, r.t.toFloat(), r.l.toFloat(), r.b.toFloat(), dim)
         canvas.drawRect(r.r.toFloat(), r.t.toFloat(), w, r.b.toFloat(), dim)
         canvas.drawRect(r.l.toFloat(), r.t.toFloat(), r.r.toFloat(), r.b.toFloat(), line)
-        for (p in corners(r)) canvas.drawCircle(p.x.toFloat(), p.y.toFloat(), theme.dpf(DOT_DP), dot)
+        for (p in CropSelection.corners(r)) canvas.drawCircle(p.x.toFloat(), p.y.toFloat(), theme.dpf(DOT_DP), dot)
     }
 
-    private fun corners(r: Rect) = listOf(Point(r.l, r.t), Point(r.r, r.t), Point(r.r, r.b), Point(r.l, r.b))
-
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        val x = event.x
-        val y = event.y
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                drag = begin(x, y)
+                crop.down(event.x, event.y)
             }
 
             MotionEvent.ACTION_MOVE -> {
-                drag?.let { move(it, x, y) }
+                moved(event)
             }
 
             MotionEvent.ACTION_UP -> {
                 // The finger may travel a little after the last move event, so the lift position counts too.
-                drag?.let { move(it, x, y) }
-                drag = null
+                moved(event)
+                crop.finish()
             }
 
             MotionEvent.ACTION_CANCEL -> {
-                drag = null
+                crop.finish()
             }
         }
         return true
     }
 
-    private fun begin(
-        x: Float,
-        y: Float,
-    ): Drag {
-        val r = rect ?: return Drag(NEW, x, y, null)
-        val corner = corners(r).indexOfFirst { kotlin.math.hypot((it.x - x).toDouble(), (it.y - y).toDouble()) <= hit }
-        return when {
-            corner >= 0 -> Drag(corner, x, y, r)
-            x >= r.l && x <= r.r && y >= r.t && y <= r.b -> Drag(MOVE, x, y, r)
-            else -> Drag(NEW, x, y, null)
+    private fun moved(event: MotionEvent) {
+        if (crop.move(event.x, event.y, width, height)) {
+            invalidate()
+            onSelectionChanged()
         }
     }
 
-    private fun move(
-        d: Drag,
-        x: Float,
-        y: Float,
-    ) {
-        val cx = x.coerceIn(0f, width.toFloat()).toInt()
-        val cy = y.coerceIn(0f, height.toFloat()).toInt()
-        val origin = d.origin
-        rect =
-            when {
-                d.kind == NEW -> {
-                    normalized(d.startX.toInt(), d.startY.toInt(), cx, cy)
-                }
-
-                d.kind == MOVE && origin != null -> {
-                    shifted(origin, (x - d.startX).toInt(), (y - d.startY).toInt())
-                }
-
-                origin != null -> {
-                    val opposite = corners(origin)[(d.kind + 2) % CORNER_COUNT]
-                    normalized(opposite.x, opposite.y, cx, cy)
-                }
-
-                else -> {
-                    rect
-                }
-            }
-        invalidate()
-        onSelectionChanged()
-    }
-
-    private fun normalized(
-        ax: Int,
-        ay: Int,
-        bx: Int,
-        by: Int,
-    ) = Rect(minOf(ax, bx), minOf(ay, by), maxOf(ax, bx), maxOf(ay, by))
-
-    private fun shifted(
-        r: Rect,
-        dx: Int,
-        dy: Int,
-    ): Rect {
-        val nx = dx.coerceIn(-r.l, width - r.r)
-        val ny = dy.coerceIn(-r.t, height - r.b)
-        return Rect(r.l + nx, r.t + ny, r.r + nx, r.b + ny)
-    }
-
     private companion object {
-        const val NEW = -1
-        const val MOVE = -2
-        const val CORNER_COUNT = 4
         const val MIN_SIDE_DP = 24
         const val HIT_DP = 36f
         const val LINE_DP = 2f
