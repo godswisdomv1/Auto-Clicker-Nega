@@ -29,15 +29,15 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 > Task :app:generateDebugUnitTestLintModel
 > Task :app:lintAnalyzeDebug FROM-CACHE
 > Task :app:lintAnalyzeDebugAndroidTest FROM-CACHE
-> Task :app:lintAnalyzeDebugUnitTest
+> Task :app:lintAnalyzeDebugUnitTest FROM-CACHE
 
 > Task :app:lintReportDebug
 Wrote HTML report to file:///home/runner/work/Auto-Clicker-Nega/Auto-Clicker-Nega/app/build/reports/lint-results-debug.html
 Wrote SARIF report to file:///home/runner/work/Auto-Clicker-Nega/Auto-Clicker-Nega/app/build/reports/lint-results-debug.sarif
 
 > Task :app:lintDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/lint-1797244171514.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/lint-1797476885468.json
 
-BUILD SUCCESSFUL in 34s
-28 actionable tasks: 11 executed, 17 from cache
+BUILD SUCCESSFUL in 15s
+28 actionable tasks: 10 executed, 18 from cache
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.1/userguide/configuration_cache_enabling.html
