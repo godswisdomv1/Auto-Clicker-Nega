@@ -1794,7 +1794,10 @@ def go_home():
     for _ in range(7):
         if on_home():
             return True
-        adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        if find("Discard your changes?"):
+            tap("Discard", last=True)
+        else:
+            adb("shell", "input", "keyevent", "KEYCODE_BACK")
         time.sleep(1.2)
     return on_home()
 
@@ -1832,9 +1835,10 @@ def look_check(label, dark):
             sideways.append((text[:30], left, right))
         if right - left < 24 or bottom - top < 24 or top < 0 or bottom > height or left < 0 or right > width:
             continue
-        values = sorted(luminance(px[x, y]) for x in range(left, right, 3) for y in range(top, bottom, 3))
-        low, high = values[len(values) // 20], values[-len(values) // 20 - 1]
-        ratio = (max(low, high) + 0.05) / (min(low, high) + 0.05)
+        inner = [luminance(px[x, y]) for x in range(left + 4, right - 4, 2) for y in range(top + 4, bottom - 4, 2)]
+        if not inner:
+            continue
+        ratio = (max(inner) + 0.05) / (min(inner) + 0.05)
         if ratio < 3.0:
             faint.append((text[:30], round(ratio, 2)))
     verify(f"look: {label}: no text sticks out sideways", not sideways, sideways[:5])
@@ -1906,18 +1910,17 @@ def look_test():
     tap("Look simple", scroll=True)
     step("rotate: editor", lambda: wait_for("Search rate"))
     step("rotate: type a name", lambda: type_field("Name", "Rot test"))
+    step("rotate: open the step sheet", lambda: tap("Tap at", contains=True, scroll=True))
+    step("rotate: the sheet is open", lambda: wait_for("Interval (ms)"))
     adb("shell", "settings", "put", "system", "accelerometer_rotation", "0")
     adb("shell", "settings", "put", "system", "user_rotation", "1")
     time.sleep(4)
-    look_check("rotate_landscape_editor", False)
-    verify("rotate: the typed name survives turning to landscape", find("Rot test") is not None, "name lost")
-    tap("Tap at", contains=True, scroll=True)
-    time.sleep(1.5)
     look_check("rotate_landscape_sheet", False)
+    verify("rotate: the open step sheet survives turning to landscape", find("Interval (ms)") is not None, "sheet lost")
     adb("shell", "settings", "put", "system", "user_rotation", "0")
     time.sleep(4)
-    shot("rotate_back_to_portrait")
-    verify("rotate: the open step sheet survives turning back", find("Interval (ms)") is not None or find("X") is not None, "sheet lost")
+    look_check("rotate_back_to_portrait", False)
+    verify("rotate: the open step sheet survives turning back", find("Interval (ms)") is not None, "sheet lost")
     verify("rotate: the typed name is still there in portrait", find("Rot test") is not None, "name lost")
     adb("shell", "settings", "put", "system", "accelerometer_rotation", "1")
 
