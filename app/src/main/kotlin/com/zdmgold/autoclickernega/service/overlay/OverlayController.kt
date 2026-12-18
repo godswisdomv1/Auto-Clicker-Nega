@@ -177,7 +177,12 @@ class OverlayController(
         val p = params ?: return
         val bounds = metrics.bounds()
         val moved =
-            OverlayGeometry.draggedPanel(p.x, p.y, dx, dy, bounds.width(), bounds.height(), view.width, view.height)
+            OverlayGeometry.draggedPanel(
+                Point(p.x, p.y),
+                Point(dx, dy),
+                Size(bounds.width(), bounds.height()),
+                Size(view.width, view.height),
+            )
         p.x = moved.x
         p.y = moved.y
         try {

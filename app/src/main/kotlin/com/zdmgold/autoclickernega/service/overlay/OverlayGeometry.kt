@@ -3,6 +3,12 @@ package com.zdmgold.autoclickernega.service.overlay
 import com.zdmgold.autoclickernega.core.model.Point
 import com.zdmgold.autoclickernega.core.model.Rect
 
+/** A width and a height in pixels. */
+data class Size(
+    val width: Int,
+    val height: Int,
+)
+
 /** The sums behind the overlay's placement, kept apart from the windows so they can be tested without a phone. */
 object OverlayGeometry {
     private const val STAGGER_PX = 40
@@ -41,19 +47,15 @@ object OverlayGeometry {
         screenHeight: Int,
     ): Int = minOf(screenWidth, screenHeight) / MARKER_SPAN_DIVISOR
 
-    /** The panel's new top left after a drag of ([dx], [dy]): it can be pushed against an edge but never off screen. */
+    /** The panel's new top left after dragging it by [drag]: it can be pushed against an edge but never off screen. */
     fun draggedPanel(
-        x: Int,
-        y: Int,
-        dx: Int,
-        dy: Int,
-        screenWidth: Int,
-        screenHeight: Int,
-        panelWidth: Int,
-        panelHeight: Int,
+        topLeft: Point,
+        drag: Point,
+        screen: Size,
+        panel: Size,
     ): Point =
         Point(
-            (x + dx).coerceIn(0, maxOf(screenWidth - panelWidth, 0)),
-            (y + dy).coerceIn(0, maxOf(screenHeight - panelHeight, 0)),
+            (topLeft.x + drag.x).coerceIn(0, maxOf(screen.width - panel.width, 0)),
+            (topLeft.y + drag.y).coerceIn(0, maxOf(screen.height - panel.height, 0)),
         )
 }

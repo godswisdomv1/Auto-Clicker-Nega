@@ -10,6 +10,13 @@ class OverlayGeometryTest {
     private val w = 1080
     private val h = 2400
 
+    private fun dragged(
+        x: Int,
+        y: Int,
+        dx: Int,
+        dy: Int,
+    ) = OverlayGeometry.draggedPanel(Point(x, y), Point(dx, dy), Size(w, h), Size(300, 200))
+
     @Test
     fun aCropInsideThePictureIsKeptAsChosen() {
         assertEquals(Rect(100, 200, 300, 500), OverlayGeometry.cropArea(Rect(100, 200, 300, 500), w, h))
@@ -65,19 +72,20 @@ class OverlayGeometryTest {
 
     @Test
     fun theDraggedPanelMovesByTheDrag() {
-        assertEquals(Point(150, 0), OverlayGeometry.draggedPanel(100, 100, 50, -300, w, h, 300, 200))
-        assertEquals(Point(130, 140), OverlayGeometry.draggedPanel(100, 100, 30, 40, w, h, 300, 200))
+        assertEquals(Point(150, 0), dragged(100, 100, 50, -300))
+        assertEquals(Point(130, 140), dragged(100, 100, 30, 40))
     }
 
     @Test
     fun theDraggedPanelStopsAtEveryEdge() {
-        assertEquals(Point(780, 100), OverlayGeometry.draggedPanel(900, 100, 500, 0, w, h, 300, 200))
-        assertEquals(Point(100, 2200), OverlayGeometry.draggedPanel(100, 2300, 0, 500, w, h, 300, 200))
-        assertEquals(Point(0, 0), OverlayGeometry.draggedPanel(10, 10, -100, -100, w, h, 300, 200))
+        assertEquals(Point(780, 100), dragged(900, 100, 500, 0))
+        assertEquals(Point(100, 2200), dragged(100, 2300, 0, 500))
+        assertEquals(Point(0, 0), dragged(10, 10, -100, -100))
     }
 
     @Test
     fun aPanelWiderThanTheScreenStaysAtZero() {
-        assertEquals(Point(0, 0), OverlayGeometry.draggedPanel(0, 0, 200, 200, 400, 300, 500, 400))
+        val moved = OverlayGeometry.draggedPanel(Point(0, 0), Point(200, 200), Size(400, 300), Size(500, 400))
+        assertEquals(Point(0, 0), moved)
     }
 }

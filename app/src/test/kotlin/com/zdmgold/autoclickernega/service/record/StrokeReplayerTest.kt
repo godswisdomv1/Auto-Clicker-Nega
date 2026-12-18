@@ -6,6 +6,7 @@ import com.zdmgold.autoclickernega.core.model.Point
 import com.zdmgold.autoclickernega.core.model.Target
 import com.zdmgold.autoclickernega.core.port.GesturePort
 import com.zdmgold.autoclickernega.core.vision.GestureOutcome
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -16,6 +17,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class StrokeReplayerTest {
     private class Rig(
         scope: TestScope,
