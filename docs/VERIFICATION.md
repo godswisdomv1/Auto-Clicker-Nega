@@ -56,7 +56,7 @@ and 8 only a phone can settle.
 
 Can be closed now (emulator or a decision):
 0. Decision: restore an editor session after the OS kills the app (see "Process death" below).
-4. Android-side unit tests: record layer, overlay host, gesture dispatcher.
+4. Android-side unit tests: gesture dispatcher and the window handling that needs a device (see below).
 5. Compose UI tests.
 16. Whether the "Imported ..." banner on Home is meant to stay until dismissed (a decision).
 
@@ -292,3 +292,27 @@ process-death test in the wrong screen, and `am kill` did not kill a running pro
 
 Not covered: screens not yet built (Settings, Help, About, Paywall: B15), RTL (B18), landscape for every screen, TalkBack,
 and font scales other than 100% and 200%.
+
+## Android-side logic pulled out and covered on the JVM (check 50218102535: 584 tests, 0 failures)
+
+Plain Kotlin tests cannot create Android windows, so the real logic inside the Android-side classes was moved into
+small classes with no Android imports, the classes now delegate to them, and the service-on emulator job was rerun after
+each move (runs 50161968350 and 50218699890: 46 passes, 0 failures, including the crop tool, the image detect-and-tap
+run and Record mode on a device).
+
+CropSelection (15 tests): drawing a rectangle in any drag direction, the screen-edge clamp, moving without leaving the
+screen or changing size, resizing from each corner with the opposite corner held still, a corner dragged past the
+opposite one flipping the rectangle, a touch just outside a corner still counting as that corner, a touch outside
+everything starting a new rectangle, the lift position counting, and a too-small rectangle not being reported.
+
+StrokeReplayer (6 tests, virtual time): a recorded stroke is replayed once, touch is off for 150 ms before and after it,
+strokes arriving during the replay are neither recorded nor replayed, a new one is recorded once it has ended,
+cancelling stops a replay and frees the next stroke, an empty stroke changes nothing, and a full recording (500) stops
+recording and replaying.
+
+OverlayGeometry (11 tests): the crop area clamped to the captured picture (never outside it, never empty), where new
+markers land and how long a swipe marker is, and the panel drag stopping at every edge.
+
+Not covered by JVM tests: GestureDispatcher and GestureShapes build Android's GestureDescription, and the overlay
+windows, panel view and marker view draw and attach to the window manager, so they are covered only by the emulator
+runs. The Compose screens have no UI tests yet (item 5).
