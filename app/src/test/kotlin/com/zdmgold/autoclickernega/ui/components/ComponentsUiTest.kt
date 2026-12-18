@@ -5,7 +5,6 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
@@ -14,7 +13,6 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNode
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -49,7 +47,9 @@ class ComponentsUiTest {
     fun aPrimaryButtonShowsItsLabelAndReportsEachTap() {
         var taps = 0
         show { PrimaryButton("Save", { taps++ }) }
-        rule.onNodeWithText("Save").assertIsDisplayed().performClick().performClick()
+        rule.onNodeWithText("Save").assertIsDisplayed()
+        rule.onNodeWithText("Save").performClick()
+        rule.onNodeWithText("Save").performClick()
         assertEquals(2, taps)
     }
 
