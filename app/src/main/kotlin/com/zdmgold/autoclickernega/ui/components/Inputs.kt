@@ -132,7 +132,7 @@ fun Stepper(
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         StepButton(
             description = stringResource(R.string.stepper_decrease),
-            enabled = true,
+            enabled = value - step >= range.first,
             onClick = { onValueChange((value - step).coerceAtLeast(range.first)) },
         ) {
             Box(

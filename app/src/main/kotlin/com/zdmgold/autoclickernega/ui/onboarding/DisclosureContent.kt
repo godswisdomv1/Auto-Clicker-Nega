@@ -49,7 +49,7 @@ fun DisclosureContent(
             )
         }
         if (onAgree != null) {
-            PrimaryButton(stringResource(R.string.disclosure_agree), onDecline ?: onAgree, Modifier.fillMaxWidth())
+            PrimaryButton(stringResource(R.string.disclosure_agree), onAgree, Modifier.fillMaxWidth())
         }
         if (onDecline != null) {
             SecondaryButton(
