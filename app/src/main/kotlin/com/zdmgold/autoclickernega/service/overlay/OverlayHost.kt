@@ -191,21 +191,14 @@ class OverlayHost(
         bitmap: Bitmap,
         area: com.zdmgold.autoclickernega.core.model.Rect,
     ): Outcome<CropResult?> {
-        val l = area.l.coerceIn(0, bitmap.width - 1)
-        val t = area.t.coerceIn(0, bitmap.height - 1)
-        val w = (area.r - l).coerceIn(1, bitmap.width - l)
-        val h = (area.b - t).coerceIn(1, bitmap.height - t)
-        val piece = Bitmap.createBitmap(bitmap, l, t, w, h)
+        val kept = OverlayGeometry.cropArea(area, bitmap.width, bitmap.height)
+        val piece = Bitmap.createBitmap(bitmap, kept.l, kept.t, kept.width, kept.height)
         val out = ByteArrayOutputStream()
         val ok = piece.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, out)
         piece.recycle()
         return if (ok) {
             Outcome.Success(
-                CropResult(
-                    com.zdmgold.autoclickernega.core.model
-                        .Rect(l, t, l + w, t + h),
-                    out.toByteArray(),
-                ),
+                CropResult(kept, out.toByteArray()),
             )
         } else {
             Outcome.Failure(AppError.Storage("could not encode the image"))
@@ -260,10 +253,9 @@ class OverlayHost(
         val draft = drafts.draft.value ?: newDraft()
         val steps = (draft.body as? ScriptBody.Simple)?.steps ?: return
         val bounds = metrics.bounds()
-        val stagger = (markers.size % STAGGER_STEPS) * DEFAULT_STAGGER_PX
-        val center = Point(bounds.width() / 2 + stagger, bounds.height() / 2 + stagger)
-        val next =
-            markers + create(markers.size + 1, center, minOf(bounds.width(), bounds.height()) / MARKER_SPAN_DIVISOR)
+        val center = OverlayGeometry.newMarkerCenter(markers.size, bounds.width(), bounds.height())
+        val length = OverlayGeometry.markerLength(bounds.width(), bounds.height())
+        val next = markers + create(markers.size + 1, center, length)
         drafts.update { it.copy(body = ScriptBody.Simple(Markers.applyTo(steps, next))) }
     }
 
@@ -359,9 +351,6 @@ class OverlayHost(
         const val TICK_MS = 500L
         const val HIDE_SETTLE_MS = 150L
         const val PNG_QUALITY = 100
-        const val DEFAULT_STAGGER_PX = 40
-        const val STAGGER_STEPS = 5
         const val MAX_COUNTERS_SHOWN = 3
-        const val MARKER_SPAN_DIVISOR = 3
     }
 }

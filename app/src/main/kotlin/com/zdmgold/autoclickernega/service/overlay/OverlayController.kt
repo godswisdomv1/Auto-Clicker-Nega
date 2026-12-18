@@ -176,8 +176,10 @@ class OverlayController(
         val view = panel ?: return
         val p = params ?: return
         val bounds = metrics.bounds()
-        p.x = (p.x + dx).coerceIn(0, maxOf(bounds.width() - view.width, 0))
-        p.y = (p.y + dy).coerceIn(0, maxOf(bounds.height() - view.height, 0))
+        val moved =
+            OverlayGeometry.draggedPanel(p.x, p.y, dx, dy, bounds.width(), bounds.height(), view.width, view.height)
+        p.x = moved.x
+        p.y = moved.y
         try {
             windowManager.updateViewLayout(view, p)
         } catch (_: IllegalArgumentException) {
