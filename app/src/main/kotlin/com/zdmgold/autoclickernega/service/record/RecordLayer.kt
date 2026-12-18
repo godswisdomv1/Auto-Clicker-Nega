@@ -10,15 +10,10 @@ import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
-import com.zdmgold.autoclickernega.core.model.Action
 import com.zdmgold.autoclickernega.core.port.GesturePort
-import com.zdmgold.autoclickernega.core.script.RecordToSteps
 import com.zdmgold.autoclickernega.core.script.RecordedGesture
 import com.zdmgold.autoclickernega.service.overlay.OverlayTheme
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 /**
  * The record layer: a transparent full-screen window that sees every touch. A layer cannot watch a touch and also let
@@ -36,17 +31,14 @@ class RecordLayer(
     private val recorder = GestureRecorder(theme.dp(TAP_SLOP_DP))
     private var view: RecordView? = null
     private var params: WindowManager.LayoutParams? = null
-    private var replay: Job? = null
-
-    @Volatile
-    private var replaying = false
+    private val replayer = StrokeReplayer(recorder, gestures, scope, ::setTouchable, onChanged)
 
     val isRecording: Boolean get() = view != null
     val count: Int get() = recorder.count
 
     fun start(): Boolean {
         if (view != null) return true
-        val v = RecordView(service, theme, ::onStroke)
+        val v = RecordView(service, theme, replayer::onStroke)
         val p =
             WindowManager
                 .LayoutParams(
@@ -71,8 +63,7 @@ class RecordLayer(
 
     /** Ends the recording and returns what was seen. */
     fun stop(): List<RecordedGesture> {
-        replay?.cancel()
-        replay = null
+        replayer.cancel()
         view?.let {
             try {
                 windowManager.removeView(it)
@@ -83,27 +74,6 @@ class RecordLayer(
         view = null
         params = null
         return recorder.finish()
-    }
-
-    private fun onStroke(samples: List<TouchSample>) {
-        // A gesture the layer played back itself must never be recorded again.
-        if (replaying) return
-        val gesture = recorder.add(samples) ?: return
-        onChanged()
-        val action = RecordToSteps.toSteps(listOf(gesture)).firstOrNull() as? Action.Gesture ?: return
-        replaying = true
-        replay =
-            scope.launch {
-                try {
-                    setTouchable(false)
-                    delay(PASS_THROUGH_SETTLE_MS)
-                    gestures.dispatch(action)
-                    setTouchable(true)
-                    delay(PASS_THROUGH_SETTLE_MS)
-                } finally {
-                    replaying = false
-                }
-            }
     }
 
     private fun setTouchable(touchable: Boolean) {
@@ -119,7 +89,6 @@ class RecordLayer(
 
     private companion object {
         const val TAP_SLOP_DP = 12
-        const val PASS_THROUGH_SETTLE_MS = 150L
         const val TOUCHABLE_FLAGS =
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
