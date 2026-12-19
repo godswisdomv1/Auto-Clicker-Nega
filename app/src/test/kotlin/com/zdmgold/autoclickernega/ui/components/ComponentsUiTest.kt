@@ -80,6 +80,7 @@ open class ComponentsUiTest {
         val density = context.resources.displayMetrics.density
         val node = rule.onNodeWithText("Sample").fetchSemanticsNode()
         val height = node.size.height / density
+        println("FONT_CHECK scale=$fontScale height=$height density=$density")
         // A 20 sp line is about 23 dp tall at the normal size. Android scales large text on a curve rather than in a
         // straight line, so at 200% it is clearly taller (about 37 dp) without being double.
         assertTrue("line is $height dp tall", if (fontScale >= 2f) height >= 30f else height < 30f)
