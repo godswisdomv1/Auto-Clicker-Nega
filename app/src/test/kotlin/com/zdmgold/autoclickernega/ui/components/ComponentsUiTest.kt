@@ -56,14 +56,28 @@ open class ComponentsUiTest {
     protected open val dark: Boolean = false
     protected open val fontScale: Float = 1f
 
+    /** The density Compose is really using, read from inside the composition. */
+    private var composeDensity = 1f
+
     private fun show(content: @Composable () -> Unit) {
         rule.setContent {
             NegaTheme(darkTheme = dark) {
                 val density = LocalDensity.current
+                composeDensity = density.density
                 CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) { content() }
             }
         }
     }
+
+    @Test
+    fun theScreenDensityIsThePhoneLikeOneThatWasAskedFor() {
+        show { BasicText("x") }
+        rule.waitForIdle()
+        probeDensity = composeDensity
+        assertEquals(3f, composeDensity, 0.01f)
+    }
+
+    private var probeDensity = 0f
 
     @Test
     fun theThemeIsTheLookThisClassIsMeantToTest() {
@@ -77,9 +91,8 @@ open class ComponentsUiTest {
     @Test
     fun theFontScaleIsReallyApplied() {
         show { BasicText("Sample", style = TextStyle(fontSize = 20.sp)) }
-        val density = context.resources.displayMetrics.density
         val node = rule.onNodeWithText("Sample").fetchSemanticsNode()
-        val height = node.size.height / density
+        val height = node.size.height / composeDensity
         // A 20 sp line is about 23 dp tall at the normal size. Android scales large text on a curve rather than in a
         // straight line, so at 200% it is clearly taller (about 37 dp) without being double.
         assertTrue("line is $height dp tall", if (fontScale >= 2f) height >= 30f else height < 30f)
@@ -87,8 +100,7 @@ open class ComponentsUiTest {
 
     private fun lineHeightDp(): Float {
         show { BasicText("Sample", style = TextStyle(fontSize = 20.sp)) }
-        val density = context.resources.displayMetrics.density
-        return rule.onNodeWithText("Sample").fetchSemanticsNode().size.height / density
+        return rule.onNodeWithText("Sample").fetchSemanticsNode().size.height / composeDensity
     }
 
     @Test
@@ -275,8 +287,7 @@ open class ComponentsUiTest {
     /** The size in dp of the area that responds to a touch, which can be larger than what is drawn. */
     private fun touchSizeDp(node: SemanticsNodeInteraction): Pair<Float, Float> {
         val bounds = node.fetchSemanticsNode().touchBoundsInRoot
-        val density = context.resources.displayMetrics.density
-        return bounds.width / density to bounds.height / density
+        return bounds.width / composeDensity to bounds.height / composeDensity
     }
 
     private fun assertTouchTarget(
