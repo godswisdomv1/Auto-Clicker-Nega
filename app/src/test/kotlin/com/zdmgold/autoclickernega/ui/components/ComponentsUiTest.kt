@@ -1,8 +1,11 @@
 package com.zdmgold.autoclickernega.ui.components
 
 import android.content.Context
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
@@ -10,6 +13,8 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTouchHeightIsAtLeast
+import androidx.compose.ui.test.assertTouchWidthIsAtLeast
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -18,6 +23,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zdmgold.autoclickernega.R
@@ -31,7 +38,7 @@ import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36], qualifiers = "w411dp-h891dp-xxhdpi")
-class ComponentsUiTest {
+open class ComponentsUiTest {
     @get:Rule
     val rule = createComposeRule()
 
@@ -39,8 +46,17 @@ class ComponentsUiTest {
 
     private fun text(id: Int) = context.getString(id)
 
+    /** The look under test: the subclasses run every test again in dark mode and at a larger font. */
+    protected open val dark: Boolean = false
+    protected open val fontScale: Float = 1f
+
     private fun show(content: @Composable () -> Unit) {
-        rule.setContent { NegaTheme(darkTheme = false) { content() } }
+        rule.setContent {
+            NegaTheme(darkTheme = dark) {
+                val density = LocalDensity.current
+                CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) { content() }
+            }
+        }
     }
 
     @Test
@@ -177,6 +193,42 @@ class ComponentsUiTest {
         rule.onNodeWithText(text(R.string.error_title)).assertIsDisplayed()
         rule.onNodeWithText(text(R.string.action_retry)).assertDoesNotExist()
         rule.onNodeWithText(text(R.string.action_report)).assertDoesNotExist()
+    }
+
+    @Test
+    fun buttonsHaveATouchTargetOfAtLeast48dp() {
+        show {
+            Column {
+                PrimaryButton("Save", {})
+                SecondaryButton("Cancel", {})
+            }
+        }
+        rule.onNodeWithText("Save").assertTouchHeightIsAtLeast(48.dp)
+        rule.onNodeWithText("Cancel").assertTouchHeightIsAtLeast(48.dp)
+    }
+
+    @Test
+    fun stepperButtonsHaveATouchTargetOfAtLeast48dp() {
+        show { Stepper(value = 2, onValueChange = {}, range = 0..5) }
+        for (id in listOf(R.string.stepper_increase, R.string.stepper_decrease)) {
+            val button = rule.onNodeWithContentDescription(text(id))
+            button.assertTouchHeightIsAtLeast(48.dp)
+            button.assertTouchWidthIsAtLeast(48.dp)
+        }
+    }
+
+    @Test
+    fun aToggleHasATouchTargetOfAtLeast48dp() {
+        show { NegaToggle(checked = false, onCheckedChange = {}, description = "Match case") }
+        rule.onNode(isToggleable()).assertTouchHeightIsAtLeast(48.dp)
+        rule.onNode(isToggleable()).assertTouchWidthIsAtLeast(48.dp)
+    }
+
+    @Test
+    fun aSegmentedOptionHasATouchTargetOfAtLeast48dp() {
+        show { Segmented(options = listOf("Safe", "Fast"), selectedIndex = 0, onSelect = {}) }
+        rule.onNodeWithText("Safe").assertTouchHeightIsAtLeast(48.dp)
+        rule.onNodeWithText("Fast").assertTouchHeightIsAtLeast(48.dp)
     }
 
     @Test
