@@ -1,3 +1,0 @@
-/home/runner/work/Auto-Clicker-Nega/Auto-Clicker-Nega/app/src/main/kotlin/com/zdmgold/autoclickernega/service/overlay/OverlayGeometry.kt:45:21: The function draggedPanel(x: Int, y: Int, dx: Int, dy: Int, screenWidth: Int, screenHeight: Int, panelWidth: Int, panelHeight: Int) has too many parameters. The current threshold is set to 8. [LongParameterList]
-
-Analysis failed with 1 weighted issues.
