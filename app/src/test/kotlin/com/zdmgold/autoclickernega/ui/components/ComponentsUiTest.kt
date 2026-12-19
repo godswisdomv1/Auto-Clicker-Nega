@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -22,7 +24,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.sp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zdmgold.autoclickernega.R
@@ -59,6 +63,24 @@ open class ComponentsUiTest {
                 CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) { content() }
             }
         }
+    }
+
+    @Test
+    fun theThemeIsTheLookThisClassIsMeantToTest() {
+        var background = Color.Unspecified
+        show { background = NegaTheme.colors.bgPrimary }
+        rule.waitForIdle()
+        val dark = background.luminance() < 0.1f
+        assertEquals("background $background", this.dark, dark)
+    }
+
+    @Test
+    fun theFontScaleIsReallyApplied() {
+        show { BasicText("Sample", style = TextStyle(fontSize = 20.sp)) }
+        val density = context.resources.displayMetrics.density
+        val height = rule.onNodeWithText("Sample").fetchSemanticsNode().size.height / density
+        // A 20 sp line is about 23 dp tall at the normal font size and about 46 dp at 200%.
+        assertTrue("line is $height dp tall", if (fontScale >= 2f) height >= 40f else height < 30f)
     }
 
     @Test
