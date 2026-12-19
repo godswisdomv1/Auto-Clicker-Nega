@@ -57,7 +57,7 @@ and 8 only a phone can settle.
 Can be closed now (emulator or a decision):
 0. Decision: restore an editor session after the OS kills the app (see "Process death" below).
 4. Android-side unit tests: gesture dispatcher and the window handling that needs a device (see below).
-5. Compose UI tests.
+5. Compose UI tests for the screens that take view models (Home, Onboarding, the editors); the components and the disclosure are done (see below).
 16. Whether the "Imported ..." banner on Home is meant to stay until dismissed (a decision).
 
 Waiting for a later batch:
@@ -316,3 +316,30 @@ markers land and how long a swipe marker is, and the panel drag stopping at ever
 Not covered by JVM tests: GestureDispatcher and GestureShapes build Android's GestureDescription, and the overlay
 windows, panel view and marker view draw and attach to the window manager, so they are covered only by the emulator
 runs. The Compose screens have no UI tests yet (item 5).
+
+## Compose UI tests on the JVM (check 50454485174: 611 tests, 0 failures)
+
+Added Robolectric 4.18.1, androidx.test core-ktx 1.7.0 and ext junit 1.3.0, and the Compose test libraries from the BOM,
+all read from the official release pages on 18 December 2026. The tests run inside the existing unit-test step with the
+simulated Android level pinned to 36, on a phone-sized screen, using the v2 Compose test rule (the v1 rule is deprecated).
+Build settings: Android resources are included for unit tests, and one JVM flag is added for JDK 21.
+
+DisclosureContentUiTest (6): the Play-required accessibility disclosure shows its title, explanation and both choices;
+"Agree and continue" calls only the agree action and "Not now" only the decline action; nothing is called until the
+person chooses; the same choices appear in dark mode; and the explanation text still says what the service does (taps and
+swipes, captures the screen, never saved or sent, does not read the contents of other apps, can be turned off).
+
+ComponentsUiTest (21): buttons (label, tap count, disabled ignores taps), the switch (state and the new value reported),
+the stepper (range, step, format, disabled at its limits), the segmented control (selected option and selection),
+the text field (label and typing), the confidence slider (set through screen-reader controls, clamped to 0.60 to 0.98,
+reads its value aloud), the undo banner, the error view (with and without its actions), the ad slot (draws nothing until
+visible), the dialog (confirm and dismiss are separate) and the sheet (only drawn while visible).
+
+Control: I broke the app on purpose in two places (Agree button wired to the decline action, and the stepper allowed past
+its minimum) and pushed it: exactly two tests failed, "agreeing calls only the agree action" and "a stepper cannot go
+below its minimum or above its maximum", out of 611. I then reverted it (my first revert command was rejected silently
+and I caught that from the unchanged files before pushing the second one).
+
+Not covered: screens that take view models (Home, Onboarding, the editors, the wizard, the lab) are covered only by the
+emulator runs; dark mode and large font for the components; and anything that needs a real device (haptics, the system
+back gesture, window insets).
