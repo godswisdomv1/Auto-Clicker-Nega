@@ -143,6 +143,7 @@ class HomeViewModelTest {
             vm.importText(scriptText("Kept"))
             runCurrent()
             assertEquals(listOf("Kept"), store.saved.map { it.name })
-            assertEquals(listOf("Kept"), vm.state.value.scripts.map { it.name })
+            val listed = vm.state.value.scripts
+            assertEquals(listOf("Kept"), listed.map { it.name })
         }
 }
