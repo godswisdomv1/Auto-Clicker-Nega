@@ -8,13 +8,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.assertTouchHeightIsAtLeast
-import androidx.compose.ui.test.assertTouchWidthIsAtLeast
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -24,7 +23,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zdmgold.autoclickernega.R
@@ -43,6 +41,10 @@ open class ComponentsUiTest {
     val rule = createComposeRule()
 
     private val context: Context = ApplicationProvider.getApplicationContext()
+
+    private companion object {
+        const val MIN_TOUCH_DP = 48f
+    }
 
     private fun text(id: Int) = context.getString(id)
 
@@ -195,6 +197,22 @@ open class ComponentsUiTest {
         rule.onNodeWithText(text(R.string.action_report)).assertDoesNotExist()
     }
 
+    /** The size in dp of the area that responds to a touch, which can be larger than what is drawn. */
+    private fun touchSizeDp(node: SemanticsNodeInteraction): Pair<Float, Float> {
+        val bounds = node.fetchSemanticsNode().touchBoundsInRoot
+        val density = context.resources.displayMetrics.density
+        return bounds.width / density to bounds.height / density
+    }
+
+    private fun assertTouchTarget(
+        what: String,
+        node: SemanticsNodeInteraction,
+    ) {
+        val (width, height) = touchSizeDp(node)
+        val enough = width >= MIN_TOUCH_DP - 0.5f && height >= MIN_TOUCH_DP - 0.5f
+        assertTrue("$what touch area is ${width}x$height dp", enough)
+    }
+
     @Test
     fun buttonsHaveATouchTargetOfAtLeast48dp() {
         show {
@@ -203,32 +221,28 @@ open class ComponentsUiTest {
                 SecondaryButton("Cancel", {})
             }
         }
-        rule.onNodeWithText("Save").assertTouchHeightIsAtLeast(48.dp)
-        rule.onNodeWithText("Cancel").assertTouchHeightIsAtLeast(48.dp)
+        assertTouchTarget("the primary button", rule.onNodeWithText("Save"))
+        assertTouchTarget("the secondary button", rule.onNodeWithText("Cancel"))
     }
 
     @Test
     fun stepperButtonsHaveATouchTargetOfAtLeast48dp() {
         show { Stepper(value = 2, onValueChange = {}, range = 0..5) }
-        for (id in listOf(R.string.stepper_increase, R.string.stepper_decrease)) {
-            val button = rule.onNodeWithContentDescription(text(id))
-            button.assertTouchHeightIsAtLeast(48.dp)
-            button.assertTouchWidthIsAtLeast(48.dp)
-        }
+        assertTouchTarget("the increase button", rule.onNodeWithContentDescription(text(R.string.stepper_increase)))
+        assertTouchTarget("the decrease button", rule.onNodeWithContentDescription(text(R.string.stepper_decrease)))
     }
 
     @Test
     fun aToggleHasATouchTargetOfAtLeast48dp() {
         show { NegaToggle(checked = false, onCheckedChange = {}, description = "Match case") }
-        rule.onNode(isToggleable()).assertTouchHeightIsAtLeast(48.dp)
-        rule.onNode(isToggleable()).assertTouchWidthIsAtLeast(48.dp)
+        assertTouchTarget("the switch", rule.onNode(isToggleable()))
     }
 
     @Test
     fun aSegmentedOptionHasATouchTargetOfAtLeast48dp() {
         show { Segmented(options = listOf("Safe", "Fast"), selectedIndex = 0, onSelect = {}) }
-        rule.onNodeWithText("Safe").assertTouchHeightIsAtLeast(48.dp)
-        rule.onNodeWithText("Fast").assertTouchHeightIsAtLeast(48.dp)
+        assertTouchTarget("the Safe option", rule.onNodeWithText("Safe"))
+        assertTouchTarget("the Fast option", rule.onNodeWithText("Fast"))
     }
 
     @Test
