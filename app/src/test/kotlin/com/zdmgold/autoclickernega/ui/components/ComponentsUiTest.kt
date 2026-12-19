@@ -78,9 +78,11 @@ open class ComponentsUiTest {
     fun theFontScaleIsReallyApplied() {
         show { BasicText("Sample", style = TextStyle(fontSize = 20.sp)) }
         val density = context.resources.displayMetrics.density
-        val height = rule.onNodeWithText("Sample").fetchSemanticsNode().size.height / density
-        // A 20 sp line is about 23 dp tall at the normal font size and about 46 dp at 200%.
-        assertTrue("line is $height dp tall", if (fontScale >= 2f) height >= 40f else height < 30f)
+        val node = rule.onNodeWithText("Sample").fetchSemanticsNode()
+        val height = node.size.height / density
+        // A 20 sp line is about 23 dp tall at the normal size. Android scales large text on a curve rather than in a
+        // straight line, so at 200% it is clearly taller (about 37 dp) without being double.
+        assertTrue("line is $height dp tall", if (fontScale >= 2f) height >= 30f else height < 30f)
     }
 
     @Test
