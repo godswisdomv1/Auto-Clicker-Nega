@@ -1,0 +1,7 @@
+app/src/test/kotlin/com/zdmgold/autoclickernega/ui/components/ComponentsUiTest.kt:81:26: Expected newline before '.' (standard:chain-method-continuation)
+app/src/test/kotlin/com/zdmgold/autoclickernega/ui/components/ComponentsUiTest.kt:81:51: Expected newline before '.' (standard:chain-method-continuation)
+app/src/test/kotlin/com/zdmgold/autoclickernega/ui/components/ComponentsUiTest.kt:81:72: Expected newline before '.' (standard:chain-method-continuation)
+20:34:35.107 [main] WARN com.pinterest.ktlint.cli.internal.KtlintCommandLine -- Lint has found errors than can be autocorrected using 'ktlint --format'
+
+Summary error count (descending) by rule:
+  standard:chain-method-continuation: 3
