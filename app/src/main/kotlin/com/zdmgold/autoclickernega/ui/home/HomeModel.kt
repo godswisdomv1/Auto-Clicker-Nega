@@ -6,18 +6,27 @@ import com.zdmgold.autoclickernega.core.port.ScriptSummary
 
 enum class HomeSort { Recent, Name }
 
-/** A one-off notice at the top of Home. */
+/**
+ * A one-off notice at the top of Home. A confirmation goes away by itself after [AUTO_DISMISS_MS]; a notice that asks
+ * the person to do something, or reports a failure, stays until they dismiss it.
+ */
 sealed interface HomeMessage {
+    val autoDismissMs: Long? get() = null
+
     data object ServiceNeeded : HomeMessage
 
     data class Imported(
         val name: String,
-    ) : HomeMessage
+    ) : HomeMessage {
+        override val autoDismissMs: Long get() = AUTO_DISMISS_MS
+    }
 
     data class Failed(
         val error: AppError,
     ) : HomeMessage
 }
+
+const val AUTO_DISMISS_MS = 5_000L
 
 /** What Home shows. */
 data class HomeUiState(

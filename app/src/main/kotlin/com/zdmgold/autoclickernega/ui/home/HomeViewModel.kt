@@ -20,6 +20,7 @@ import com.zdmgold.autoclickernega.core.script.ImportText
 import com.zdmgold.autoclickernega.core.script.LibraryImporter
 import com.zdmgold.autoclickernega.data.ScriptFileGateway
 import com.zdmgold.autoclickernega.ui.editor.SimpleEditing
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -135,7 +136,7 @@ class HomeViewModel(
                 }
             when (val imported = LibraryImporter.importInto(bytes, scripts, templates)) {
                 is Outcome.Failure -> fail(imported.error)
-                is Outcome.Success -> controls.update { it.copy(message = HomeMessage.Imported(imported.value.name)) }
+                is Outcome.Success -> show(HomeMessage.Imported(imported.value.name))
             }
         }
     }
@@ -149,14 +150,23 @@ class HomeViewModel(
                 }
             when (val imported = LibraryImporter.importInto(bytes, scripts, templates)) {
                 is Outcome.Failure -> fail(imported.error)
-                is Outcome.Success -> controls.update { it.copy(message = HomeMessage.Imported(imported.value.name)) }
+                is Outcome.Success -> show(HomeMessage.Imported(imported.value.name))
             }
         }
     }
 
     private fun fail(error: AppError) {
-        val message = if (error == AppError.ServiceNotEnabled) HomeMessage.ServiceNeeded else HomeMessage.Failed(error)
+        show(if (error == AppError.ServiceNotEnabled) HomeMessage.ServiceNeeded else HomeMessage.Failed(error))
+    }
+
+    /** Shows a notice, and takes it away again after its own time if it has one and nothing newer has replaced it. */
+    private fun show(message: HomeMessage) {
         controls.update { it.copy(message = message) }
+        val after = message.autoDismissMs ?: return
+        viewModelScope.launch {
+            delay(after)
+            controls.update { if (it.message === message) it.copy(message = null) else it }
+        }
     }
 
     companion object {
