@@ -1,6 +1,10 @@
 package com.zdmgold.autoclickernega.testing
 
 import com.zdmgold.autoclickernega.core.error.AppError
+import com.zdmgold.autoclickernega.core.model.AppSettings
+import com.zdmgold.autoclickernega.core.model.ConsentState
+import com.zdmgold.autoclickernega.core.model.Entitlement
+import com.zdmgold.autoclickernega.core.model.RatingState
 import com.zdmgold.autoclickernega.core.model.EngineEvent
 import com.zdmgold.autoclickernega.core.model.EngineState
 import com.zdmgold.autoclickernega.core.model.Script
@@ -13,6 +17,7 @@ import com.zdmgold.autoclickernega.core.port.ScriptMode
 import com.zdmgold.autoclickernega.core.port.ScriptStore
 import com.zdmgold.autoclickernega.core.port.ScriptSummary
 import com.zdmgold.autoclickernega.core.port.ServiceBridge
+import com.zdmgold.autoclickernega.core.port.SettingsStore
 import com.zdmgold.autoclickernega.core.port.TemplateStore
 import com.zdmgold.autoclickernega.core.result.Outcome
 import kotlinx.coroutines.flow.Flow
@@ -180,4 +185,47 @@ class FakeDraftStore : DraftStore {
     override fun clear() {
         current.value = null
     }
+}
+
+class FakeSettingsStore(
+    onboardingDone: Boolean = true,
+) : SettingsStore {
+    private val app = MutableStateFlow(AppSettings())
+    private val consentState = MutableStateFlow(ConsentState())
+    private val entitlementState = MutableStateFlow(Entitlement())
+    private val ratingState = MutableStateFlow(RatingState())
+    private val onboarding = MutableStateFlow(onboardingDone)
+
+    override val settings: Flow<AppSettings> = app
+    override val consent: Flow<ConsentState> = consentState
+    override val entitlement: Flow<Entitlement> = entitlementState
+    override val rating: Flow<RatingState> = ratingState
+    override val onboardingDone: Flow<Boolean> = onboarding
+
+    override suspend fun updateSettings(transform: (AppSettings) -> AppSettings): Outcome<Unit> {
+        app.value = transform(app.value)
+        return Outcome.Success(Unit)
+    }
+
+    override suspend fun saveConsent(state: ConsentState): Outcome<Unit> {
+        consentState.value = state
+        return Outcome.Success(Unit)
+    }
+
+    override suspend fun saveEntitlement(entitlement: Entitlement): Outcome<Unit> {
+        entitlementState.value = entitlement
+        return Outcome.Success(Unit)
+    }
+
+    override suspend fun updateRating(transform: (RatingState) -> RatingState): Outcome<Unit> {
+        ratingState.value = transform(ratingState.value)
+        return Outcome.Success(Unit)
+    }
+
+    override suspend fun setOnboardingDone(done: Boolean): Outcome<Unit> {
+        onboarding.value = done
+        return Outcome.Success(Unit)
+    }
+
+    override suspend fun clearAll(): Outcome<Unit> = Outcome.Success(Unit)
 }
