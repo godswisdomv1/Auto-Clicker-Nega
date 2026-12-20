@@ -150,7 +150,8 @@ class EditorSessionRestoreTest {
             val second = afterProcessDeath(first)
             started(editor(handle = second))
             val third = started(editor(handle = afterProcessDeath(second)))
-            assertEquals("Survives twice", third.state.value.script?.name)
+            val script = third.state.value.script
+            assertEquals("Survives twice", script?.name)
         }
 
     @Test
@@ -213,7 +214,8 @@ class EditorSessionRestoreTest {
             vm.setName("x".repeat(DraftKeeper.MAX_CHARS + 10))
             runCurrent()
             assertNull(handle.get<String>(DraftKeeper.KEY))
-            assertEquals(DraftKeeper.MAX_CHARS + 10, vm.state.value.script?.name?.length)
+            val name = vm.state.value.script?.name
+            assertEquals(DraftKeeper.MAX_CHARS + 10, name?.length)
         }
 
     @Test

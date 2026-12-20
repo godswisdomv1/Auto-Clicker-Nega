@@ -3,10 +3,10 @@ package com.zdmgold.autoclickernega.testing
 import com.zdmgold.autoclickernega.core.error.AppError
 import com.zdmgold.autoclickernega.core.model.AppSettings
 import com.zdmgold.autoclickernega.core.model.ConsentState
-import com.zdmgold.autoclickernega.core.model.Entitlement
-import com.zdmgold.autoclickernega.core.model.RatingState
 import com.zdmgold.autoclickernega.core.model.EngineEvent
 import com.zdmgold.autoclickernega.core.model.EngineState
+import com.zdmgold.autoclickernega.core.model.Entitlement
+import com.zdmgold.autoclickernega.core.model.RatingState
 import com.zdmgold.autoclickernega.core.model.Script
 import com.zdmgold.autoclickernega.core.model.ScriptBody
 import com.zdmgold.autoclickernega.core.port.CropResult
