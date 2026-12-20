@@ -43,8 +43,8 @@ import org.robolectric.annotation.Config
 class EditorSessionRestoreTest {
     private val dispatcher = StandardTestDispatcher()
     private val screen = ScreenSpec(1080, 2400, 420)
-    private val stored: Script =
-        SimpleEditing.add(SimpleEditing.newScript("Stored", screen, AppSettings()), Action.Wait(100)).copy(id = "stored-1")
+    private val blank = SimpleEditing.newScript("Stored", screen, AppSettings())
+    private val stored: Script = SimpleEditing.add(blank, Action.Wait(100)).copy(id = "stored-1")
 
     @Before
     fun setUp() {
