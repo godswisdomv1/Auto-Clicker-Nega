@@ -214,8 +214,9 @@ class EditorSessionRestoreTest {
             vm.setName("x".repeat(DraftKeeper.MAX_CHARS + 10))
             runCurrent()
             assertNull(handle.get<String>(DraftKeeper.KEY))
-            val name = vm.state.value.script?.name
-            assertEquals(DraftKeeper.MAX_CHARS + 10, name?.length)
+            val script = vm.state.value.script
+            val name = script?.name.orEmpty()
+            assertEquals(DraftKeeper.MAX_CHARS + 10, name.length)
         }
 
     @Test
