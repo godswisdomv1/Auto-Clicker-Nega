@@ -1,12 +1,15 @@
 package com.zdmgold.autoclickernega.ui
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.zdmgold.autoclickernega.AppGraph
 import com.zdmgold.autoclickernega.ui.nav.BackStack
 import com.zdmgold.autoclickernega.ui.nav.Route
+import com.zdmgold.autoclickernega.ui.nav.RouteCodec
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -20,6 +23,7 @@ import kotlinx.coroutines.launch
 /** The state shared by every screen, and the navigation. Each screen has its own view model for everything else. */
 class AppViewModel(
     private val graph: AppGraph,
+    private val handle: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
     val state: StateFlow<AppUiState> =
         combine(
@@ -37,7 +41,12 @@ class AppViewModel(
 
     init {
         viewModelScope.launch {
-            mutableStack.value = BackStack.start(graph.settings.onboardingDone.first())
+            val done = graph.settings.onboardingDone.first()
+            // After the system ended the app in the background, come back to the screens that were open. Until
+            // onboarding is done nothing is restored, so the disclosure can never be skipped.
+            val restored = if (done) RouteCodec.decodeStack(handle.get<ArrayList<String>>(STACK_KEY)) else null
+            mutableStack.value = restored ?: BackStack.start(done)
+            mutableStack.collect { handle[STACK_KEY] = RouteCodec.encodeStack(it) }
         }
     }
 
@@ -60,6 +69,11 @@ class AppViewModel(
     }
 
     companion object {
-        fun factory(graph: AppGraph) = viewModelFactory { initializer { AppViewModel(graph) } }
+        private const val STACK_KEY = "backStack"
+
+        fun factory(graph: AppGraph) =
+            viewModelFactory {
+                initializer { AppViewModel(graph, createSavedStateHandle()) }
+            }
     }
 }

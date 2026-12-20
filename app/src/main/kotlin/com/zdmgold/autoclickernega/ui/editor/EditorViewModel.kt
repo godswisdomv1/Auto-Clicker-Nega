@@ -1,6 +1,8 @@
 package com.zdmgold.autoclickernega.ui.editor
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -27,7 +29,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -55,7 +59,9 @@ class EditorViewModel(
     private val scriptId: String?,
     private val smart: Boolean,
     private val defaultName: String,
+    handle: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
+    private val keeper = DraftKeeper(handle)
     private val mutable = MutableStateFlow(EditorUiState())
     val state: StateFlow<EditorUiState> = mutable.asStateFlow()
 
@@ -66,7 +72,13 @@ class EditorViewModel(
     private var fromPanel = false
 
     init {
-        viewModelScope.launch { load() }
+        viewModelScope.launch {
+            load()
+            mutable.update { keeper.restore(it) }
+            mutable.map { it.script to it.baseline }.distinctUntilChanged().collect { (script, baseline) ->
+                keeper.keep(script, baseline)
+            }
+        }
     }
 
     private suspend fun load() {
@@ -245,7 +257,10 @@ class EditorViewModel(
 
     fun keepEditing() = mutable.update { it.copy(confirmDiscard = false) }
 
-    fun discard() = mutable.update { it.copy(confirmDiscard = false, finished = true) }
+    fun discard() {
+        keeper.forget()
+        mutable.update { it.copy(confirmDiscard = false, finished = true) }
+    }
 
     /**
      * Shares the script. One with pictures asks first unless [confirmed], because the pictures are cut from the
@@ -344,7 +359,7 @@ class EditorViewModel(
                         graph.files,
                         graph.appVersion,
                     )
-                EditorViewModel(deps, screen, scriptId, smart, defaultName)
+                EditorViewModel(deps, screen, scriptId, smart, defaultName, createSavedStateHandle())
             }
         }
     }
