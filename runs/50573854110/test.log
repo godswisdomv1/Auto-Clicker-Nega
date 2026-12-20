@@ -31,18 +31,12 @@
 > Task :app:processDebugUnitTestManifest
 > Task :app:generateDebugUnitTestConfig
 > Task :app:processDebugJavaRes
-
 > Task :app:compileDebugUnitTestKotlin
-w: file:///home/runner/work/Auto-Clicker-Nega/Auto-Clicker-Nega/app/src/test/kotlin/com/zdmgold/autoclickernega/ui/components/ComponentsUiTest.kt:36:16 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
-w: file:///home/runner/work/Auto-Clicker-Nega/Auto-Clicker-Nega/app/src/test/kotlin/com/zdmgold/autoclickernega/ui/onboarding/DisclosureContentUiTest.kt:24:16 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
-
 > Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processDebugUnitTestJavaRes
 > Task :app:testDebugUnitTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/test-1797630890531.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/test-1797736124990.json
 
-[Incubating] Problems report is available at: file:///home/runner/work/Auto-Clicker-Nega/Auto-Clicker-Nega/build/reports/problems/problems-report.html
-
-BUILD SUCCESSFUL in 43s
+BUILD SUCCESSFUL in 48s
 31 actionable tasks: 11 executed, 1 from cache, 19 up-to-date
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.1/userguide/configuration_cache_enabling.html
