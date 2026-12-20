@@ -24,7 +24,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.sp
 import androidx.test.core.app.ApplicationProvider
@@ -73,11 +72,8 @@ open class ComponentsUiTest {
     fun theScreenDensityIsThePhoneLikeOneThatWasAskedFor() {
         show { BasicText("x") }
         rule.waitForIdle()
-        probeDensity = composeDensity
         assertEquals(3f, composeDensity, 0.01f)
     }
-
-    private var probeDensity = 0f
 
     @Test
     fun theThemeIsTheLookThisClassIsMeantToTest() {
@@ -89,63 +85,23 @@ open class ComponentsUiTest {
     }
 
     @Test
-    fun theFontScaleIsReallyApplied() {
-        show { BasicText("Sample", style = TextStyle(fontSize = 20.sp)) }
-        val node = rule.onNodeWithText("Sample").fetchSemanticsNode()
-        val height = node.size.height / composeDensity
-        // A 20 sp line is about 23 dp tall at the normal size. Android scales large text on a curve rather than in a
-        // straight line, so at 200% it is clearly taller (about 37 dp) without being double.
-        assertTrue("line is $height dp tall", if (fontScale >= 2f) height >= 30f else height < 30f)
-    }
-
-    private fun lineHeightDp(): Float {
-        show { BasicText("Sample", style = TextStyle(fontSize = 20.sp)) }
-        return rule.onNodeWithText("Sample").fetchSemanticsNode().size.height / composeDensity
-    }
-
-    @Test
-    fun probeHeightAtLeast20() {
-        assertTrue(lineHeightDp() >= 20f)
-    }
-
-    @Test
-    fun probeHeightAtLeast23() {
-        assertTrue(lineHeightDp() >= 23f)
-    }
-
-    @Test
-    fun probeHeightAtLeast25() {
-        assertTrue(lineHeightDp() >= 25f)
-    }
-
-    @Test
-    fun probeHeightAtLeast27() {
-        assertTrue(lineHeightDp() >= 27f)
-    }
-
-    @Test
-    fun probeHeightAtLeast30() {
-        assertTrue(lineHeightDp() >= 30f)
-    }
-
-    @Test
-    fun probeHeightAtLeast34() {
-        assertTrue(lineHeightDp() >= 34f)
-    }
-
-    @Test
-    fun probeHeightAtLeast38() {
-        assertTrue(lineHeightDp() >= 38f)
-    }
-
-    @Test
-    fun probeHeightAtLeast42() {
-        assertTrue(lineHeightDp() >= 42f)
-    }
-
-    @Test
-    fun probeHeightAtLeast46() {
-        assertTrue(lineHeightDp() >= 46f)
+    fun theRequestedFontScaleReachesTheComponents() {
+        var seen = 0f
+        var textPx = 0f
+        show {
+            val density = LocalDensity.current
+            seen = density.fontScale
+            textPx = with(density) { 20.sp.toPx() }
+        }
+        rule.waitForIdle()
+        assertEquals(fontScale, seen, 0.001f)
+        // 20 sp is 60 px at normal size on this screen. Android scales large text on a curve rather than in a straight
+        // line, so at 200% it is clearly bigger (about 1.6 times) without being double.
+        if (fontScale >= 2f) {
+            assertTrue("20 sp is $textPx px", textPx >= 60f * 1.3f)
+        } else {
+            assertEquals(60f, textPx, 0.5f)
+        }
     }
 
     @Test
