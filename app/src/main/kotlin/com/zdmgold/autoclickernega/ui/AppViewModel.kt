@@ -1,5 +1,6 @@
 package com.zdmgold.autoclickernega.ui
 
+import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.createSavedStateHandle
@@ -44,7 +45,9 @@ class AppViewModel(
             val done = graph.settings.onboardingDone.first()
             // After the system ended the app in the background, come back to the screens that were open. Until
             // onboarding is done nothing is restored, so the disclosure can never be skipped.
-            val restored = if (done) RouteCodec.decodeStack(handle.get<ArrayList<String>>(STACK_KEY)) else null
+            val kept = handle.get<ArrayList<String>>(STACK_KEY)
+            val restored = if (done) RouteCodec.decodeStack(kept) else null
+            Log.i("NegaRestore", "onboardingDone=$done kept=$kept restored=${restored != null}")
             mutableStack.value = restored ?: BackStack.start(done)
             mutableStack.collect { handle[STACK_KEY] = RouteCodec.encodeStack(it) }
         }

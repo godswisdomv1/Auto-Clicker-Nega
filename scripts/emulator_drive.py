@@ -1936,6 +1936,8 @@ def look_test():
     before = current_pid()
     adb("shell", "input", "keyevent", "KEYCODE_HOME")
     time.sleep(2)
+    stopped = [l.strip() for l in adb("shell", "dumpsys", "activity", "activities").splitlines() if "haveState" in l and "autoclickernega" in l]
+    log("before the kill, the system's record of our activity: " + " | ".join(stopped[:3]))
     adb("shell", "run-as", PKG, "kill", "-9", before)
     time.sleep(3)
     verify("death: the process really died", current_pid() != before and not current_pid(), (before, current_pid()))
@@ -1945,6 +1947,8 @@ def look_test():
     verify("death: the editor is open again", find("Search rate") is not None, "not on the editor")
     verify("death: the unsaved name was restored", find("Proc test") is not None, "name lost")
     shot("death_restored_editor")
+    restore_lines = [l.split("NegaRestore", 1)[-1].strip() for l in adb("logcat", "-d", "-s", "NegaRestore:I").splitlines() if "NegaRestore" in l]
+    log("restore lines: " + " | ".join(restore_lines[-3:]))
     stored = dump_scripts()
     verify("death: the restored name was not saved by itself", not pick(stored, "simple", "Proc test"), "saved without being asked")
     verify("death: the stored script is still the original", len(pick(stored, "simple", "Look simple")) == 1, "storage changed")
