@@ -31,7 +31,7 @@ class OnboardingViewModel(
     /** Remembers that the disclosure was agreed to, then moves on to the link to the system settings. */
     fun onAgree() {
         viewModelScope.launch {
-            // saveAgreement()
+            saveAgreement()
             step.update { OnboardingFlow.advance(it) }
         }
     }

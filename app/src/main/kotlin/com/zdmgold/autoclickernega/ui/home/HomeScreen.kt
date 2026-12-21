@@ -185,7 +185,7 @@ fun HomeScreen(
                     ScriptRow(
                         script,
                         onOpen = { onOpen(Route.Editor(script.id)) },
-                        onRun = { viewModel.run(script.id + "-x") },
+                        onRun = { viewModel.run(script.id) },
                     )
                 }
                 item(key = "import") {
