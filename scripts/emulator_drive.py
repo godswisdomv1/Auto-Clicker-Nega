@@ -1962,6 +1962,24 @@ def look_test():
     step("death: home after restoring", lambda: wait_for("Quick scenario"))
     verify("death: the stack held Home under the editor", on_home(), "not on Home")
 
+    # The system destroying the screen when it is left ("don't keep activities") rebuilds it from saved state, the same
+    # path a process death takes, and can be driven reliably.
+    adb("shell", "settings", "put", "global", "always_finish_activities", "1")
+    go_home()
+    tap("Proc test", scroll=True)
+    step("destroyed: editor", lambda: wait_for("Search rate"))
+    step("destroyed: type a new name", lambda: type_field("Name", "Destroyed test"))
+    adb("shell", "input", "keyevent", "KEYCODE_HOME")
+    time.sleep(3)
+    adb("shell", "am", "start", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-n", f"{PKG}/com.zdmgold.autoclickernega.MainActivity")
+    time.sleep(5)
+    shot("destroyed_after_return")
+    adb("shell", "settings", "put", "global", "always_finish_activities", "0")
+    log("restore lines after destroy: " + " | ".join([l.split("NegaRestore", 1)[-1].strip() for l in adb("logcat", "-d", "-s", "NegaRestore:I").splitlines() if "NegaRestore" in l][-4:]))
+    verify("destroyed: the editor is open again", find("Search rate") is not None, "not on the editor")
+    verify("destroyed: the unsaved name was restored", find("Destroyed test") is not None, "name lost")
+    go_home()
+
     # Killed while only Home is open: it comes back on Home.
     before = current_pid()
     adb("shell", "input", "keyevent", "KEYCODE_HOME")

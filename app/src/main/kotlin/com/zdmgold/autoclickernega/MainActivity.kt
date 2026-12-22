@@ -1,6 +1,7 @@
 package com.zdmgold.autoclickernega
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -10,6 +11,7 @@ import com.zdmgold.autoclickernega.ui.NegaRoot
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Log.i("NegaRestore", "activity created, saved state handed back: ${savedInstanceState != null}")
         enableEdgeToEdge()
         val graph = (application as NegaApp).graph
         setContent { NegaRoot(graph) }
