@@ -1966,7 +1966,8 @@ def look_test():
     # path a process death takes, and can be driven reliably.
     adb("shell", "settings", "put", "global", "always_finish_activities", "1")
     go_home()
-    tap("Proc test", scroll=True)
+    opener = "Proc test" if find("Proc test") else "Look simple"
+    tap(opener, scroll=True)
     step("destroyed: editor", lambda: wait_for("Search rate"))
     step("destroyed: type a new name", lambda: type_field("Name", "Destroyed test"))
     adb("shell", "input", "keyevent", "KEYCODE_HOME")
