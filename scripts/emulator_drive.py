@@ -1928,7 +1928,12 @@ def look_test():
     verify("rotate: closing the sheet shows the editor with the typed name", find("Rot test") is not None, "name lost")
     adb("shell", "settings", "put", "system", "accelerometer_rotation", "1")
 
-    # Process death: unsaved typing, app sent away and killed, then brought back.
+    # Process death: unsaved typing, app sent away and killed, then brought back. The app is started afresh the way a
+    # launcher starts it, so the system's record of the task matches what a launcher tap later resumes.
+    adb("shell", "am", "force-stop", PKG)
+    time.sleep(2)
+    adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
+    time.sleep(5)
     go_home()
     tap("Look simple", scroll=True)
     step("death: editor", lambda: wait_for("Search rate"))
