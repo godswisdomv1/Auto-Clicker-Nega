@@ -1,3 +1,0 @@
-FAILED com.zdmgold.autoclickernega.ui.components.ComponentsLargeFontUiTest theFontScaleIsReallyApplied java.lang.AssertionError: line is 11.666667 dp tall
-FAILED com.zdmgold.autoclickernega.ui.components.ComponentsDarkLargeFontUiTest theFontScaleIsReallyApplied java.lang.AssertionError: line is 11.666667 dp tall
-tests=704 failures=2 errors=0 skipped=0
