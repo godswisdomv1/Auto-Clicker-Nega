@@ -5,10 +5,12 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zdmgold.autoclickernega.R
@@ -119,16 +121,16 @@ class EditorScreenUiTest {
     fun aTypedNameIsWhatGetsSaved() {
         show()
         addATap()
-        rule.onNodeWithText(text(R.string.editor_default_name)).performTextInput(" two")
+        rule.onNodeWithText(text(R.string.editor_default_name)).performTextReplacement("Typed name")
         rule.onNodeWithText(text(R.string.action_save)).performClick()
         rule.waitForIdle()
-        assertTrue(store.saved.any { it.name.endsWith(" two") })
+        assertTrue(store.saved.any { it.name == "Typed name" })
     }
 
     @Test
     fun openingAStoredScriptShowsItsNameAndNothingToSave() {
         show(scriptId = stored.id)
-        rule.onNodeWithText("Stored").assertIsDisplayed()
+        rule.onAllNodesWithText("Stored").onFirst().assertIsDisplayed()
         rule.onNodeWithText(text(R.string.action_save)).assertIsNotEnabled()
     }
 
