@@ -1,0 +1,3 @@
+FAILED com.zdmgold.autoclickernega.ui.editor.EditorScreenUiTest aTypedNameIsWhatGetsSaved java.lang.AssertionError
+FAILED com.zdmgold.autoclickernega.ui.editor.EditorScreenUiTest openingAStoredScriptShowsItsNameAndNothingToSave java.lang.AssertionError: Failed to perform checkIsDisplayed check: Expected at most 1 node but found 2 nodes that satisfy (Text + InputText + EditableText contains 'Stored' (ignoreCase: false))
+tests=749 failures=2 errors=0 skipped=0
