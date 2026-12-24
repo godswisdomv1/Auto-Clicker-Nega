@@ -8,7 +8,6 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodes
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
@@ -128,7 +127,8 @@ open class SmartEditorScreenUiTest {
         entry(text(R.string.act_pick_title)).assertIsDisplayed()
         clickTopmost(text(R.string.act_stop))
         clickTopmost(text(R.string.action_done))
-        entry(text(R.string.action_save)).assertIsEnabled().performClick()
+        entry(text(R.string.action_save)).assertIsEnabled()
+        entry(text(R.string.action_save)).performClick()
         rule.waitForIdle()
         val saved = store.saved.single()
         val body = saved.body as ScriptBody.Smart
