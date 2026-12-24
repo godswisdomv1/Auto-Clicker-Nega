@@ -1,0 +1,25 @@
+FAILED com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenLargeFontUiTest anEventHoldsAtMostThreeConditions java.lang.AssertionError: Failed: assertDoesNotExist.
+Reason: Did not expect any node but found '1' node that satisfies: (Text + InputText + EditableText contains 'An event holds at most 3 conditions.' (ignoreCase: false))
+Node found:
+Node #8319 at (l=0.0, t=837.0, r=1233.0, b=2673.0)px
+Focused = 'f
+FAILED com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenLargeFontUiTest anEventWithAnActionCanBeSavedAsASmartScript java.util.NoSuchElementException: List is empty.
+FAILED com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenDarkUiTest anEventHoldsAtMostThreeConditions java.lang.AssertionError: Failed: assertDoesNotExist.
+Reason: Did not expect any node but found '1' node that satisfies: (Text + InputText + EditableText contains 'An event holds at most 3 conditions.' (ignoreCase: false))
+Node found:
+Node #6906 at (l=0.0, t=837.0, r=1233.0, b=2673.0)px
+Focused = 'f
+FAILED com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenDarkUiTest anEventWithAnActionCanBeSavedAsASmartScript java.util.NoSuchElementException: List is empty.
+FAILED com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenUiTest anEventHoldsAtMostThreeConditions java.lang.AssertionError: Failed: assertDoesNotExist.
+Reason: Did not expect any node but found '1' node that satisfies: (Text + InputText + EditableText contains 'An event holds at most 3 conditions.' (ignoreCase: false))
+Node found:
+Node #9732 at (l=0.0, t=837.0, r=1233.0, b=2673.0)px
+Focused = 'f
+FAILED com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenUiTest anEventWithAnActionCanBeSavedAsASmartScript java.util.NoSuchElementException: List is empty.
+FAILED com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenDarkLargeFontUiTest anEventHoldsAtMostThreeConditions java.lang.AssertionError: Failed: assertDoesNotExist.
+Reason: Did not expect any node but found '1' node that satisfies: (Text + InputText + EditableText contains 'An event holds at most 3 conditions.' (ignoreCase: false))
+Node found:
+Node #5493 at (l=0.0, t=837.0, r=1233.0, b=2673.0)px
+Focused = 'f
+FAILED com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenDarkLargeFontUiTest anEventWithAnActionCanBeSavedAsASmartScript java.util.NoSuchElementException: List is empty.
+tests=866 failures=8 errors=0 skipped=0
