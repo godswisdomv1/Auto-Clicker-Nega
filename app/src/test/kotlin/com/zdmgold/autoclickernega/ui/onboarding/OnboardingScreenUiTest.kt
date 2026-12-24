@@ -56,7 +56,6 @@ open class OnboardingScreenUiTest {
         Dispatchers.resetMain()
     }
 
-
     /** Scrolls the list to a control that a larger font pushed off screen, then finds it. */
     private fun entry(label: String): SemanticsNodeInteraction {
         runCatching { rule.onNode(hasScrollAction()).performScrollToNode(hasText(label)) }
