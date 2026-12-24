@@ -1,6 +1,7 @@
 package com.zdmgold.autoclickernega.ui.home
 
 import android.content.Context
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
@@ -24,10 +25,10 @@ import com.zdmgold.autoclickernega.testing.FakeOverlay
 import com.zdmgold.autoclickernega.testing.FakeScriptStore
 import com.zdmgold.autoclickernega.testing.FakeServiceBridge
 import com.zdmgold.autoclickernega.testing.FakeTemplateStore
+import com.zdmgold.autoclickernega.testing.TestLook
 import com.zdmgold.autoclickernega.ui.AppUiState
 import com.zdmgold.autoclickernega.ui.editor.SimpleEditing
 import com.zdmgold.autoclickernega.ui.nav.Route
-import com.zdmgold.autoclickernega.ui.theme.NegaTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -47,11 +48,15 @@ import org.robolectric.annotation.Config
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36], qualifiers = "w411dp-h891dp-xxhdpi")
-class HomeScreenUiTest {
+open class HomeScreenUiTest {
     @get:Rule
     val rule = createComposeRule()
 
     private val context: Context = ApplicationProvider.getApplicationContext()
+
+    /** The look under test: the subclasses run every test again in dark mode and at a larger font. */
+    protected open val dark: Boolean = false
+    protected open val fontScale: Float = 1f
     private val screen = ScreenSpec(1080, 2400, 420)
     private val opened = mutableListOf<Route>()
     private lateinit var store: FakeScriptStore
@@ -65,6 +70,13 @@ class HomeScreenUiTest {
     @After
     fun tearDown() {
         Dispatchers.resetMain()
+    }
+
+
+    /** Scrolls the list to a control that a larger font pushed off screen, then finds it. */
+    private fun entry(label: String): SemanticsNodeInteraction {
+        runCatching { rule.onNode(hasScrollAction()).performScrollToNode(hasText(label)) }
+        return rule.onNodeWithText(label)
     }
 
     private fun text(
@@ -95,40 +107,40 @@ class HomeScreenUiTest {
                 deleted = MutableStateFlow(null),
             )
         val app = AppUiState(loaded = true, onboardingDone = true, service = service)
-        rule.setContent { NegaTheme(darkTheme = false) { HomeScreen(viewModel, app) { opened += it } } }
+        rule.setContent { TestLook(dark, fontScale) { HomeScreen(viewModel, app) { opened += it } } }
     }
 
     @Test
     fun showsTheBrandAndTheMainEntries() {
         show()
-        rule.onNodeWithText("Nega").assertIsDisplayed()
-        rule.onNodeWithText(text(R.string.home_panel_open)).assertIsDisplayed()
-        rule.onNodeWithText(text(R.string.home_new_script)).assertIsDisplayed()
-        rule.onNodeWithText(text(R.string.home_new_smart)).assertIsDisplayed()
-        rule.onNodeWithText(text(R.string.home_quick_title)).assertIsDisplayed()
+        entry("Nega").assertIsDisplayed()
+        entry(text(R.string.home_panel_open)).assertIsDisplayed()
+        entry(text(R.string.home_new_script)).assertIsDisplayed()
+        entry(text(R.string.home_new_smart)).assertIsDisplayed()
+        entry(text(R.string.home_quick_title)).assertIsDisplayed()
     }
 
     @Test
     fun anEmptyLibrarySaysSo() {
         show()
-        rule.onNodeWithText(text(R.string.home_empty_title)).assertExists()
+        entry(text(R.string.home_empty_title)).assertExists()
     }
 
     @Test
     fun savedScriptsAreListedAndTheEmptyMessageGoesAway() {
         show(listOf(script("a", "Alpha"), script("b", "Beta")))
-        rule.onNodeWithText("Alpha").assertExists()
-        rule.onNodeWithText("Beta").assertExists()
-        rule.onNodeWithText(text(R.string.home_empty_title)).assertDoesNotExist()
+        entry("Alpha").assertExists()
+        entry("Beta").assertExists()
+        entry(text(R.string.home_empty_title)).assertDoesNotExist()
     }
 
     @Test
     fun theEntriesOpenTheRightScreens() {
         show(listOf(script("a", "Alpha")))
-        rule.onNodeWithText(text(R.string.home_new_script)).performClick()
-        rule.onNodeWithText(text(R.string.home_new_smart)).performClick()
-        rule.onNodeWithText(text(R.string.home_quick_title)).performClick()
-        rule.onNodeWithText("Alpha").performClick()
+        entry(text(R.string.home_new_script)).performClick()
+        entry(text(R.string.home_new_smart)).performClick()
+        entry(text(R.string.home_quick_title)).performClick()
+        entry("Alpha").performClick()
         assertEquals(
             listOf(Route.Editor(null, false), Route.Editor(null, true), Route.QuickScenario, Route.Editor("a", false)),
             opened,
@@ -146,41 +158,41 @@ class HomeScreenUiTest {
     @Test
     fun whenTheServiceIsOffHomeSaysSoAndOffersToTurnItOn() {
         show(service = ServiceStatus.Off)
-        rule.onNodeWithText(text(R.string.status_service_off)).assertExists()
-        rule.onNodeWithText(text(R.string.home_turn_on)).assertExists()
+        entry(text(R.string.status_service_off)).assertExists()
+        entry(text(R.string.home_turn_on)).assertExists()
     }
 
     @Test
     fun whenTheServiceIsReadyThereIsNothingToTurnOn() {
         show(service = ServiceStatus.Ready)
-        rule.onNodeWithText(text(R.string.status_service_ready)).assertExists()
-        rule.onNodeWithText(text(R.string.home_turn_on)).assertDoesNotExist()
+        entry(text(R.string.status_service_ready)).assertExists()
+        entry(text(R.string.home_turn_on)).assertDoesNotExist()
     }
 
     @Test
     fun pastedTextIsImportedAndConfirmed() {
         show()
         rule.onNode(hasScrollAction()).performScrollToNode(hasText(text(R.string.home_import_title)))
-        rule.onNodeWithText(text(R.string.home_import_title)).performClick()
-        rule.onNodeWithText(text(R.string.import_choose_file)).assertExists()
+        entry(text(R.string.home_import_title)).performClick()
+        entry(text(R.string.import_choose_file)).assertExists()
         val json =
             """{"schema":1,"name":"Pasted","mode":"simple","screen":{"w":1080,"h":2400,"density":420},""" +
                 """"run":{"loops":1,"globalTimerMs":0,"startDelayMs":0,"countdownSec":0},""" +
                 """"steps":[{"type":"wait","ms":100}]}"""
-        rule.onNodeWithText(text(R.string.import_paste_hint)).performTextInput(json)
-        rule.onNodeWithText(text(R.string.import_paste_action)).performClick()
+        entry(text(R.string.import_paste_hint)).performTextInput(json)
+        entry(text(R.string.import_paste_action)).performClick()
         rule.waitForIdle()
         assertEquals(listOf("Pasted"), store.saved.map { it.name })
-        rule.onNodeWithText(text(R.string.msg_imported, "Pasted")).assertExists()
+        entry(text(R.string.msg_imported, "Pasted")).assertExists()
     }
 
     @Test
     fun aBrokenPastedTextStoresNothing() {
         show()
         rule.onNode(hasScrollAction()).performScrollToNode(hasText(text(R.string.home_import_title)))
-        rule.onNodeWithText(text(R.string.home_import_title)).performClick()
-        rule.onNodeWithText(text(R.string.import_paste_hint)).performTextInput("this is not a script")
-        rule.onNodeWithText(text(R.string.import_paste_action)).performClick()
+        entry(text(R.string.home_import_title)).performClick()
+        entry(text(R.string.import_paste_hint)).performTextInput("this is not a script")
+        entry(text(R.string.import_paste_action)).performClick()
         rule.waitForIdle()
         assertTrue(store.saved.isEmpty())
     }
