@@ -2,7 +2,7 @@ Auto Clicker Nega: Master Blueprint v2
 
 One consolidated specification · 22 October 2026, revised 3 November 2026 · Android app (minSdk 30), static website and web Studio · Kotlin + Jetpack Compose (no Material components)
 
-> **Status.** This is the single source of truth. It replaces the earlier draft and all of its appendices. **Revised 3 November 2026:** Google Play is the only distribution channel (no direct-APK route), minSdk is 30, a "Start in X" wait of up to 12 hours replaces scheduled start, account-safety rules are added, and gate T8 is new. No code has been generated and nothing has been pushed. Every value the owner has not supplied is marked **OWNER INPUT** and is never guessed. Nothing is deferred to a later version: every feature listed here is built before release.
+> **Status.** This is the single source of truth. It replaces the earlier draft and all of its appendices. **Revised 3 November 2026:** Google Play is the only distribution channel (no direct-APK route), minSdk is 30, a "Start in X" wait of up to 12 hours replaces scheduled start, account-safety rules are added, and gate T8 is new. The build is under way: batches B00 to B14 are done and verification work (docs/VERIFICATION.md) is closing the gaps before B15. This sentence was updated on 21 December 2026. Every value the owner has not supplied is marked **OWNER INPUT** and is never guessed. Nothing is deferred to a later version: every feature listed here is built before release.
 
 ## 1. Owner inputs still open
 

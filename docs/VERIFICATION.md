@@ -55,10 +55,8 @@ malformed imports and the editor form items are done and removed), 3 wait for a 
 and 8 only a phone can settle.
 
 Can be closed now (emulator or a decision):
-0. Decision: restore an editor session after the OS kills the app (see "Process death" below).
 4. Android-side unit tests: gesture dispatcher and the window handling that needs a device (see below).
-5. Compose UI tests for the screens that take view models (Home, Onboarding, the editors); the components and the disclosure are done (see below).
-16. Whether the "Imported ..." banner on Home is meant to stay until dismissed (a decision).
+5. Compose UI tests for the Smart editor, the Quick scenario wizard and the Detection lab screens (Home, Onboarding and the Simple editor are done).
 
 Waiting for a later batch:
 17. Number and text conditions on a real screen (OCR engine, B16).
@@ -343,3 +341,40 @@ and I caught that from the unchanged files before pushing the second one).
 Not covered: screens that take view models (Home, Onboarding, the editors, the wizard, the lab) are covered only by the
 emulator runs; dark mode and large font for the components; and anything that needs a real device (haptics, the system
 back gesture, window insets).
+
+## Closing the gaps before moving main (check 51477782220 and later: 818 tests, 0 failures)
+
+Import banner (item 16, decided: confirmations dismiss themselves). A confirmation ("Imported ...") now goes away after
+five seconds; a failure, or a notice that asks the person to do something, stays until dismissed, and a newer message is
+never cleared by an older timer. Six view-model tests (virtual time) cover it, and the picker run on the emulator
+(50674484891, 31 passes) showed the real banner gone after six seconds.
+
+Restoring an editor session after the OS ends the app (decided: yes). Two things are now kept in the system's saved
+state: the list of open screens (RouteCodec, plain text, nothing restored until onboarding is done so the disclosure can
+never be skipped) and the editor's unsaved script (DraftKeeper, dropped once it equals what is stored, not kept if over
+300,000 characters). Tests: 7 for the route codec, 12 for the editor (a typed name is kept; a new editor built from that
+saved state comes back with it, as an edit of the same stored script; kept again for a second kill; let go of after save,
+discard or undoing the change; an unreadable or oversized value is ignored). On the emulator (run 51183346161: 129
+passes, 0 failures): the process was killed for real (kill -9, PID confirmed changed) while an unsaved name was typed; the
+editor reopened with the name, nothing was saved by itself, Save stored it as an edit of the same script (steps intact,
+old name gone), Back went to Home, and a kill on Home came back to Home. The same came back after Android destroyed the
+activity ("don't keep activities"). It took four tries to prove this, and the first three were harness mistakes: Android
+only hands back saved state when the app is brought back like a launcher does it, and only if it was started like a
+launcher started it.
+
+Dark mode and large font in unit tests. The component tests run in four looks (normal, dark, 200% font, both), each look
+class proving it really applies (dark background luminance, the font scale reaching the content), and touch targets of at
+least 48 dp are measured in the density Compose really uses (buttons, stepper, switch, segmented control all pass).
+Android scales large text on a curve, so 200% is about 1.6 times, not double.
+
+Compose tests for screens that take view models, on in-memory ports (shared fakes): Home (9 tests: entries, empty state,
+list, routes opened, run button starts the right script, service off and ready, paste import and its confirmation, a broken
+paste stores nothing), Onboarding (5: welcome, disclosure before any settings link, agreeing is saved once, declining saves
+nothing, ready state finishes) and the Simple editor (8: empty new script cannot be saved, adding a step, saving, a typed
+name, a stored script opens clean, leaving with and without changes, keep editing, discard). Each runs again in dark mode,
+at 200% font and both (815 tests then), with scrolling to a control that a larger font pushes off screen; all pass.
+Control: I broke the app in two places (agreeing saved nothing; the run button started the wrong script) and exactly the
+two matching tests failed out of 741; reverted, and I checked the files had changed back.
+
+Not covered: Compose tests for the Smart editor, the Quick scenario wizard and the Detection lab screens; haptics, the
+system back gesture and window insets (need a phone); and layout at font scales other than 100% and 200%.
