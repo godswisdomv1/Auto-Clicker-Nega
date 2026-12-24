@@ -1,0 +1,160 @@
+package com.zdmgold.autoclickernega.ui.editor
+
+import android.content.Context
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodes
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zdmgold.autoclickernega.R
+import com.zdmgold.autoclickernega.core.model.ScreenSpec
+import com.zdmgold.autoclickernega.core.model.ScriptBody
+import com.zdmgold.autoclickernega.data.ScriptFileGateway
+import com.zdmgold.autoclickernega.testing.FakeDraftStore
+import com.zdmgold.autoclickernega.testing.FakeOverlay
+import com.zdmgold.autoclickernega.testing.FakeScriptStore
+import com.zdmgold.autoclickernega.testing.FakeSettingsStore
+import com.zdmgold.autoclickernega.testing.FakeTemplateStore
+import com.zdmgold.autoclickernega.testing.TestLook
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+/** The Smart editor: events, their conditions and actions, and the three-condition limit. */
+@OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [36], qualifiers = "w411dp-h891dp-xxhdpi")
+open class SmartEditorScreenUiTest {
+    @get:Rule
+    val rule = createComposeRule()
+
+    private val context: Context = ApplicationProvider.getApplicationContext()
+
+    /** The look under test: the subclasses run every test again in dark mode and at a larger font. */
+    protected open val dark: Boolean = false
+    protected open val fontScale: Float = 1f
+    private val screen = ScreenSpec(1080, 2400, 420)
+    private val store = FakeScriptStore()
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    private fun text(id: Int) = context.getString(id)
+
+    /** Scrolls the topmost scrolling area to a control a larger font pushed off screen, then finds it. */
+    private fun entry(label: String): SemanticsNodeInteraction {
+        runCatching { rule.onAllNodes(hasScrollAction()).onLast().performScrollToNode(hasText(label)) }
+        return rule.onNodeWithText(label)
+    }
+
+    private fun clickTopmost(label: String) {
+        runCatching { rule.onAllNodes(hasScrollAction()).onLast().performScrollToNode(hasText(label)) }
+        rule.onAllNodesWithText(label).onLast().performClick()
+    }
+
+    private fun show() {
+        val deps =
+            EditorDependencies(
+                scripts = store,
+                drafts = FakeDraftStore(),
+                settings = FakeSettingsStore(),
+                templates = FakeTemplateStore(),
+                overlay = FakeOverlay(),
+                deleted = MutableStateFlow(null),
+                files = ScriptFileGateway(context),
+                appVersion = "test",
+            )
+        val viewModel = EditorViewModel(deps, screen, null, true, text(R.string.editor_default_name))
+        rule.setContent { TestLook(dark, fontScale) { EditorScreen(viewModel, screen) {} } }
+    }
+
+    private fun addACondition(kind: Int) {
+        clickTopmost(text(R.string.event_add_condition))
+        entry(text(R.string.cond_pick_title)).assertIsDisplayed()
+        clickTopmost(text(kind))
+        clickTopmost(text(R.string.action_done))
+    }
+
+    @Test
+    fun aNewSmartScriptOffersAnEventAndCannotBeSavedYet() {
+        show()
+        entry(text(R.string.smart_add_event)).assertIsDisplayed()
+        entry(text(R.string.smart_no_events)).assertExists()
+        entry(text(R.string.action_save)).assertIsNotEnabled()
+    }
+
+    @Test
+    fun addingAnEventOpensItsSheetWithTheOptionsToFillIn() {
+        show()
+        entry(text(R.string.smart_add_event)).performClick()
+        entry(text(R.string.event_name)).assertExists()
+        entry(text(R.string.event_add_condition)).assertExists()
+        entry(text(R.string.event_add_action)).assertExists()
+        entry(text(R.string.event_enabled)).assertExists()
+    }
+
+    @Test
+    fun anEventWithAnActionCanBeSavedAsASmartScript() {
+        show()
+        entry(text(R.string.smart_add_event)).performClick()
+        clickTopmost(text(R.string.event_add_action))
+        entry(text(R.string.act_pick_title)).assertIsDisplayed()
+        clickTopmost(text(R.string.act_stop))
+        clickTopmost(text(R.string.action_done))
+        entry(text(R.string.action_save)).assertIsEnabled().performClick()
+        rule.waitForIdle()
+        val saved = store.saved.single()
+        val body = saved.body as ScriptBody.Smart
+        assertEquals(1, body.events.size)
+        assertEquals(1, body.events.single().actions.size)
+    }
+
+    @Test
+    fun theOperatorChoiceAppearsOnlyFromTwoConditions() {
+        show()
+        entry(text(R.string.smart_add_event)).performClick()
+        entry(text(R.string.event_op_or)).assertDoesNotExist()
+        addACondition(R.string.cond_timer)
+        entry(text(R.string.event_op_or)).assertExists()
+        entry(text(R.string.event_op_and)).assertExists()
+    }
+
+    @Test
+    fun anEventHoldsAtMostThreeConditions() {
+        show()
+        entry(text(R.string.smart_add_event)).performClick()
+        addACondition(R.string.cond_timer)
+        addACondition(R.string.cond_timer)
+        entry(text(R.string.event_condition_limit)).assertDoesNotExist()
+        addACondition(R.string.cond_timer)
+        entry(text(R.string.event_condition_limit)).assertExists()
+        entry(text(R.string.event_add_condition)).assertIsNotEnabled()
+    }
+}
