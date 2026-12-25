@@ -1,0 +1,5 @@
+FAILED com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenLargeFontUiTest anEventWithAnActionCanBeSavedAsASmartScript java.util.NoSuchElementException: List is empty.
+FAILED com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenDarkUiTest anEventWithAnActionCanBeSavedAsASmartScript java.util.NoSuchElementException: List is empty.
+FAILED com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenUiTest anEventWithAnActionCanBeSavedAsASmartScript java.util.NoSuchElementException: List is empty.
+FAILED com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenDarkLargeFontUiTest anEventWithAnActionCanBeSavedAsASmartScript java.util.NoSuchElementException: List is empty.
+tests=866 failures=4 errors=0 skipped=0
