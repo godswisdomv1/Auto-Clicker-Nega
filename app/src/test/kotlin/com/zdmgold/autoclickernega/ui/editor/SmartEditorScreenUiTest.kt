@@ -122,20 +122,34 @@ open class SmartEditorScreenUiTest {
         entry(text(R.string.event_enabled)).assertExists()
     }
 
+    private fun texts(): String =
+        rule.onRoot().printToString(maxDepth = 14).lines()
+            .filter { "Text = " in it || "ContentDescription" in it }
+            .joinToString(" / ") { it.substringAfter("= ").trim() }
+
+    private fun count(id: Int) = rule.onAllNodesWithText(text(id)).fetchSemanticsNodes().size
+
+    private fun checkpoint(
+        step: String,
+        ok: Boolean,
+    ) = assertTrue("$step: ${texts()}", ok)
+
     @Test
     fun anEventWithAnActionCanBeSavedAsASmartScript() {
         show()
         entry(text(R.string.smart_add_event)).performClick()
+        checkpoint("the event sheet opened", count(R.string.event_add_action) > 0)
         clickTopmost(text(R.string.event_add_action))
         entry(text(R.string.act_pick_title)).assertIsDisplayed()
         clickTopmost(text(R.string.act_stop))
+        checkpoint("the stop action was added", count(R.string.act_stop) > 0)
         clickTopmost(text(R.string.action_done))
+        checkpoint("the event is listed", count(R.string.smart_no_events) == 0)
         entry(text(R.string.action_save)).assertIsEnabled()
         entry(text(R.string.action_save)).performClick()
         rule.waitForIdle()
-        assertTrue("nothing saved; screen: ${rule.onRoot().printToString(maxDepth = 12)}", store.saved.isNotEmpty())
-        val saved = store.saved.single()
-        val body = saved.body as ScriptBody.Smart
+        checkpoint("something was saved", store.saved.isNotEmpty())
+        val body = store.saved.single().body as ScriptBody.Smart
         assertEquals(1, body.events.size)
         val event = body.events.single()
         assertEquals(1, event.actions.size)
