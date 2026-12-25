@@ -146,9 +146,10 @@ open class SmartEditorScreenUiTest {
         clickTopmost(text(R.string.action_done))
         checkpoint("the event is listed", count(R.string.smart_no_events) == 0)
         entry(text(R.string.action_save)).assertIsEnabled()
+        val before = texts()
         entry(text(R.string.action_save)).performClick()
         rule.waitForIdle()
-        checkpoint("something was saved", store.saved.isNotEmpty())
+        checkpoint("something was saved; before the click it showed: $before; after it", store.saved.isNotEmpty())
         val body = store.saved.single().body as ScriptBody.Smart
         assertEquals(1, body.events.size)
         val event = body.events.single()
