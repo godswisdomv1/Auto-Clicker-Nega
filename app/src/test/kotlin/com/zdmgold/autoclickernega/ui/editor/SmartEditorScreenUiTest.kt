@@ -133,7 +133,8 @@ open class SmartEditorScreenUiTest {
         val saved = store.saved.single()
         val body = saved.body as ScriptBody.Smart
         assertEquals(1, body.events.size)
-        assertEquals(1, body.events.single().actions.size)
+        val event = body.events.single()
+        assertEquals(1, event.actions.size)
     }
 
     @Test
@@ -147,12 +148,13 @@ open class SmartEditorScreenUiTest {
     }
 
     @Test
-    fun anEventHoldsAtMostThreeConditions() {
+    fun anEventHoldsAtMostThreeConditionsAndSaysSo() {
         show()
         entry(text(R.string.smart_add_event)).performClick()
-        addACondition(R.string.cond_timer)
+        // A new event starts with one condition, so two more reach the limit.
         addACondition(R.string.cond_timer)
         entry(text(R.string.event_condition_limit)).assertDoesNotExist()
+        entry(text(R.string.event_add_condition)).assertIsEnabled()
         addACondition(R.string.cond_timer)
         entry(text(R.string.event_condition_limit)).assertExists()
         entry(text(R.string.event_add_condition)).assertIsNotEnabled()

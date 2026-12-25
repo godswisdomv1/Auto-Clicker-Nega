@@ -58,7 +58,11 @@ android {
             // Compose UI tests run on the JVM with Robolectric, which needs the app's resources and, on Android 16
             // and later under JDK 21, access to one internal package.
             isIncludeAndroidResources = true
-            all { it.jvmArgs("--add-exports=java.base/jdk.internal.access=ALL-UNNAMED") }
+            all {
+                it.jvmArgs("--add-exports=java.base/jdk.internal.access=ALL-UNNAMED")
+                // Print why a test failed, not only that it did, so a failure can be read from the CI log.
+                it.testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
+            }
         }
     }
 }
