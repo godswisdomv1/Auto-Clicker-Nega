@@ -1,0 +1,29 @@
+FAILED com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenLargeFontUiTest anEventWithAnActionCanBeSavedAsASmartScript java.lang.AssertionError: nothing saved; screen: Printing with useUnmergedTree = 'false'
+Node #8208 at (l=0.0, t=0.0, r=1233.0, b=2673.0)px
+ |-Node #8211 at (l=24.0, t=12.0, r=168.0, b=156.0)px
+ | ContentDescription = '[Back]'
+ | Focused = 'false'
+ | Role = 'Button'
+ | Actions = [OnClick, RequestFoc
+FAILED com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenDarkUiTest anEventWithAnActionCanBeSavedAsASmartScript java.lang.AssertionError: nothing saved; screen: Printing with useUnmergedTree = 'false'
+Node #6795 at (l=0.0, t=0.0, r=1233.0, b=2673.0)px
+ |-Node #6798 at (l=24.0, t=12.0, r=168.0, b=156.0)px
+ | ContentDescription = '[Back]'
+ | Focused = 'false'
+ | Role = 'Button'
+ | Actions = [OnClick, RequestFoc
+FAILED com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenUiTest anEventWithAnActionCanBeSavedAsASmartScript java.lang.AssertionError: nothing saved; screen: Printing with useUnmergedTree = 'false'
+Node #9621 at (l=0.0, t=0.0, r=1233.0, b=2673.0)px
+ |-Node #9624 at (l=24.0, t=12.0, r=168.0, b=156.0)px
+ | ContentDescription = '[Back]'
+ | Focused = 'false'
+ | Role = 'Button'
+ | Actions = [OnClick, RequestFoc
+FAILED com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenDarkLargeFontUiTest anEventWithAnActionCanBeSavedAsASmartScript java.lang.AssertionError: nothing saved; screen: Printing with useUnmergedTree = 'false'
+Node #5382 at (l=0.0, t=0.0, r=1233.0, b=2673.0)px
+ |-Node #5385 at (l=24.0, t=12.0, r=168.0, b=156.0)px
+ | ContentDescription = '[Back]'
+ | Focused = 'false'
+ | Role = 'Button'
+ | Actions = [OnClick, RequestFoc
+tests=866 failures=4 errors=0 skipped=0
