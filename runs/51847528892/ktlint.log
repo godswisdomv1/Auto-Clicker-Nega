@@ -1,0 +1,7 @@
+app/src/test/kotlin/com/zdmgold/autoclickernega/ui/editor/SmartEditorScreenUiTest.kt:126:13: Expected newline before '.' (standard:chain-method-continuation)
+app/src/test/kotlin/com/zdmgold/autoclickernega/ui/editor/SmartEditorScreenUiTest.kt:126:22: Expected newline before '.' (standard:chain-method-continuation)
+app/src/test/kotlin/com/zdmgold/autoclickernega/ui/editor/SmartEditorScreenUiTest.kt:126:51: Expected newline before '.' (standard:chain-method-continuation)
+21:02:48.345 [main] WARN com.pinterest.ktlint.cli.internal.KtlintCommandLine -- Lint has found errors than can be autocorrected using 'ktlint --format'
+
+Summary error count (descending) by rule:
+  standard:chain-method-continuation: 3
