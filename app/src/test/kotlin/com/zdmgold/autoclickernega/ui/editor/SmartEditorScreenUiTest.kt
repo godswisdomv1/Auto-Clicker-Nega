@@ -11,8 +11,10 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.printToString
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zdmgold.autoclickernega.R
@@ -33,6 +35,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -130,6 +133,7 @@ open class SmartEditorScreenUiTest {
         entry(text(R.string.action_save)).assertIsEnabled()
         entry(text(R.string.action_save)).performClick()
         rule.waitForIdle()
+        assertTrue("nothing saved; screen: ${rule.onRoot().printToString(maxDepth = 12)}", store.saved.isNotEmpty())
         val saved = store.saved.single()
         val body = saved.body as ScriptBody.Smart
         assertEquals(1, body.events.size)
