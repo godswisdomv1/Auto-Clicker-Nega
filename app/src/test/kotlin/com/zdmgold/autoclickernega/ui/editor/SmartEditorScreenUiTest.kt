@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.printToString
 import androidx.test.core.app.ApplicationProvider
@@ -70,15 +71,19 @@ open class SmartEditorScreenUiTest {
 
     private fun text(id: Int) = context.getString(id)
 
-    /** Scrolls the topmost scrolling area to a control a larger font pushed off screen, then finds it. */
+    /** Brings a control that a larger font or a long sheet pushed out of view into view, then finds it. */
     private fun entry(label: String): SemanticsNodeInteraction {
         runCatching { rule.onAllNodes(hasScrollAction()).onLast().performScrollToNode(hasText(label)) }
-        return rule.onNodeWithText(label)
+        val node = rule.onNodeWithText(label)
+        runCatching { node.performScrollTo() }
+        return node
     }
 
     private fun clickTopmost(label: String) {
         runCatching { rule.onAllNodes(hasScrollAction()).onLast().performScrollToNode(hasText(label)) }
-        rule.onAllNodesWithText(label).onLast().performClick()
+        val node = rule.onAllNodesWithText(label).onLast()
+        runCatching { node.performScrollTo() }
+        node.performClick()
     }
 
     private fun show() {
