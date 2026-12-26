@@ -148,7 +148,11 @@ open class SmartEditorScreenUiTest {
         entry(text(R.string.act_pick_title)).assertIsDisplayed()
         clickTopmost(text(R.string.act_stop))
         checkpoint("the stop action was added", count(R.string.act_stop) > 0)
+        val done = rule.onAllNodesWithText(text(R.string.action_done)).onLast().fetchSemanticsNode()
+        val root = rule.onRoot().fetchSemanticsNode()
+        val where = "done at ${done.boundsInRoot} touch ${done.touchBoundsInRoot}, root ${root.boundsInRoot}"
         clickTopmost(text(R.string.action_done))
+        checkpoint("the event sheet closed after Done ($where)", count(R.string.event_add_action) == 0)
         checkpoint("the event is listed", count(R.string.smart_no_events) == 0)
         entry(text(R.string.action_save)).assertIsEnabled()
         val before = texts()
