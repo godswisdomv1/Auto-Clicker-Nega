@@ -1,6 +1,7 @@
 package com.zdmgold.autoclickernega.ui.editor
 
 import android.content.Context
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.printToString
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -43,6 +45,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
+private const val SHEET_SETTLE_MS = 1_000L
+
 /** The Smart editor: events, their conditions and actions, and the three-condition limit. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
@@ -58,9 +62,6 @@ open class SmartEditorScreenUiTest {
     protected open val fontScale: Float = 1f
     private val screen = ScreenSpec(1080, 2400, 420)
 
-    private companion object {
-        const val SHEET_SETTLE_MS = 1_000L
-    }
     private val store = FakeScriptStore()
 
     @Before
@@ -87,8 +88,9 @@ open class SmartEditorScreenUiTest {
         runCatching { rule.onAllNodes(hasScrollAction()).onLast().performScrollToNode(hasText(label)) }
         val node = rule.onAllNodesWithText(label).onLast()
         runCatching { node.performScrollTo() }
-        node.performClick()
-        // A sheet takes 400 ms to slide away; until it has, it still covers what is underneath.
+        // The control's own click action, the one a screen reader uses: a touch at a button inside a sheet that is
+        // still sliding in or out can land on the sheet instead.
+        node.performSemanticsAction(SemanticsActions.OnClick)
         rule.mainClock.advanceTimeBy(SHEET_SETTLE_MS)
     }
 
@@ -133,10 +135,11 @@ open class SmartEditorScreenUiTest {
         entry(text(R.string.event_enabled)).assertExists()
     }
 
-    private fun texts(): String =
-        rule.onRoot().printToString(maxDepth = 14).lines()
-            .filter { "Text = " in it || "ContentDescription" in it }
-            .joinToString(" / ") { it.substringAfter("= ").trim() }
+    private fun texts(): String {
+        val lines = rule.onRoot().printToString(maxDepth = 14).lines()
+        val shown = lines.filter { "Text = " in it || "ContentDescription" in it }
+        return shown.joinToString(" / ") { it.substringAfter("= ").trim() }
+    }
 
     private fun count(id: Int) = rule.onAllNodesWithText(text(id)).fetchSemanticsNodes().size
 
