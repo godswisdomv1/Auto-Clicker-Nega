@@ -57,6 +57,10 @@ open class SmartEditorScreenUiTest {
     protected open val dark: Boolean = false
     protected open val fontScale: Float = 1f
     private val screen = ScreenSpec(1080, 2400, 420)
+
+    private companion object {
+        const val SHEET_SETTLE_MS = 1_000L
+    }
     private val store = FakeScriptStore()
 
     @Before
@@ -84,6 +88,8 @@ open class SmartEditorScreenUiTest {
         val node = rule.onAllNodesWithText(label).onLast()
         runCatching { node.performScrollTo() }
         node.performClick()
+        // A sheet takes 400 ms to slide away; until it has, it still covers what is underneath.
+        rule.mainClock.advanceTimeBy(SHEET_SETTLE_MS)
     }
 
     private fun show() {
