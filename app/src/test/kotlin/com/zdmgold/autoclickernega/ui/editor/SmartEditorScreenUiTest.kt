@@ -1,6 +1,7 @@
 package com.zdmgold.autoclickernega.ui.editor
 
 import android.content.Context
+import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -9,7 +10,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
@@ -54,7 +55,7 @@ private const val SHEET_SETTLE_MS = 1_000L
 @Config(sdk = [36], qualifiers = "w411dp-h891dp-xxhdpi")
 open class SmartEditorScreenUiTest {
     @get:Rule
-    val rule = createComposeRule()
+    val rule = createAndroidComposeRule<ComponentActivity>()
 
     private val context: Context = ApplicationProvider.getApplicationContext()
 
@@ -177,6 +178,21 @@ open class SmartEditorScreenUiTest {
         assertEquals(1, body.events.size)
         val event = body.events.single()
         assertEquals(1, event.actions.size)
+    }
+
+    @Test
+    fun diagnosticWhichWaysCloseTheEventSheet() {
+        show()
+        entry(text(R.string.smart_add_event)).performClick()
+        val open0 = count(R.string.event_add_action)
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        rule.waitForIdle()
+        val afterBack = count(R.string.event_add_action)
+        entry(text(R.string.smart_add_event)).performClick()
+        val reopened = count(R.string.event_add_action)
+        clickTopmost(text(R.string.action_done))
+        val afterDone = count(R.string.event_add_action)
+        checkpoint("open=$open0 afterBack=$afterBack reopened=$reopened afterDone=$afterDone", false)
     }
 
     @Test
