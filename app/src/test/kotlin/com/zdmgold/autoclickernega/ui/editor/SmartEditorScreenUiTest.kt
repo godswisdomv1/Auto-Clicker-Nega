@@ -2,6 +2,7 @@ package com.zdmgold.autoclickernega.ui.editor
 
 import android.content.Context
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -159,9 +160,13 @@ open class SmartEditorScreenUiTest {
         checkpoint("the stop action was added", count(R.string.act_stop) > 0)
         val done = rule.onAllNodesWithText(text(R.string.action_done)).onLast().fetchSemanticsNode()
         val root = rule.onRoot().fetchSemanticsNode()
-        val where = "done at ${done.boundsInRoot} touch ${done.touchBoundsInRoot}, root ${root.boundsInRoot}"
+        val doneCount = count(R.string.action_done)
+        val disabled = done.config.contains(SemanticsProperties.Disabled)
+        val where = "done x$doneCount disabled=$disabled at ${done.boundsInRoot}, root ${root.boundsInRoot}"
         clickTopmost(text(R.string.action_done))
-        checkpoint("the event sheet closed after Done ($where)", count(R.string.event_add_action) == 0)
+        val doneNow = count(R.string.action_done)
+        val closed = count(R.string.event_add_action) == 0
+        checkpoint("the event sheet closed after Done ($where), Done nodes now $doneNow", closed)
         checkpoint("the event is listed", count(R.string.smart_no_events) == 0)
         entry(text(R.string.action_save)).assertIsEnabled()
         val before = texts()
