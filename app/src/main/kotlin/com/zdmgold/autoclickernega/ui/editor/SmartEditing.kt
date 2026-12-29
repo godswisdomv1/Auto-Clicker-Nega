@@ -203,7 +203,7 @@ object SmartEditing {
 
     private fun defaultTimer() = Condition.Timer(TimerSince.RunStart, Comparison.Gte, DEFAULT_TIMER_MS)
 
-    fun canAddCondition(event: Event): Boolean = event.whenExpr.items.size < Limits.MAX_CONDITIONS
+    fun canAddCondition(event: Event): Boolean = event.whenExpr.items.size < Limits.MAX_CONDITIONS + 1
 
     fun setOp(
         script: Script,
