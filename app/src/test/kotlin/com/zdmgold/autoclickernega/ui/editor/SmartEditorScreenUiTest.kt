@@ -1,16 +1,13 @@
 package com.zdmgold.autoclickernega.ui.editor
 
 import android.content.Context
-import androidx.activity.ComponentActivity
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
@@ -18,7 +15,6 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.printToString
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -47,15 +43,13 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-private const val SHEET_SETTLE_MS = 1_000L
-
 /** The Smart editor: events, their conditions and actions, and the three-condition limit. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36], qualifiers = "w411dp-h891dp-xxhdpi")
 open class SmartEditorScreenUiTest {
     @get:Rule
-    val rule = createAndroidComposeRule<ComponentActivity>()
+    val rule = createComposeRule()
 
     private val context: Context = ApplicationProvider.getApplicationContext()
 
@@ -90,10 +84,7 @@ open class SmartEditorScreenUiTest {
         runCatching { rule.onAllNodes(hasScrollAction()).onLast().performScrollToNode(hasText(label)) }
         val node = rule.onAllNodesWithText(label).onLast()
         runCatching { node.performScrollTo() }
-        // The control's own click action, the one a screen reader uses: a touch at a button inside a sheet that is
-        // still sliding in or out can land on the sheet instead.
-        node.performSemanticsAction(SemanticsActions.OnClick)
-        rule.mainClock.advanceTimeBy(SHEET_SETTLE_MS)
+        node.performClick()
     }
 
     private fun show() {
@@ -154,45 +145,23 @@ open class SmartEditorScreenUiTest {
     fun anEventWithAnActionCanBeSavedAsASmartScript() {
         show()
         entry(text(R.string.smart_add_event)).performClick()
-        checkpoint("the event sheet opened", count(R.string.event_add_action) > 0)
         clickTopmost(text(R.string.event_add_action))
         entry(text(R.string.act_pick_title)).assertIsDisplayed()
         clickTopmost(text(R.string.act_stop))
-        checkpoint("the stop action was added", count(R.string.act_stop) > 0)
-        val done = rule.onAllNodesWithText(text(R.string.action_done)).onLast().fetchSemanticsNode()
-        val root = rule.onRoot().fetchSemanticsNode()
-        val doneCount = count(R.string.action_done)
-        val disabled = done.config.contains(SemanticsProperties.Disabled)
-        val where = "done x$doneCount disabled=$disabled at ${done.boundsInRoot}, root ${root.boundsInRoot}"
+        // Choosing an action opens that action's own sheet; its Done returns to the event, whose Done then closes it.
         clickTopmost(text(R.string.action_done))
-        val doneNow = count(R.string.action_done)
-        val closed = count(R.string.event_add_action) == 0
-        checkpoint("the event sheet closed after Done ($where), Done nodes now $doneNow", closed)
+        checkpoint("back on the event sheet", count(R.string.event_add_action) > 0)
+        clickTopmost(text(R.string.action_done))
+        checkpoint("the event sheet closed", count(R.string.event_add_action) == 0)
         checkpoint("the event is listed", count(R.string.smart_no_events) == 0)
         entry(text(R.string.action_save)).assertIsEnabled()
-        val before = texts()
         entry(text(R.string.action_save)).performClick()
         rule.waitForIdle()
-        checkpoint("something was saved; before the click it showed: $before; after it", store.saved.isNotEmpty())
+        checkpoint("something was saved", store.saved.isNotEmpty())
         val body = store.saved.single().body as ScriptBody.Smart
         assertEquals(1, body.events.size)
         val event = body.events.single()
         assertEquals(1, event.actions.size)
-    }
-
-    @Test
-    fun diagnosticWhichWaysCloseTheEventSheet() {
-        show()
-        entry(text(R.string.smart_add_event)).performClick()
-        val open0 = count(R.string.event_add_action)
-        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
-        rule.waitForIdle()
-        val afterBack = count(R.string.event_add_action)
-        entry(text(R.string.smart_add_event)).performClick()
-        val reopened = count(R.string.event_add_action)
-        clickTopmost(text(R.string.action_done))
-        val afterDone = count(R.string.event_add_action)
-        checkpoint("open=$open0 afterBack=$afterBack reopened=$reopened afterDone=$afterDone", false)
     }
 
     @Test
