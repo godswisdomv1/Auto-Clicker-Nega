@@ -97,6 +97,7 @@ class QuickScenarioViewModel(
     }
 
     fun run() {
+        if (savedScript != null) return
         val script = savedScript ?: return
         val started = deps.engine.start(RunRequest(script, screen))
         if (started is Outcome.Failure) mutable.update { it.copy(error = started.error) }
