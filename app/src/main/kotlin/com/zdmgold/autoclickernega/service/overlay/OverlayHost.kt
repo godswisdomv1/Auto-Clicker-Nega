@@ -68,6 +68,7 @@ class OverlayHost(
     private var opacity = DEFAULT_OPACITY
     private var position: Point? = null
     private var recordLayer: RecordLayer? = null
+    private val notice = TimedNotice(scope, ::render)
 
     override val panelVisible: StateFlow<Boolean> = visible.asStateFlow()
     override val panelCrops: SharedFlow<CropResult> = crops.asSharedFlow()
@@ -90,6 +91,9 @@ class OverlayHost(
 
     /** The panel's rectangle, or null when it is hidden. Detection uses it to avoid seeing the panel. */
     fun panelBounds(): com.zdmgold.autoclickernega.core.model.Rect? = controller?.panelBounds()
+
+    /** Says something on the panel for a moment. */
+    fun showNotice(message: String) = notice.show(message)
 
     override fun showPanel(): Outcome<Unit> {
         val c = controller ?: createController().also { controller = it }
@@ -300,7 +304,7 @@ class OverlayHost(
             ) {
                 service.getString(R.string.panel_recording, recording)
             } else {
-                statusText(state)
+                notice.text ?: statusText(state)
             }
         c.render(PanelModel(state, status, countersText(), hudModel(state), recording))
     }

@@ -2,7 +2,6 @@ package com.zdmgold.autoclickernega.service
 
 import android.accessibilityservice.AccessibilityService
 import android.content.res.Configuration
-import android.widget.Toast
 import com.zdmgold.autoclickernega.R
 import com.zdmgold.autoclickernega.core.model.Point
 import com.zdmgold.autoclickernega.core.model.ThemeMode
@@ -138,7 +137,7 @@ class ServiceRuntime(
             PictureScenario.save(name, metrics.current(), crop.box, crop.png, deps.scripts, deps.templates)
         val message =
             if (result is Outcome.Success) R.string.panel_image_saved else R.string.panel_image_failed
-        Toast.makeText(service, service.getString(message, name), Toast.LENGTH_LONG).show()
+        host?.showNotice(service.getString(message, name))
     }
 
     private fun savePosition(position: Point) {
