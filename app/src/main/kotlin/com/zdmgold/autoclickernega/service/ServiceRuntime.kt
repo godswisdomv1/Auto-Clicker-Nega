@@ -137,7 +137,7 @@ class ServiceRuntime(
             PictureScenario.save(name, metrics.current(), crop.box, crop.png, deps.scripts, deps.templates)
         val message =
             if (result is Outcome.Success) R.string.panel_image_saved else R.string.panel_image_failed
-        host?.showNotice(service.getString(message, name))
+        host?.showNotice(service.getString(message))
     }
 
     private fun savePosition(position: Point) {
