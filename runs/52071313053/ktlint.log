@@ -1,9 +1,0 @@
-app/src/test/kotlin/com/zdmgold/autoclickernega/ui/editor/SmartEditorScreenUiTest.kt:64:5: Expected a blank line for this declaration (standard:blank-line-before-declaration)
-app/src/test/kotlin/com/zdmgold/autoclickernega/ui/editor/SmartEditorScreenUiTest.kt:137:13: Expected newline before '.' (standard:chain-method-continuation)
-app/src/test/kotlin/com/zdmgold/autoclickernega/ui/editor/SmartEditorScreenUiTest.kt:137:22: Expected newline before '.' (standard:chain-method-continuation)
-app/src/test/kotlin/com/zdmgold/autoclickernega/ui/editor/SmartEditorScreenUiTest.kt:137:51: Expected newline before '.' (standard:chain-method-continuation)
-06:51:40.946 [main] WARN com.pinterest.ktlint.cli.internal.KtlintCommandLine -- Lint has found errors than can be autocorrected using 'ktlint --format'
-
-Summary error count (descending) by rule:
-  standard:chain-method-continuation: 3
-  standard:blank-line-before-declaration: 1
