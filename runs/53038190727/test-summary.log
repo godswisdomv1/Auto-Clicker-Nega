@@ -1,0 +1,5 @@
+FAILED com.zdmgold.autoclickernega.ui.home.HomeScreenLargeFontUiTest theUndoStaysInViewWhenTheListIsScrolledToTheEnd java.lang.AssertionError: Assert failed: The component with Text + InputText + EditableText contains 'Undo' (ignoreCase: false) is not displayed!
+FAILED com.zdmgold.autoclickernega.ui.home.HomeScreenDarkLargeFontUiTest theUndoStaysInViewWhenTheListIsScrolledToTheEnd java.lang.AssertionError: Assert failed: The component with Text + InputText + EditableText contains 'Undo' (ignoreCase: false) is not displayed!
+FAILED com.zdmgold.autoclickernega.ui.home.HomeScreenUiTest theUndoStaysInViewWhenTheListIsScrolledToTheEnd java.lang.AssertionError: Assert failed: The component with Text + InputText + EditableText contains 'Undo' (ignoreCase: false) is not displayed!
+FAILED com.zdmgold.autoclickernega.ui.home.HomeScreenDarkUiTest theUndoStaysInViewWhenTheListIsScrolledToTheEnd java.lang.AssertionError: Assert failed: The component with Text + InputText + EditableText contains 'Undo' (ignoreCase: false) is not displayed!
+tests=880 failures=4 errors=0 skipped=0

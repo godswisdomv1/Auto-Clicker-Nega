@@ -36,12 +36,10 @@
 > Task :app:processDebugUnitTestJavaRes
 > Task :app:testDebugUnitTest
 
-SmartEditorScreenDarkLargeFontUiTest > anEventWithAnActionCanBeSavedAsASmartScript FAILED
-    java.lang.AssertionError: the event sheet closed after Done (done at Rect.fromLTRB(96.0, 2469.0, 1137.0, 2625.0) touch Rect.fromLTRB(96.0, 2469.0, 1137.0, 2625.0), root Rect.fromLTRB(0.0, 0.0, 1233.0, 2673.0)): '[Back]' / '[New script]' / '[Name]' / 'My script' / 'My script' / '[Stop after]' / '[Decrease]' / '[No limit]' / '[Increase]' / '[Countdown]' / '[Decrease]' / '[3 s]' / '[Increase]' / '[Start in, Start now]' / '[Search rate]' / '[Auto]' / '[Fast]' / '[Battery saver]' / '[EVENTS]' / '[Event 1, 1 condition · 1 action]' / '[Move up]' / '[Move down]' / '[Add an event]' / '[Counters, 0 counters]' / '[Images, 0 images]' / '[Save]' / '[Event 1, Event name, Cooldown (ms), Event is on, Events higher in the list are checked first., Conditions, Then do]' / 'Event 1' / 'Event 1' / '0' / '0' / '[Event is on]' / '[Time >= 1 s]' / '[Add a condition]' / '[Stop the run]' / '[Move up]' / '[Move down]' / '[Add an action]' / '[Delete event]' / '[Done]'
-        at org.junit.Assert.fail(Assert.java:89)
-        at org.junit.Assert.assertTrue(Assert.java:42)
-        at com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenUiTest.checkpoint(SmartEditorScreenUiTest.kt:140)
-        at com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenUiTest.anEventWithAnActionCanBeSavedAsASmartScript(SmartEditorScreenUiTest.kt:155)
+HomeScreenDarkLargeFontUiTest > theUndoStaysInViewWhenTheListIsScrolledToTheEnd FAILED
+    java.lang.AssertionError: Assert failed: The component with Text + InputText + EditableText contains 'Undo' (ignoreCase: false) is not displayed!
+        at androidx.compose.ui.test.AssertionsKt.assertIsDisplayed(Assertions.kt:34)
+        at com.zdmgold.autoclickernega.ui.home.HomeScreenUiTest.theUndoStaysInViewWhenTheListIsScrolledToTheEnd(HomeScreenUiTest.kt:117)
         at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
         at java.base/java.lang.reflect.Method.invoke(Method.java:580)
         at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
@@ -105,12 +103,10 @@ SmartEditorScreenDarkLargeFontUiTest > anEventWithAnActionCanBeSavedAsASmartScri
         at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
         at java.base/java.lang.Thread.run(Thread.java:1583)
 
-SmartEditorScreenDarkUiTest > anEventWithAnActionCanBeSavedAsASmartScript FAILED
-    java.lang.AssertionError: the event sheet closed after Done (done at Rect.fromLTRB(96.0, 2469.0, 1137.0, 2625.0) touch Rect.fromLTRB(96.0, 2469.0, 1137.0, 2625.0), root Rect.fromLTRB(0.0, 0.0, 1233.0, 2673.0)): '[Back]' / '[New script]' / '[Name]' / 'My script' / 'My script' / '[Stop after]' / '[Decrease]' / '[No limit]' / '[Increase]' / '[Countdown]' / '[Decrease]' / '[3 s]' / '[Increase]' / '[Start in, Start now]' / '[Search rate]' / '[Auto]' / '[Fast]' / '[Battery saver]' / '[EVENTS]' / '[Event 1, 1 condition · 1 action]' / '[Move up]' / '[Move down]' / '[Add an event]' / '[Counters, 0 counters]' / '[Images, 0 images]' / '[Save]' / '[Event 1, Event name, Cooldown (ms), Event is on, Events higher in the list are checked first., Conditions, Then do]' / 'Event 1' / 'Event 1' / '0' / '0' / '[Event is on]' / '[Time >= 1 s]' / '[Add a condition]' / '[Stop the run]' / '[Move up]' / '[Move down]' / '[Add an action]' / '[Delete event]' / '[Done]'
-        at org.junit.Assert.fail(Assert.java:89)
-        at org.junit.Assert.assertTrue(Assert.java:42)
-        at com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenUiTest.checkpoint(SmartEditorScreenUiTest.kt:140)
-        at com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenUiTest.anEventWithAnActionCanBeSavedAsASmartScript(SmartEditorScreenUiTest.kt:155)
+HomeScreenDarkUiTest > theUndoStaysInViewWhenTheListIsScrolledToTheEnd FAILED
+    java.lang.AssertionError: Assert failed: The component with Text + InputText + EditableText contains 'Undo' (ignoreCase: false) is not displayed!
+        at androidx.compose.ui.test.AssertionsKt.assertIsDisplayed(Assertions.kt:34)
+        at com.zdmgold.autoclickernega.ui.home.HomeScreenUiTest.theUndoStaysInViewWhenTheListIsScrolledToTheEnd(HomeScreenUiTest.kt:117)
         at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
         at java.base/java.lang.reflect.Method.invoke(Method.java:580)
         at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
@@ -174,12 +170,10 @@ SmartEditorScreenDarkUiTest > anEventWithAnActionCanBeSavedAsASmartScript FAILED
         at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
         at java.base/java.lang.Thread.run(Thread.java:1583)
 
-SmartEditorScreenLargeFontUiTest > anEventWithAnActionCanBeSavedAsASmartScript FAILED
-    java.lang.AssertionError: the event sheet closed after Done (done at Rect.fromLTRB(96.0, 2469.0, 1137.0, 2625.0) touch Rect.fromLTRB(96.0, 2469.0, 1137.0, 2625.0), root Rect.fromLTRB(0.0, 0.0, 1233.0, 2673.0)): '[Back]' / '[New script]' / '[Name]' / 'My script' / 'My script' / '[Stop after]' / '[Decrease]' / '[No limit]' / '[Increase]' / '[Countdown]' / '[Decrease]' / '[3 s]' / '[Increase]' / '[Start in, Start now]' / '[Search rate]' / '[Auto]' / '[Fast]' / '[Battery saver]' / '[EVENTS]' / '[Event 1, 1 condition · 1 action]' / '[Move up]' / '[Move down]' / '[Add an event]' / '[Counters, 0 counters]' / '[Images, 0 images]' / '[Save]' / '[Event 1, Event name, Cooldown (ms), Event is on, Events higher in the list are checked first., Conditions, Then do]' / 'Event 1' / 'Event 1' / '0' / '0' / '[Event is on]' / '[Time >= 1 s]' / '[Add a condition]' / '[Stop the run]' / '[Move up]' / '[Move down]' / '[Add an action]' / '[Delete event]' / '[Done]'
-        at org.junit.Assert.fail(Assert.java:89)
-        at org.junit.Assert.assertTrue(Assert.java:42)
-        at com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenUiTest.checkpoint(SmartEditorScreenUiTest.kt:140)
-        at com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenUiTest.anEventWithAnActionCanBeSavedAsASmartScript(SmartEditorScreenUiTest.kt:155)
+HomeScreenLargeFontUiTest > theUndoStaysInViewWhenTheListIsScrolledToTheEnd FAILED
+    java.lang.AssertionError: Assert failed: The component with Text + InputText + EditableText contains 'Undo' (ignoreCase: false) is not displayed!
+        at androidx.compose.ui.test.AssertionsKt.assertIsDisplayed(Assertions.kt:34)
+        at com.zdmgold.autoclickernega.ui.home.HomeScreenUiTest.theUndoStaysInViewWhenTheListIsScrolledToTheEnd(HomeScreenUiTest.kt:117)
         at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
         at java.base/java.lang.reflect.Method.invoke(Method.java:580)
         at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
@@ -243,17 +237,15 @@ SmartEditorScreenLargeFontUiTest > anEventWithAnActionCanBeSavedAsASmartScript F
         at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
         at java.base/java.lang.Thread.run(Thread.java:1583)
 
-SmartEditorScreenUiTest > anEventWithAnActionCanBeSavedAsASmartScript FAILED
-    java.lang.AssertionError: the event sheet closed after Done (done at Rect.fromLTRB(96.0, 2469.0, 1137.0, 2625.0) touch Rect.fromLTRB(96.0, 2469.0, 1137.0, 2625.0), root Rect.fromLTRB(0.0, 0.0, 1233.0, 2673.0)): '[Back]' / '[New script]' / '[Name]' / 'My script' / 'My script' / '[Stop after]' / '[Decrease]' / '[No limit]' / '[Increase]' / '[Countdown]' / '[Decrease]' / '[3 s]' / '[Increase]' / '[Start in, Start now]' / '[Search rate]' / '[Auto]' / '[Fast]' / '[Battery saver]' / '[EVENTS]' / '[Event 1, 1 condition · 1 action]' / '[Move up]' / '[Move down]' / '[Add an event]' / '[Counters, 0 counters]' / '[Images, 0 images]' / '[Save]' / '[Event 1, Event name, Cooldown (ms), Event is on, Events higher in the list are checked first., Conditions, Then do]' / 'Event 1' / 'Event 1' / '0' / '0' / '[Event is on]' / '[Time >= 1 s]' / '[Add a condition]' / '[Stop the run]' / '[Move up]' / '[Move down]' / '[Add an action]' / '[Delete event]' / '[Done]'
-        at org.junit.Assert.fail(Assert.java:89)
-        at org.junit.Assert.assertTrue(Assert.java:42)
-        at com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenUiTest.checkpoint(SmartEditorScreenUiTest.kt:140)
-        at com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenUiTest.anEventWithAnActionCanBeSavedAsASmartScript(SmartEditorScreenUiTest.kt:155)
+HomeScreenUiTest > theUndoStaysInViewWhenTheListIsScrolledToTheEnd FAILED
+    java.lang.AssertionError: Assert failed: The component with Text + InputText + EditableText contains 'Undo' (ignoreCase: false) is not displayed!
+        at androidx.compose.ui.test.AssertionsKt.assertIsDisplayed(Assertions.kt:34)
+        at com.zdmgold.autoclickernega.ui.home.HomeScreenUiTest.theUndoStaysInViewWhenTheListIsScrolledToTheEnd(HomeScreenUiTest.kt:117)
 
-866 tests completed, 4 failed
+880 tests completed, 4 failed
 
 > Task :app:testDebugUnitTest FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/test-1798327263604.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/test-1798751202049.json
 
 FAILURE: Build failed with an exception.
 
@@ -442,5 +434,5 @@ Caused by: org.gradle.api.internal.exceptions.MarkedVerificationException: There
 	... 61 more
 
 
-BUILD FAILED in 1m 3s
+BUILD FAILED in 1m 13s
 31 actionable tasks: 11 executed, 1 from cache, 19 up-to-date
