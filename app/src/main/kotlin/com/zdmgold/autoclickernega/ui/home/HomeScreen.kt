@@ -82,23 +82,12 @@ fun HomeScreen(
                     }
                 },
             )
+            Notices(state, viewModel)
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(horizontal = Tokens.Spacing.m, vertical = Tokens.Spacing.s),
                 verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.s),
             ) {
-                state.message?.let { message ->
-                    item(key = "message") { MessageBanner(message, viewModel::dismissMessage) }
-                }
-                state.deletedName?.let { name ->
-                    item(key = "deleted") {
-                        UndoBanner(
-                            stringResource(R.string.msg_deleted, name),
-                            stringResource(R.string.action_undo),
-                            viewModel::undoDelete,
-                        )
-                    }
-                }
                 item(key = "status") { StatusCard(app, onOpen) }
                 if (state.runActive) item(key = "run") { RunCard(state.engine, viewModel::stop) }
                 item(key = "panel") {
@@ -212,6 +201,27 @@ fun HomeScreen(
             },
             onDismiss = { importing = false },
         )
+    }
+}
+
+/** Messages and the delete undo. They sit above the list, so they are seen however far it is scrolled. */
+@Composable
+private fun Notices(
+    state: HomeUiState,
+    viewModel: HomeViewModel,
+) {
+    Column(
+        Modifier.padding(horizontal = Tokens.Spacing.m),
+        verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.s),
+    ) {
+        state.message?.let { message -> MessageBanner(message, viewModel::dismissMessage) }
+        state.deletedName?.let { name ->
+            UndoBanner(
+                stringResource(R.string.msg_deleted, name),
+                stringResource(R.string.action_undo),
+                viewModel::undoDelete,
+            )
+        }
     }
 }
 
