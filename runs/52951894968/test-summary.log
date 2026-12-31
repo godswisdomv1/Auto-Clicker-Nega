@@ -1,0 +1,18 @@
+FAILED com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenLargeFontUiTest anEventHoldsAtMostThreeConditionsAndSaysSo java.lang.AssertionError: Failed: assertExists.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains 'An event holds at most 3 conditions.' (ignoreCase: false))
+
+FAILED com.zdmgold.autoclickernega.ui.wizard.QuickScenarioScreenLargeFontUiTest theTextScenarioSavesAScriptThatCanBeRunAtOnce java.lang.AssertionError: expected:<1> but was:<0>
+FAILED com.zdmgold.autoclickernega.ui.editor.SmartEditingTest anEventHoldsAtMostThreeConditionsAndAlwaysAtLeastOne java.lang.AssertionError: expected:<3> but was:<4>
+FAILED com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenDarkUiTest anEventHoldsAtMostThreeConditionsAndSaysSo java.lang.AssertionError: Failed: assertExists.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains 'An event holds at most 3 conditions.' (ignoreCase: false))
+
+FAILED com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenUiTest anEventHoldsAtMostThreeConditionsAndSaysSo java.lang.AssertionError: Failed: assertExists.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains 'An event holds at most 3 conditions.' (ignoreCase: false))
+
+FAILED com.zdmgold.autoclickernega.ui.wizard.QuickScenarioScreenDarkUiTest theTextScenarioSavesAScriptThatCanBeRunAtOnce java.lang.AssertionError: expected:<1> but was:<0>
+FAILED com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenDarkLargeFontUiTest anEventHoldsAtMostThreeConditionsAndSaysSo java.lang.AssertionError: Failed: assertExists.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains 'An event holds at most 3 conditions.' (ignoreCase: false))
+
+FAILED com.zdmgold.autoclickernega.ui.wizard.QuickScenarioScreenDarkLargeFontUiTest theTextScenarioSavesAScriptThatCanBeRunAtOnce java.lang.AssertionError: expected:<1> but was:<0>
+FAILED com.zdmgold.autoclickernega.ui.wizard.QuickScenarioScreenUiTest theTextScenarioSavesAScriptThatCanBeRunAtOnce java.lang.AssertionError: expected:<1> but was:<0>
+tests=866 failures=9 errors=0 skipped=0
