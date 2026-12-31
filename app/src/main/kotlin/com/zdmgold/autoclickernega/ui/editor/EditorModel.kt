@@ -9,6 +9,10 @@ import com.zdmgold.autoclickernega.core.model.Script
 sealed interface EditorMessage {
     data object Saved : EditorMessage
 
+    data class Duplicated(
+        val name: String,
+    ) : EditorMessage
+
     data class Failed(
         val error: AppError,
     ) : EditorMessage

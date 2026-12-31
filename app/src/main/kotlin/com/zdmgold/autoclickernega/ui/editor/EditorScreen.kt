@@ -123,6 +123,15 @@ fun EditorScreen(
                         icon = AppIcons.Export,
                     )
                 }
+                item(key = "duplicate") {
+                    val copyName = stringResource(R.string.duplicate_name, script.name)
+                    SecondaryButton(
+                        label = stringResource(R.string.duplicate_action),
+                        onClick = { viewModel.duplicate(copyName) },
+                        modifier = Modifier.fillMaxWidth(),
+                        icon = AppIcons.Copy,
+                    )
+                }
                 item(key = "delete") {
                     SecondaryButton(
                         label = stringResource(R.string.action_delete),
@@ -223,7 +232,7 @@ private fun EditorDialogs(
         confirmLabel = stringResource(R.string.export_warn_confirm),
         dismissLabel = stringResource(R.string.action_cancel),
         onConfirm = { viewModel.export(confirmed = true) },
-        onDismiss = viewModel::cancelExport,
+        onDismiss = viewModel::dismissDialog,
     )
     NegaDialog(
         visible = state.confirmDiscard,
@@ -232,7 +241,7 @@ private fun EditorDialogs(
         confirmLabel = stringResource(R.string.action_discard),
         dismissLabel = stringResource(R.string.action_keep_editing),
         onConfirm = viewModel::discard,
-        onDismiss = viewModel::keepEditing,
+        onDismiss = viewModel::dismissDialog,
         destructive = true,
     )
     NegaDialog(
@@ -242,7 +251,7 @@ private fun EditorDialogs(
         confirmLabel = stringResource(R.string.action_delete),
         dismissLabel = stringResource(R.string.action_cancel),
         onConfirm = viewModel::confirmDelete,
-        onDismiss = viewModel::cancelDelete,
+        onDismiss = viewModel::dismissDialog,
         destructive = true,
     )
 }
@@ -255,6 +264,7 @@ private fun EditorBanner(
     val text =
         when (message) {
             EditorMessage.Saved -> stringResource(R.string.msg_saved)
+            is EditorMessage.Duplicated -> stringResource(R.string.msg_duplicated, message.name)
             is EditorMessage.Failed -> stringResource(message.error.messageRes())
         }
     UndoBanner(text, stringResource(R.string.action_ok), onDismiss)

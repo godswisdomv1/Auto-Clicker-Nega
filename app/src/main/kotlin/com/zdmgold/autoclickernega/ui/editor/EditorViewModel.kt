@@ -20,6 +20,7 @@ import com.zdmgold.autoclickernega.core.port.SettingsStore
 import com.zdmgold.autoclickernega.core.port.TemplateStore
 import com.zdmgold.autoclickernega.core.result.Outcome
 import com.zdmgold.autoclickernega.core.script.ExportKind
+import com.zdmgold.autoclickernega.core.script.ScriptDuplicator
 import com.zdmgold.autoclickernega.core.script.ScriptExporter
 import com.zdmgold.autoclickernega.core.script.ScriptValidator
 import com.zdmgold.autoclickernega.data.ScriptExportFile
@@ -251,11 +252,13 @@ class EditorViewModel(
         return (deps.templates.load(owner, id) as? Outcome.Success)?.value
     }
 
+    /** Closes whichever confirmation is open. Only one can be at a time. */
+    fun dismissDialog() =
+        mutable.update { it.copy(confirmDiscard = false, confirmExport = false, confirmDelete = false) }
+
     /** Back: leaves at once when nothing changed, otherwise asks first. */
     fun onBack() =
         mutable.update { if (it.needsDiscardCheck) it.copy(confirmDiscard = true) else it.copy(finished = true) }
-
-    fun keepEditing() = mutable.update { it.copy(confirmDiscard = false) }
 
     fun discard() {
         keeper.forget()
@@ -276,7 +279,16 @@ class EditorViewModel(
         shareSaved()
     }
 
-    fun cancelExport() = mutable.update { it.copy(confirmExport = false) }
+    /** Saves first, so the copy is of what is on screen, then copies the script and its pictures. */
+    fun duplicate(copyName: String) {
+        viewModelScope.launch {
+            val saved = store(announce = false) ?: return@launch
+            when (val copy = ScriptDuplicator.duplicate(saved.id, copyName, deps.scripts, deps.templates)) {
+                is Outcome.Failure -> mutable.fail(copy.error)
+                is Outcome.Success -> mutable.update { it.copy(message = EditorMessage.Duplicated(copy.value.name)) }
+            }
+        }
+    }
 
     /** Saves first, since images are kept beside a stored script, then writes the file and asks the screen to share. */
     private fun shareSaved() {
@@ -309,8 +321,6 @@ class EditorViewModel(
     ) = deps.files.shareIntent(request.uri, request.mime, title)
 
     fun askDelete() = mutable.update { it.copy(confirmDelete = true) }
-
-    fun cancelDelete() = mutable.update { it.copy(confirmDelete = false) }
 
     /** Deletes the stored script and leaves a copy for Home to offer an undo. A script never stored is just dropped. */
     fun confirmDelete() {

@@ -1606,6 +1606,16 @@ def import_export_test():
     hashes = [h for _, h in device_pngs() if h == sha(png)]
     verify("export: both copies keep the picture byte for byte", len(hashes) == 2, hashes)
     verify("export: nothing else was stored by the refused imports", len(dump_scripts()) == base_count + 2, (len(dump_scripts()), base_count))
+    # Duplicate: the copy must get its own picture, not just point at one it does not have.
+    step("duplicate: tap", lambda: tap("Duplicate", scroll=True))
+    step("duplicate: confirmation shows", lambda: wait_for("Saved a copy named", contains=True))
+    shot("duplicate_done")
+    copies = pick(dump_scripts(), "smart", "Pic bundle copy")
+    verify("duplicate: one copy is stored", len(copies) == 1, len(copies))
+    if copies:
+        verify("duplicate: same events and template list", copies[0].get("events") == stored[0].get("events") and copies[0].get("templates") == stored[0].get("templates"), copies[0].get("events"))
+    hashes = [h for _, h in device_pngs() if h == sha(png)]
+    verify("duplicate: the copy has its own picture on the device", len(hashes) == 3, hashes)
     step("export: leave the editor", lambda: tap("Back"))
     step("export: back on home", lambda: wait_for("Quick scenario"))
 
