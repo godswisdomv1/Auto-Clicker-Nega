@@ -1,0 +1,87 @@
+14 / Physical size: 1080x2400
+Performing Streamed Install
+Success
+PASS  welcome shows
+PASS  continue
+PASS  disclosure shows
+PASS  agree
+PASS  enable step shows
+PASS  later
+PASS  home shows
+PASS  verify service connected
+PASS  open the wizard
+PASS  choose every
+PASS  every step shows
+PASS  focus interval
+PASS  start every capture
+PASS  every scenario saved
+PASS  verify every scenario stored once
+PASS  verify every scenario is one tap
+PASS  verify every tap is in the middle of the box
+PASS  verify every interval is the typed 750 ms
+PASS  verify every scenario repeats until stopped
+PASS  run every scenario
+PASS  verify run now starts the run
+PASS  verify stop ends the run
+PASS  every done
+PASS  open the wizard again
+PASS  choose image
+PASS  image step shows
+PASS  start image capture
+PASS  image scenario saved
+PASS  verify image scenario stored once
+PASS  verify image condition refers to a template
+PASS  verify image action taps the match
+PASS  verify template picture is stored
+PASS  verify template picture is a real PNG
+PASS  run image scenario
+resumed before: topResumedActivity=ActivityRecord{6193a54 u0 com.android.settings/.homepage.SettingsHomepageActivity t11}
+resumed after: topResumedActivity=ActivityRecord{e7a242e u0 com.android.settings/.SubSettings t11}
+PASS  verify the run detected the image and tapped it
+PASS  image done
+PASS  verify service connected for recording
+PASS  verify recording started
+PASS  verify recording stopped with two steps
+PASS  recorded editor shows
+PASS  save recorded script
+PASS  recorded script saved
+PASS  verify recorded script stored once
+PASS  verify recorded steps are a tap then a swipe
+PASS  verify recorded tap coordinates
+PASS  verify recorded swipe path
+PASS  verify service connected for the panel
+PASS  verify no panel picture script yet
+PASS  verify image button found on the panel
+PASS  verify panel picture stored as one script
+PASS  verify panel script condition is its picture
+PASS  verify panel script taps the match
+PASS  verify panel picture has the dragged size
+PASS  verify pick: script imported
+PASS  pick: home
+PASS  pick: open script
+FAIL  pick: open event
+   on screen: 8:24  | Android System notification:  | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | Back | Image target | Countdown | Decrease | 3 s | Increase | Start in | Start now | Search rate | Auto | Fast | Battery saver | EVENTS | Image target | 1 condition · 1 action | Move up | Move down | Add an event | Counters | 0 counters | Images | 1 image | Export | Duplicate | Delete | Save
+FAIL  pick: open colour condition
+   on screen: 8:24  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Back | Image target | Countdown | Decrease | 3 s | Increase | Start in | Start now | Search rate | Auto | Fast | Battery saver | EVENTS | Image target | 1 condition · 1 action | Move up | Move down | Add an event | Counters | 0 counters | Images | 1 image | Export | Duplicate | Delete | Save
+FAIL  pick: tap pick from screen
+   on screen: 8:25  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Back | Image target | Countdown | Decrease | 3 s | Increase | Start in | Start now | Search rate | Auto | Fast | Battery saver | EVENTS | Image target | 1 condition · 1 action | Move up | Move down | Add an event | Counters | 0 counters | Images | 1 image | Export | Duplicate | Delete | Save
+FAIL  pick: colour done
+   on screen: 8:26  | Android System notification:  | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | Back | Image target | Countdown | Decrease | 3 s | Increase | Start in | Start now | Search rate | Auto | Fast | Battery saver | EVENTS | Image target | 1 condition · 1 action | Move up | Move down | Add an event | Counters | 0 counters | Images | 1 image | Export | Duplicate | Delete | Save
+FAIL  pick: open text condition
+   on screen: 8:26  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Back | Image target | Countdown | Decrease | 3 s | Increase | Start in | Start now | Search rate | Auto | Fast | Battery saver | EVENTS | Image target | 1 condition · 1 action | Move up | Move down | Add an event | Counters | 0 counters | Images | 1 image | Export | Duplicate | Delete | Save
+FAIL  pick: tap draw area
+   on screen: 8:27  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Back | Image target | Countdown | Decrease | 3 s | Increase | Start in | Start now | Search rate | Auto | Fast | Battery saver | EVENTS | Image target | 1 condition · 1 action | Move up | Move down | Add an event | Counters | 0 counters | Images | 1 image | Export | Duplicate | Delete | Save
+FAIL  pick: area done
+   on screen: 8:28  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Back | Image target | Countdown | Decrease | 3 s | Increase | Start in | Start now | Search rate | Auto | Fast | Battery saver | EVENTS | Image target | 1 condition · 1 action | Move up | Move down | Add an event | Counters | 0 counters | Images | 1 image | Export | Duplicate | Delete | Save
+FAIL  pick: event done
+   on screen: 8:28  | Android System notification:  | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | Back | Image target | Countdown | Decrease | 3 s | Increase | Start in | Start now | Search rate | Auto | Fast | Battery saver | EVENTS | Image target | 1 condition · 1 action | Move up | Move down | Add an event | Counters | 0 counters | Images | 1 image | Export | Duplicate | Delete | Save
+PASS  pick: save
+FAIL  pick: saved
+   on screen: 8:29  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Back | Image target | Countdown | Decrease | 3 s | Increase | Start in | Start now | Search rate | Auto | Fast | Battery saver | EVENTS | Image target | 1 condition · 1 action | Move up | Move down | Add an event | Counters | 0 counters | Images | 1 image | Export | Duplicate | Delete | Save
+PASS  verify pick: stored once
+FAIL  verify pick: colour point is the middle of the box
+   {'type': 'color', 'x': 10, 'y': 10, 'rgb': '#000000', 'tolerance': 20, 'negate': False}
+FAIL  verify pick: colour is the pixel that was there
+   ('#000000', '#F0F0F3')
+FAIL  verify pick: text area is the dragged box
+   []
