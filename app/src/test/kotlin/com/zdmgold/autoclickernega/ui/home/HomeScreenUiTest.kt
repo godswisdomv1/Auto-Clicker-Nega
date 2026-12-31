@@ -91,6 +91,7 @@ open class HomeScreenUiTest {
     private fun show(
         scripts: List<Script> = emptyList(),
         service: ServiceStatus = ServiceStatus.Ready,
+        gone: Script? = null,
     ) {
         store = FakeScriptStore(scripts)
         bridge = FakeServiceBridge()
@@ -103,10 +104,17 @@ open class HomeScreenUiTest {
                 overlay = FakeOverlay(),
                 screen = { screen },
                 drafts = FakeDraftStore(),
-                deleted = MutableStateFlow(null),
+                deleted = MutableStateFlow(gone),
             )
         val app = AppUiState(loaded = true, onboardingDone = true, service = service)
         rule.setContent { TestLook(dark, fontScale) { HomeScreen(viewModel, app) { opened += it } } }
+    }
+
+    @Test
+    fun theUndoStaysInViewWhenTheListIsScrolledToTheEnd() {
+        show(List(30) { script("s$it", "Script $it") }, gone = script("x", "Gone"))
+        rule.onNode(hasScrollAction()).performScrollToNode(hasText(text(R.string.home_import_title)))
+        rule.onNodeWithText(text(R.string.action_undo)).assertIsDisplayed()
     }
 
     @Test

@@ -433,8 +433,16 @@ def fixture_edit_test():
     step("confirm delete", lambda: tap("Delete", last=True))
     step("undo offered", lambda: wait_for("Undo"))
     verify("deleted script is gone from storage", not pick(dump_scripts(), "smart", "Edited fixture"), "still stored")
+    shot("undo_before")
     step("undo delete", lambda: tap("Undo"))
+    shot("undo_after")
+    # Record how long the restore takes to show in storage: late is a test timing fault, never is a lost script.
+    started = time.time()
     restored = pick(dump_scripts(), "smart", "Edited fixture")
+    while not restored and time.time() - started < 20:
+        time.sleep(2)
+        restored = pick(dump_scripts(), "smart", "Edited fixture")
+    log(f"undo: {len(restored)} in storage after {time.time() - started:.1f} s")
     verify("undo restores the script", len(restored) == 1, f"{len(restored)} found")
     if len(restored) == 1:
         verify("undo restores it unchanged", strip_name(restored[0]).get("events") == strip_name(after[0]).get("events"), "events differ")
@@ -593,6 +601,20 @@ def screen_pixel(x, y):
     return "#%02X%02X%02X" % (raw[at], raw[at + 1], raw[at + 2])
 
 
+def open_from_home(name, inside, tries=4):
+    """Opens a script from Home and checks that the right one opened, because rows move while the service reconnects."""
+    for _ in range(tries):
+        go_home()
+        wait_service()
+        time.sleep(3)
+        for _ in range(4):
+            scroll_up()
+        tap(name, scroll=True)
+        if wait_for(inside, timeout=8):
+            return True
+    return False
+
+
 def screen_pick_test():
     """'Pick from screen' and 'Draw the area on screen' in the condition forms, read back from storage."""
     script = {
@@ -606,8 +628,7 @@ def screen_pick_test():
     }
     answer = import_bytes(json.dumps(script).encode())
     verify("pick: script imported", answer.startswith("ok"), answer)
-    step("pick: home", go_home)
-    step("pick: open script", lambda: tap("Pick me", scroll=True))
+    step("pick: open script", lambda: open_from_home("Pick me", "Pick event"))
     step("pick: open event", lambda: tap("Pick event", scroll=True))
     step("pick: open colour condition", lambda: tap("Colour #000000", scroll=True))
     step("pick: tap pick from screen", lambda: tap_when_bound("Pick from screen"))
@@ -1684,6 +1705,8 @@ def push_download(name, data):
 
 def choose_file(name):
     """Opens the Import sheet from Home, taps Choose a file and picks `name` in Android's document picker."""
+    for _ in range(5):
+        scroll_up()
     step("picker: home", lambda: wait_for("Quick scenario"))
     step("picker: open the import sheet", lambda: tap("Import a script", scroll=True))
     step("picker: choose a file", lambda: tap("Choose a .json or .nega file"))
