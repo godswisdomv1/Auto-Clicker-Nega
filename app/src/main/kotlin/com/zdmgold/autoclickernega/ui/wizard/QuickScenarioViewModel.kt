@@ -8,13 +8,13 @@ import com.zdmgold.autoclickernega.AppGraph
 import com.zdmgold.autoclickernega.core.model.Rect
 import com.zdmgold.autoclickernega.core.model.ScreenSpec
 import com.zdmgold.autoclickernega.core.model.Script
-import com.zdmgold.autoclickernega.core.model.TemplateRef
 import com.zdmgold.autoclickernega.core.port.OverlayPort
 import com.zdmgold.autoclickernega.core.port.RunRequest
 import com.zdmgold.autoclickernega.core.port.ScriptStore
 import com.zdmgold.autoclickernega.core.port.ServiceBridge
 import com.zdmgold.autoclickernega.core.port.TemplateStore
 import com.zdmgold.autoclickernega.core.result.Outcome
+import com.zdmgold.autoclickernega.core.script.PictureScenario
 import com.zdmgold.autoclickernega.core.script.QuickScenarioFactory
 import com.zdmgold.autoclickernega.core.script.ScenarioSaver
 import kotlinx.coroutines.delay
@@ -109,9 +109,7 @@ class QuickScenarioViewModel(
     ) {
         when (kind) {
             WizardKind.Image -> {
-                val ref = TemplateRef(TEMPLATE_ID, "$TEMPLATE_ID.png", box.width, box.height, screen.density)
-                val script = QuickScenarioFactory.tapWhenImage("", names.image, screen, ref, null)
-                store(script, TEMPLATE_ID to png)
+                applySaved(PictureScenario.save(names.image, screen, box, png, deps.scripts, deps.templates))
             }
 
             WizardKind.Every -> {
@@ -129,7 +127,11 @@ class QuickScenarioViewModel(
         script: Script,
         picture: Pair<String, ByteArray>?,
     ) {
-        when (val result = ScenarioSaver.save(script, picture, deps.scripts, deps.templates)) {
+        applySaved(ScenarioSaver.save(script, picture, deps.scripts, deps.templates))
+    }
+
+    private fun applySaved(result: Outcome<Script>) {
+        when (result) {
             is Outcome.Failure -> {
                 mutable.update { it.copy(error = result.error) }
             }
@@ -144,7 +146,6 @@ class QuickScenarioViewModel(
     companion object {
         private const val COUNTDOWN_SECONDS = 5
         private const val MS_PER_SECOND = 1000L
-        private const val TEMPLATE_ID = "t1"
 
         fun factory(
             graph: AppGraph,

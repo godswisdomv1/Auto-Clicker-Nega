@@ -530,6 +530,61 @@ def open_wizard():
     return wait_for("What should it do?", timeout=15)
 
 
+def find_colour(rgb, tolerance=24):
+    """The middle of every pixel close to a colour, from a raw screenshot. None when there are too few to be an icon."""
+    raw = subprocess.run(["adb", "exec-out", "screencap"], capture_output=True, timeout=60).stdout
+    width, height = int.from_bytes(raw[0:4], "little"), int.from_bytes(raw[4:8], "little")
+    start = len(raw) - width * height * 4
+    hits = []
+    for y in range(0, height, 2):
+        for x in range(0, width, 2):
+            at = start + (y * width + x) * 4
+            if all(abs(raw[at + i] - rgb[i]) <= tolerance for i in range(3)):
+                hits.append((x, y))
+    if len(hits) < 20:
+        return None
+    xs, ys = [h[0] for h in hits], [h[1] for h in hits]
+    return ((min(xs) + max(xs)) // 2, (min(ys) + max(ys)) // 2, max(xs) - min(xs), max(ys) - min(ys))
+
+
+def panel_image_test():
+    """The panel's 'Add image target' button: the picture must end up as a stored script, with no app screen open."""
+    adb("shell", "am", "force-stop", "com.android.settings")
+    adb("shell", "am", "start", "-a", "android.settings.SETTINGS")
+    time.sleep(5)
+    verify("service connected for the panel", wait_service(), last_log("panel:"))
+    before = pick(dump_scripts(), "smart", "Image target")
+    verify("no panel picture script yet", not before, before)
+    bcast("nega.PANEL")
+    time.sleep(3)
+    shot("panel_before_image")
+    button = find_colour((0x9B, 0x45, 0xD6))
+    verify("image button found on the panel", button is not None and button[2] < 120 and button[3] < 120, button)
+    if not button:
+        return
+    adb("shell", "input", "tap", str(button[0]), str(button[1]))
+    time.sleep(4)
+    shot("panel_image_crop_overlay")
+    adb("shell", "input", "swipe", "150", "820", "950", "950", "600")
+    time.sleep(1)
+    adb("shell", "input", "tap", "943", "2200")
+    time.sleep(2)
+    shot("panel_image_saved_message")
+    time.sleep(3)
+    found = pick(dump_scripts(), "smart", "Image target")
+    verify("panel picture stored as one script", len(found) == 1, f"{len(found)} found")
+    if found:
+        events = found[0].get("events", [])
+        items = events[0].get("when", {}).get("items", []) if events else []
+        refs = found[0].get("templates", {})
+        verify("panel script condition is its picture", len(items) == 1 and items[0].get("template") in refs, items)
+        actions = events[0].get("do", []) if events else []
+        verify("panel script taps the match", len(actions) == 1 and actions[0].get("at") == "match", actions)
+        size = [(r.get("w"), r.get("h")) for r in refs.values()]
+        verify("panel picture has the dragged size", len(size) == 1 and abs(size[0][0] - 800) <= 8 and abs(size[0][1] - 130) <= 8, size)
+    bcast("nega.PANEL_HIDE")
+
+
 def service_tests():
     """Everything that needs the accessibility service on: the wizard's two capture scenarios, Run now, a real
     detect-and-tap run, and Record mode into the editor. Home is tapped by position and the service is confirmed
@@ -644,6 +699,8 @@ def service_tests():
         if len(steps) == 2:
             verify("recorded tap coordinates", steps[0].get("x") == 540 and steps[0].get("y") == 884, steps[0])
             verify("recorded swipe path", steps[1].get("from") == [540, 1700] and steps[1].get("to") == [540, 700], steps[1])
+
+    panel_image_test()
 
 
 SINK = f"{PKG}/com.zdmgold.autoclickernega.sink.TapSinkActivity"

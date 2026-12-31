@@ -413,4 +413,7 @@
     <item quantity="one">%1$d image</item>
     <item quantity="other">%1$d images</item>
   </plurals>
+  <string name="panel_image_name">Image target</string>
+  <string name="panel_image_saved">Saved to your scripts as \"%1$s\"</string>
+  <string name="panel_image_failed">The picture could not be saved</string>
 </resources>

@@ -2,13 +2,17 @@ package com.zdmgold.autoclickernega.service
 
 import android.accessibilityservice.AccessibilityService
 import android.content.res.Configuration
+import android.widget.Toast
+import com.zdmgold.autoclickernega.R
 import com.zdmgold.autoclickernega.core.model.Point
 import com.zdmgold.autoclickernega.core.model.ThemeMode
 import com.zdmgold.autoclickernega.core.port.CaptureProbe
+import com.zdmgold.autoclickernega.core.port.CropResult
 import com.zdmgold.autoclickernega.core.port.RunRequest
 import com.zdmgold.autoclickernega.core.port.ScriptResolver
 import com.zdmgold.autoclickernega.core.port.TemplateProvider
 import com.zdmgold.autoclickernega.core.result.Outcome
+import com.zdmgold.autoclickernega.core.script.PictureScenario
 import com.zdmgold.autoclickernega.core.script.ScriptValidator
 import com.zdmgold.autoclickernega.core.vision.DetectionLog
 import com.zdmgold.autoclickernega.core.vision.Frame
@@ -93,6 +97,7 @@ class ServiceRuntime(
                 }
             }
         }
+        scope.launch { overlay.panelCrops.collect(::savePanelPicture) }
         EngineBridge.register(engine)
         EngineBridge.registerOverlay(overlay)
         EngineBridge.registerProbe(
@@ -123,6 +128,17 @@ class ServiceRuntime(
         val draft = ScriptSession.draft.value ?: return
         val checked = ScriptValidator.validate(draft)
         if (checked is Outcome.Success) controller?.start(RunRequest(checked.value, metrics.current()))
+    }
+
+    /** 'Add image target' on the panel: the picture becomes a stored script, whether or not the app is open. */
+    private suspend fun savePanelPicture(crop: CropResult) {
+        val deps = dependencies ?: return
+        val name = service.getString(R.string.panel_image_name)
+        val result =
+            PictureScenario.save(name, metrics.current(), crop.box, crop.png, deps.scripts, deps.templates)
+        val message =
+            if (result is Outcome.Success) R.string.panel_image_saved else R.string.panel_image_failed
+        Toast.makeText(service, service.getString(message, name), Toast.LENGTH_LONG).show()
     }
 
     private fun savePosition(position: Point) {
