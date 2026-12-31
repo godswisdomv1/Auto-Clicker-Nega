@@ -585,6 +585,59 @@ def panel_image_test():
     bcast("nega.PANEL_HIDE")
 
 
+def screen_pixel(x, y):
+    """The colour of one pixel of the screen as #RRGGBB, from a raw screenshot."""
+    raw = subprocess.run(["adb", "exec-out", "screencap"], capture_output=True, timeout=60).stdout
+    width, height = int.from_bytes(raw[0:4], "little"), int.from_bytes(raw[4:8], "little")
+    at = len(raw) - width * height * 4 + (y * width + x) * 4
+    return "#%02X%02X%02X" % (raw[at], raw[at + 1], raw[at + 2])
+
+
+def screen_pick_test():
+    """'Pick from screen' and 'Draw the area on screen' in the condition forms, read back from storage."""
+    script = {
+        "schema": 1, "name": "Pick me", "mode": "smart", "screen": {"w": 1080, "h": 2400, "density": 420},
+        "run": {"globalTimerMs": 0, "startDelayMs": 0, "countdownSec": 0}, "templates": {}, "counters": [],
+        "events": [{"id": "e1", "name": "Pick event", "priority": 1, "cooldownMs": 500,
+                    "when": {"op": "AND", "items": [
+                        {"type": "color", "x": 10, "y": 10, "rgb": "#000000", "tolerance": 20},
+                        {"type": "text", "text": "Network", "kind": "contains", "lang": "en"}]},
+                    "do": [{"type": "stop"}]}],
+    }
+    answer = import_bytes(json.dumps(script).encode())
+    verify("pick: script imported", answer.startswith("ok"), answer)
+    step("pick: home", go_home)
+    step("pick: open script", lambda: tap("Pick me", scroll=True))
+    step("pick: open event", lambda: tap("Pick event", scroll=True))
+    step("pick: open colour condition", lambda: tap("Colour #000000", scroll=True))
+    step("pick: tap pick from screen", lambda: tap_when_bound("Pick from screen"))
+    drag_crop((300, 800, 700, 1000), "pick_colour")
+    expected = screen_pixel(500, 900)
+    adb("shell", "am", "start", "-n", MAIN)
+    time.sleep(3)
+    shot("pick_colour_form")
+    step("pick: colour done", lambda: tap("Done", scroll=True, last=True))
+    step("pick: open text condition", lambda: tap('Text "Network"', scroll=True))
+    step("pick: tap draw area", lambda: tap_when_bound("Draw the area on screen"))
+    drag_crop((200, 600, 800, 1100), "pick_area")
+    adb("shell", "am", "start", "-n", MAIN)
+    time.sleep(3)
+    shot("pick_area_form")
+    step("pick: area done", lambda: tap("Done", scroll=True, last=True))
+    step("pick: event done", lambda: tap("Done", scroll=True, last=True))
+    step("pick: save", lambda: tap("Save", scroll=True, last=True))
+    step("pick: saved", lambda: wait_for("Saved"))
+    found = pick(dump_scripts(), "smart", "Pick me")
+    verify("pick: stored once", len(found) == 1, len(found))
+    if found:
+        items = found[0]["events"][0]["when"]["items"]
+        colour, text = items[0], items[1]
+        verify("pick: colour point is the middle of the box", abs(colour.get("x", 0) - 500) <= 6 and abs(colour.get("y", 0) - 900) <= 6, colour)
+        verify("pick: colour is the pixel that was there", str(colour.get("rgb", "")).upper() == expected and expected != "#000000", (colour.get("rgb"), expected))
+        region = text.get("region") or []
+        verify("pick: text area is the dragged box", len(region) == 4 and all(abs(a - b) <= 6 for a, b in zip(region, [200, 600, 800, 1100])), region)
+
+
 def service_tests():
     """Everything that needs the accessibility service on: the wizard's two capture scenarios, Run now, a real
     detect-and-tap run, and Record mode into the editor. Home is tapped by position and the service is confirmed
@@ -701,6 +754,7 @@ def service_tests():
             verify("recorded swipe path", steps[1].get("from") == [540, 1700] and steps[1].get("to") == [540, 700], steps[1])
 
     panel_image_test()
+    screen_pick_test()
 
 
 SINK = f"{PKG}/com.zdmgold.autoclickernega.sink.TapSinkActivity"
