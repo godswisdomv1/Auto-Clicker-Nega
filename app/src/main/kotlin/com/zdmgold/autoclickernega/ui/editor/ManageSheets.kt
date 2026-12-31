@@ -116,7 +116,7 @@ fun ImagesSheet(
             SectionLabel(stringResource(R.string.image_capture_hint))
             PrimaryButton(
                 stringResource(R.string.image_capture),
-                viewModel::captureImage,
+                { viewModel.capture() },
                 Modifier.fillMaxWidth(),
                 enabled = state.countdown == null && SmartEditing.canAddTemplate(script),
             )

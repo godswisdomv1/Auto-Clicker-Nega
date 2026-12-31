@@ -52,6 +52,7 @@ private const val MAX_TOLERANCE = 255
 private val ThumbSize = Tokens.Spacing.xxl + Tokens.Spacing.m
 private const val AREA_QUARTER = 0.25
 private const val OPAQUE = 0xFF000000
+private const val RGB = 0xFFFFFF
 
 /** The fields of one condition, with the switch that turns it around ("not found") and a way to remove it. */
 @Composable
@@ -68,14 +69,24 @@ fun ConditionSheet(
         onSheet(SmartSheet.None)
         return
     }
-    val key = "${sheet.eventId}-${sheet.index}"
+    val target = "${sheet.eventId}-${sheet.index}"
+    val key = "$target-${state.picks}"
     val change: (Condition) -> Unit = { updated ->
         viewModel.update { SmartEditing.replaceCondition(it, sheet.eventId, sheet.index, updated) }
     }
     val back = { onSheet(SmartSheet.Event(sheet.eventId)) }
+    LaunchedEffect(state.pick) {
+        state.pick?.takeIf { it.target == target }?.let { pick ->
+            change(applyPick(condition, pick.box, middleColour(pick.png), pick.device, script.screen))
+            viewModel.clearCapture()
+        }
+    }
     NegaSheet(visible = true, onDismiss = back) {
         SheetColumn {
             NegaText(stringResource(condition.conditionKind().titleRes()), style = NegaTheme.typography.title1)
+            if (condition !is Condition.Timer && condition !is Condition.Counter) {
+                PickButton(condition is Condition.Color, state.countdown) { viewModel.capture(target) }
+            }
             when (condition) {
                 is Condition.Image -> {
                     ImageForm(viewModel, state, script, condition, key, change, onSheet)
@@ -124,6 +135,30 @@ fun ConditionSheet(
             PrimaryButton(stringResource(R.string.action_done), back, Modifier.fillMaxWidth())
         }
     }
+}
+
+private fun middleColour(png: ByteArray): Int? =
+    BitmapFactory.decodeByteArray(png, 0, png.size)?.let { it.getPixel(it.width / 2, it.height / 2) and RGB }
+
+@Composable
+private fun PickButton(
+    colour: Boolean,
+    countdown: Int?,
+    onClick: () -> Unit,
+) {
+    val label =
+        when {
+            countdown != null -> stringResource(R.string.pick_countdown, countdown)
+            colour -> stringResource(R.string.pick_colour)
+            else -> stringResource(R.string.pick_area)
+        }
+    SecondaryButton(
+        label,
+        onClick,
+        Modifier.fillMaxWidth(),
+        enabled = countdown == null,
+        icon = if (colour) AppIcons.ColorTarget else AppIcons.ImageTarget,
+    )
 }
 
 private fun withNegate(
@@ -176,7 +211,7 @@ private fun ColumnScope.ImageForm(
     LaunchedEffect(state.capturedTemplate) {
         state.capturedTemplate?.let {
             onChange(condition.copy(template = it))
-            viewModel.clearCapturedTemplate()
+            viewModel.clearCapture()
         }
     }
     if (script.templates.isEmpty()) SectionLabel(stringResource(R.string.cond_image_none))

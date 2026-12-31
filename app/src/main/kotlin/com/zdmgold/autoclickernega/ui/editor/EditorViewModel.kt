@@ -181,15 +181,15 @@ class EditorViewModel(
     }
 
     /**
-     * Captures a new image target. The script is stored first, because images are kept beside a stored script.
-     * After a countdown, to switch to the app, the crop overlay opens over the screen. The cut-out becomes an image
-     * the events can look for.
+     * After a countdown, to switch to the app, the crop overlay opens over the screen. With no [pickFor], the
+     * cut-out becomes a new image target; the script is stored first, because images are kept beside a stored
+     * script. With [pickFor], the box is handed to that condition and nothing is stored.
      */
-    fun captureImage() {
+    fun capture(pickFor: String? = null) {
         if (mutable.value.countdown != null) return
         viewModelScope.launch {
-            val saved = store(announce = false) ?: return@launch
-            if (!SmartEditing.canAddTemplate(saved)) {
+            val saved = if (pickFor == null) store(announce = false) ?: return@launch else null
+            if (saved != null && !SmartEditing.canAddTemplate(saved)) {
                 mutable.update {
                     it.copy(
                         message = EditorMessage.Failed(AppError.Storage("an image limit was reached")),
@@ -203,8 +203,19 @@ class EditorViewModel(
             }
             mutable.update { it.copy(countdown = null) }
             when (val crop = deps.overlay.captureCrop()) {
-                is Outcome.Failure -> mutable.update { it.copy(message = EditorMessage.Failed(crop.error)) }
-                is Outcome.Success -> crop.value?.let { keepCrop(saved, it.box.width, it.box.height, it.png) }
+                is Outcome.Failure -> {
+                    mutable.update { it.copy(message = EditorMessage.Failed(crop.error)) }
+                }
+
+                is Outcome.Success -> {
+                    val cut = crop.value ?: return@launch
+                    if (saved != null) {
+                        keepCrop(saved, cut.box.width, cut.box.height, cut.png)
+                    } else if (pickFor != null) {
+                        val pick = ScreenPick(pickFor, cut.box, cut.png, screen)
+                        mutable.update { it.copy(pick = pick, picks = it.picks + 1) }
+                    }
+                }
             }
         }
     }
@@ -240,7 +251,7 @@ class EditorViewModel(
         if (owner.isNotBlank()) viewModelScope.launch { deps.templates.delete(owner, id) }
     }
 
-    fun clearCapturedTemplate() = mutable.update { it.copy(capturedTemplate = null) }
+    fun clearCapture() = mutable.update { it.copy(capturedTemplate = null, pick = null) }
 
     /** The PNG of an image target, for the thumbnail. Null when the script is not stored yet or the file is gone. */
     suspend fun templatePng(id: String): ByteArray? {

@@ -419,4 +419,7 @@
   <string name="duplicate_action">Duplicate</string>
   <string name="duplicate_name">%1$s copy</string>
   <string name="msg_duplicated">Saved a copy named %1$s</string>
+  <string name="pick_colour">Pick from screen</string>
+  <string name="pick_area">Draw the area on screen</string>
+  <string name="pick_countdown">Switch to the app: %1$d</string>
 </resources>

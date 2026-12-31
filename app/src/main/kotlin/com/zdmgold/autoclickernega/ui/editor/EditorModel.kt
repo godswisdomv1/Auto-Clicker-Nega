@@ -40,6 +40,9 @@ data class EditorUiState(
     val defaults: AppSettings = AppSettings(),
     val countdown: Int? = null,
     val capturedTemplate: String? = null,
+    val pick: ScreenPick? = null,
+    /** Counts screen picks, so that the typed fields are filled afresh after one. */
+    val picks: Int = 0,
 ) {
     val dirty: Boolean get() = script != baseline
 
