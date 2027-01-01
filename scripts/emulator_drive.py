@@ -602,16 +602,23 @@ def screen_pixel(x, y):
 
 
 def open_from_home(name, inside, tries=4):
-    """Opens a script from Home and checks that the right one opened, because rows move while the service reconnects."""
+    """Opens a script from Home. Reading the screen suspends the service, which makes the status card taller and
+    shifts every row, so the reading is corrected by how far the Quick scenario row is from its settled place."""
     for _ in range(tries):
-        go_home()
-        wait_service()
-        time.sleep(3)
+        adb("shell", "am", "start", "-n", MAIN)
+        time.sleep(2)
         for _ in range(4):
             scroll_up()
-        tap(name, scroll=True)
+        nodes = dump()
+        row, anchor = find(name, nodes=nodes), find("Quick scenario", nodes=nodes)
+        if not row or not anchor:
+            go_home()
+            continue
+        y = row["cy"] - (anchor["cy"] - HOME_QUICK_Y)
+        home_tap(y, "pick_home")
         if wait_for(inside, timeout=8):
             return True
+        go_home()
     return False
 
 
