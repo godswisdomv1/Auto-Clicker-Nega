@@ -21,7 +21,7 @@ Nothing below has Phone evidence apart from the Detection lab's one-time matcher
 | Home, Onboarding | Yes, four looks | Yes, including delete undo | Old build | |
 | Simple and Smart editors | Yes, four looks | Forms, read-back, duplicate, colour and area picked from the screen | None | |
 | Quick Scenario wizard | Yes, four looks | All three scenarios | None | |
-| Record mode | Classifier, replay | Tap and swipe recorded, saved, read back | None | RecordLab not built, so T6 cannot be measured |
+| Record mode | Classifier, replay | Tap and swipe recorded, saved, read back | None | T6 on a phone (RecordLab built) |
 | Import and export | Yes | Paste, picker, bundle round trip | None | |
 | Detection lab | Stats | Full run | One run, old build | No screen tests |
 | Settings, Help, About, Paywall | None | None | None | Not built (B15) |
@@ -44,7 +44,9 @@ system "isn't responding" dialog, because one boot flake made an entire run inva
 ## Open items, kept in one list
 
 Can be closed now:
-1. RecordLab (the T6 tool).
+1. Typing into the name field: in editor run 53082940164 "Simple edit" replaced by "Simple edited" stored
+   "SiSimple edited" (363 passes, 45 failures, the later ones following from it). Not yet known whether the emulator
+   dropped delete keys or the app lost fast input.
 2. Screen tests for the Detection lab.
 3. The search-area picker component (RegionPicker) is unused; areas are drawn with the crop overlay instead.
 
@@ -62,6 +64,12 @@ secure screens in banking and DRM apps.
 - Home's messages and delete undo could be scrolled out of sight (editor run 53038603600, 452 passes).
 - After a screen pick the typed fields kept their old values (JVM screen test, fails without the fix).
 - A run before the editor run above reported a Smart script missing after Undo. It did not recur; cause not established.
+
+## RecordLab (1 January 2027)
+
+Service run 53082924905 (79 passes, 0 failures): 20 gestures recorded, 20 reached the page while recording, 20 on
+replay, worst position error 0 px, worst timing error 1 ms. Emulator figures only. It compares the replay with the
+recording; it does not measure the delay of the pass-through while recording.
 
 ## Driver facts that affect how the emulator tests can be written
 
