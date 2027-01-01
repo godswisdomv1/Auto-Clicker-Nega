@@ -1,0 +1,15 @@
+14 / Physical size: 1080x2400
+Performing Streamed Install
+Success
+PASS  welcome shows
+PASS  continue
+PASS  disclosure shows
+PASS  agree
+PASS  enable step shows
+PASS  later
+PASS  home shows
+PASS  verify typing: script imported
+PASS  typing: open script
+ERROR typing: editor: TypeError("wait_for() got an unexpected keyword argument 'scroll'")
+typing: 0 of 20 rounds wrong
+PASS  verify typing: all 20 names held
