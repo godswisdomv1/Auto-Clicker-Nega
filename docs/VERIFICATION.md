@@ -11,29 +11,22 @@ the unit tests pass. It does not mean a feature works. Evidence levels, stronges
 
 Nothing below has Phone evidence apart from the Detection lab's one-time matcher and rate numbers.
 
-| Feature | Unit | Emulator | Phone | Gaps |
+| Feature | Unit / JVM UI | Emulator | Phone | Still open |
 | --- | --- | --- | --- | --- |
-| Script codec, validator, bundle, planners | Yes | Fixtures only | None | Contract fixtures not yet run against Studio (not built) |
-| Vision matcher (NCC, colour, stabiliser) | Yes (synthetic frames) | Lab match, repeat test | Match speed and rate probe, one run | Detection accuracy on real apps (T1 to T3) |
-| Condition evaluator, scheduler, counters | Yes (fake frames) | An image condition on a real Settings screen; a colour condition on a real page (found and tapped on the point, absent colour never tapped, negated condition taps when the colour is absent) | None | Number, text, timer and counter conditions never evaluated on a real screen; priority and cooldown on a real run |
-| Simple runner, run session, Start in X | Yes (fake clock) | Counted by a debug page that records every tap it receives (run 48531976391): 20 taps at 250 ms, gaps 246 to 256 ms; 3 loops of 2 different taps arrive as 6 taps in order and the run ends itself as Done; a 3 s global timer ends the run as Timer with no taps after; pause stops taps and resume restarts them; Start in X 15 s gives no taps during the wait and the first tap at 15.2 s; cancelling a 60 s wait ends as WaitCancelled (cause User) with no tap ever; screen off ends the run as ScreenOff; losing the service stops taps, reports ServiceLost, and a new run works after recovery | None | The 10-refused-gestures Blocked state; the exact scheduler lateness targets (emulator timing is not phone timing); long waits (T8) |
-| Smart runner (event runner) | Yes (fake frames) | One real run: a picture cropped from Settings was found on a fresh Settings screen and its tap opened a sub-screen (Settings home to SubSettings) | None | Multi-event scripts, counters and Stop on a real run; false-tap behaviour (T1, T2); Safe versus Fast |
-| Accessibility service, gestures, capture | None | Tap over Settings, capture, crop, a real detect-and-tap run; the service stays connected after the screen is read once; a secure (FLAG_SECURE) screen is reported as CaptureUnavailable(SecureScreen) and no tap is made, including for a NEGATED condition | Panel, capture, lab | No unit tests; vendor behaviour; the service is suspended for a few seconds each time a screen is read |
-| Floating panel, markers, HUD | None | Shown, Start/add tap | Opened | No unit tests |
-| Crop overlay | None | Drag and confirm | None | |
-| Onboarding, Home | Logic only | Shown | Shown | Dark mode, large fonts, rotation |
-| Simple editor | Logic | Add steps, save, read back (step types, tap coordinates, wait) | None | Typing into step fields; editing a saved Simple script; delete and undo on a Simple script |
-| Smart editor | Logic | Read back: new Smart script (2 timers, AND, Stop). Imported script with all 6 condition kinds and 7 action kinds opened, renamed, event moved up, saved, and read back with every condition, action, counter, template reference and run setting unchanged. Delete and undo read back. | None | Adding each condition and action kind through the editor forms (they were imported, not built in the UI); the AND/OR toggle; the 3-condition limit; image, colour, number, counter forms |
-| Quick Scenario wizard | Logic | All three scenarios built in the UI and read back. Tap every N ms: typed 750 ms, tap at the middle of the dragged box, repeats until stopped, Run now starts and stop ends the run. Image: stored once, template referenced, real PNG on disk, tap at match. Text: typed text, language, tap at match. | None | Text scenario cannot find text until OCR exists (B16) |
-| Record mode | Classifier | A tap and a swipe over Settings recorded, replayed to the app, opened from Home as a Simple draft, saved and read back with exact coordinates (540, 884) and (540, 1700 to 700) | None | Fidelity and latency (T6, needs the phone); no unit tests of the layer itself |
-| Import (file, paste), export | Importer, exporter | Paste import read back (tap at 10, 20); import of the all-kinds fixture read back; share sheet shown | None | File picker, .nega round trip, private-pictures warning dialog |
-| Detection lab (debug) | Stats | Full run | One run | Repeat test on a still screen |
+| Script logic, bundle, planners | Yes | Import, export, malformed input | None | Studio fixtures (not built) |
+| Vision matcher | Synthetic frames | Image runs, priority and cooldown | Speed and rate, one run | Accuracy on real apps (T1 to T3) |
+| Engine and both runners | Yes | Run behaviours, Smart priority, cooldown, counter, timer | None | Number and text conditions (B16) |
+| Service, gestures, capture | Partly | Taps, swipe, curve, multi-finger, secure screen | Panel and lab, old build | Vendor behaviour; gesture refusals |
+| Floating panel, crop | Geometry, message timing | Add image target stores a script; crop | Old build | |
+| Home, Onboarding | Yes, four looks | Yes, including delete undo | Old build | |
+| Simple and Smart editors | Yes, four looks | Forms, read-back, duplicate, colour and area picked from the screen | None | |
+| Quick Scenario wizard | Yes, four looks | All three scenarios | None | |
+| Record mode | Classifier, replay | Tap and swipe recorded, saved, read back | None | RecordLab not built, so T6 cannot be measured |
+| Import and export | Yes | Paste, picker, bundle round trip | None | |
+| Detection lab | Stats | Full run | One run, old build | No screen tests |
 | Settings, Help, About, Paywall | None | None | None | Not built (B15) |
-| OCR and language packs | Text core only | None | None | Not built (B16) |
-| Run gate, ads, consent, billing | None | None | None | Not built (B17) |
-| Localization (10 languages) | None | None | None | Not built (B18) |
-| Dark mode, 200% font, RTL, TalkBack | Contrast test only | None | None | Not looked at yet |
-| Release build (R8, signing) | None | Compiles | None | Never built or run |
+| OCR, ads and billing, languages | Text core only | None | None | Not built (B16 to B18) |
+| Release build (R8, signing) | None | Compiles | None | Never run |
 
 ## Rules from here
 
@@ -50,28 +43,25 @@ system "isn't responding" dialog, because one boot flake made an entire run inva
 
 ## Open items, kept in one list
 
-Checked against every "not covered" note in this file. 4 can be closed on the emulator or by a decision (plus one decision about process death) (the bundle, file picker,
-malformed imports and the editor form items are done and removed), 3 wait for a later batch,
-and 8 only a phone can settle.
+Can be closed now:
+1. RecordLab (the T6 tool).
+2. Screen tests for the Detection lab.
+3. The search-area picker component (RegionPicker) is unused; areas are drawn with the crop overlay instead.
 
-Can be closed now (emulator or a decision):
-4. Android-side unit tests: gesture dispatcher and the window handling that needs a device (see below).
-5. Compose UI tests for the Smart editor, the Quick scenario wizard and the Detection lab screens (Home, Onboarding and the Simple editor are done).
+Waiting for a later batch: number and text conditions on a real screen and the language pack sheet (B16); RTL and
+TalkBack (B18).
 
-Waiting for a later batch:
-17. Number and text conditions on a real screen (OCR engine, B16).
-18. The language pack sheet (B16).
-19. RTL and TalkBack reading order (B18).
+Phone only: T1 to T6 and T8, real gesture refusals, vendor background kills, the memory-leak fix on a long run, and
+secure screens in banking and DRM apps.
 
-Phone only:
-20. Detection accuracy and speed on real apps (T1 to T4).
-21. Recovery on a real device (T5).
-22. Record fidelity and swipe, curve and multi-finger on a phone (T6).
-23. Long Start in X waits (T8).
-24. Real gesture refusals and cancellations.
-25. Vendor background kills of the service.
-26. The memory-leak fix and a long run on the phone.
-27. Secure-screen behaviour in real banking and DRM apps.
+## Gaps found by reading the code against the blueprint, and closed (1 January 2027)
+
+- Add image target on the panel dropped the picture. Now stores a script (run 52955121575).
+- No way to duplicate a script, and the store would have copied it without its pictures (run 53028209433).
+- No colour picking or area drawing from the screen (run 53078182937).
+- Home's messages and delete undo could be scrolled out of sight (editor run 53038603600, 452 passes).
+- After a screen pick the typed fields kept their old values (JVM screen test, fails without the fix).
+- A run before the editor run above reported a Smart script missing after Undo. It did not recur; cause not established.
 
 ## Driver facts that affect how the emulator tests can be written
 
