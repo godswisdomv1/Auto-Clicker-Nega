@@ -1,0 +1,13 @@
+FAILED com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenDarkUiTest aColourPickedFromTheScreenShowsInTheTypedFields java.lang.AssertionError: Failed: assertExists.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains '200' (ignoreCase: false))
+
+FAILED com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenDarkLargeFontUiTest aColourPickedFromTheScreenShowsInTheTypedFields java.lang.AssertionError: Failed: assertExists.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains '200' (ignoreCase: false))
+
+FAILED com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenLargeFontUiTest aColourPickedFromTheScreenShowsInTheTypedFields java.lang.AssertionError: Failed: assertExists.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains '200' (ignoreCase: false))
+
+FAILED com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenUiTest aColourPickedFromTheScreenShowsInTheTypedFields java.lang.AssertionError: Failed: assertExists.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains '200' (ignoreCase: false))
+
+tests=884 failures=4 errors=0 skipped=0

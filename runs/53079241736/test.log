@@ -36,12 +36,14 @@
 > Task :app:processDebugUnitTestJavaRes
 > Task :app:testDebugUnitTest
 
-SmartEditorScreenDarkLargeFontUiTest > anEventWithAnActionCanBeSavedAsASmartScript FAILED
-    java.lang.AssertionError: the event sheet closed after Done (done x1 disabled=false at Rect.fromLTRB(96.0, 2469.0, 1137.0, 2625.0), root Rect.fromLTRB(0.0, 0.0, 1233.0, 2673.0)), Done nodes now 1: '[Back]' / '[New script]' / '[Name]' / 'My script' / 'My script' / '[Stop after]' / '[Decrease]' / '[No limit]' / '[Increase]' / '[Countdown]' / '[Decrease]' / '[3 s]' / '[Increase]' / '[Start in, Start now]' / '[Search rate]' / '[Auto]' / '[Fast]' / '[Battery saver]' / '[EVENTS]' / '[Event 1, 1 condition · 1 action]' / '[Move up]' / '[Move down]' / '[Add an event]' / '[Counters, 0 counters]' / '[Images, 0 images]' / '[Save]' / '[Event 1, Event name, Cooldown (ms), Event is on, Events higher in the list are checked first., Conditions, Then do]' / 'Event 1' / 'Event 1' / '0' / '0' / '[Event is on]' / '[Time >= 1 s]' / '[Add a condition]' / '[Stop the run]' / '[Move up]' / '[Move down]' / '[Add an action]' / '[Delete event]' / '[Done]'
-        at org.junit.Assert.fail(Assert.java:89)
-        at org.junit.Assert.assertTrue(Assert.java:42)
-        at com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenUiTest.checkpoint(SmartEditorScreenUiTest.kt:150)
-        at com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenUiTest.anEventWithAnActionCanBeSavedAsASmartScript(SmartEditorScreenUiTest.kt:169)
+SmartEditorScreenDarkLargeFontUiTest > aColourPickedFromTheScreenShowsInTheTypedFields FAILED
+    java.lang.AssertionError: Failed: assertExists.
+    Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains '200' (ignoreCase: false))
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists(SemanticsNodeInteraction.kt:125)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists$default(SemanticsNodeInteraction.kt:124)
+        at com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenUiTest.aColourPickedFromTheScreenShowsInTheTypedFields(SmartEditorScreenUiTest.kt:181)
         at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
         at java.base/java.lang.reflect.Method.invoke(Method.java:580)
         at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
@@ -105,12 +107,14 @@ SmartEditorScreenDarkLargeFontUiTest > anEventWithAnActionCanBeSavedAsASmartScri
         at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
         at java.base/java.lang.Thread.run(Thread.java:1583)
 
-SmartEditorScreenDarkUiTest > anEventWithAnActionCanBeSavedAsASmartScript FAILED
-    java.lang.AssertionError: the event sheet closed after Done (done x1 disabled=false at Rect.fromLTRB(96.0, 2469.0, 1137.0, 2625.0), root Rect.fromLTRB(0.0, 0.0, 1233.0, 2673.0)), Done nodes now 1: '[Back]' / '[New script]' / '[Name]' / 'My script' / 'My script' / '[Stop after]' / '[Decrease]' / '[No limit]' / '[Increase]' / '[Countdown]' / '[Decrease]' / '[3 s]' / '[Increase]' / '[Start in, Start now]' / '[Search rate]' / '[Auto]' / '[Fast]' / '[Battery saver]' / '[EVENTS]' / '[Event 1, 1 condition · 1 action]' / '[Move up]' / '[Move down]' / '[Add an event]' / '[Counters, 0 counters]' / '[Images, 0 images]' / '[Save]' / '[Event 1, Event name, Cooldown (ms), Event is on, Events higher in the list are checked first., Conditions, Then do]' / 'Event 1' / 'Event 1' / '0' / '0' / '[Event is on]' / '[Time >= 1 s]' / '[Add a condition]' / '[Stop the run]' / '[Move up]' / '[Move down]' / '[Add an action]' / '[Delete event]' / '[Done]'
-        at org.junit.Assert.fail(Assert.java:89)
-        at org.junit.Assert.assertTrue(Assert.java:42)
-        at com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenUiTest.checkpoint(SmartEditorScreenUiTest.kt:150)
-        at com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenUiTest.anEventWithAnActionCanBeSavedAsASmartScript(SmartEditorScreenUiTest.kt:169)
+SmartEditorScreenDarkUiTest > aColourPickedFromTheScreenShowsInTheTypedFields FAILED
+    java.lang.AssertionError: Failed: assertExists.
+    Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains '200' (ignoreCase: false))
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists(SemanticsNodeInteraction.kt:125)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists$default(SemanticsNodeInteraction.kt:124)
+        at com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenUiTest.aColourPickedFromTheScreenShowsInTheTypedFields(SmartEditorScreenUiTest.kt:181)
         at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
         at java.base/java.lang.reflect.Method.invoke(Method.java:580)
         at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
@@ -174,12 +178,14 @@ SmartEditorScreenDarkUiTest > anEventWithAnActionCanBeSavedAsASmartScript FAILED
         at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
         at java.base/java.lang.Thread.run(Thread.java:1583)
 
-SmartEditorScreenLargeFontUiTest > anEventWithAnActionCanBeSavedAsASmartScript FAILED
-    java.lang.AssertionError: the event sheet closed after Done (done x1 disabled=false at Rect.fromLTRB(96.0, 2469.0, 1137.0, 2625.0), root Rect.fromLTRB(0.0, 0.0, 1233.0, 2673.0)), Done nodes now 1: '[Back]' / '[New script]' / '[Name]' / 'My script' / 'My script' / '[Stop after]' / '[Decrease]' / '[No limit]' / '[Increase]' / '[Countdown]' / '[Decrease]' / '[3 s]' / '[Increase]' / '[Start in, Start now]' / '[Search rate]' / '[Auto]' / '[Fast]' / '[Battery saver]' / '[EVENTS]' / '[Event 1, 1 condition · 1 action]' / '[Move up]' / '[Move down]' / '[Add an event]' / '[Counters, 0 counters]' / '[Images, 0 images]' / '[Save]' / '[Event 1, Event name, Cooldown (ms), Event is on, Events higher in the list are checked first., Conditions, Then do]' / 'Event 1' / 'Event 1' / '0' / '0' / '[Event is on]' / '[Time >= 1 s]' / '[Add a condition]' / '[Stop the run]' / '[Move up]' / '[Move down]' / '[Add an action]' / '[Delete event]' / '[Done]'
-        at org.junit.Assert.fail(Assert.java:89)
-        at org.junit.Assert.assertTrue(Assert.java:42)
-        at com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenUiTest.checkpoint(SmartEditorScreenUiTest.kt:150)
-        at com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenUiTest.anEventWithAnActionCanBeSavedAsASmartScript(SmartEditorScreenUiTest.kt:169)
+SmartEditorScreenLargeFontUiTest > aColourPickedFromTheScreenShowsInTheTypedFields FAILED
+    java.lang.AssertionError: Failed: assertExists.
+    Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains '200' (ignoreCase: false))
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists(SemanticsNodeInteraction.kt:125)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists$default(SemanticsNodeInteraction.kt:124)
+        at com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenUiTest.aColourPickedFromTheScreenShowsInTheTypedFields(SmartEditorScreenUiTest.kt:181)
         at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
         at java.base/java.lang.reflect.Method.invoke(Method.java:580)
         at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
@@ -243,17 +249,19 @@ SmartEditorScreenLargeFontUiTest > anEventWithAnActionCanBeSavedAsASmartScript F
         at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
         at java.base/java.lang.Thread.run(Thread.java:1583)
 
-SmartEditorScreenUiTest > anEventWithAnActionCanBeSavedAsASmartScript FAILED
-    java.lang.AssertionError: the event sheet closed after Done (done x1 disabled=false at Rect.fromLTRB(96.0, 2469.0, 1137.0, 2625.0), root Rect.fromLTRB(0.0, 0.0, 1233.0, 2673.0)), Done nodes now 1: '[Back]' / '[New script]' / '[Name]' / 'My script' / 'My script' / '[Stop after]' / '[Decrease]' / '[No limit]' / '[Increase]' / '[Countdown]' / '[Decrease]' / '[3 s]' / '[Increase]' / '[Start in, Start now]' / '[Search rate]' / '[Auto]' / '[Fast]' / '[Battery saver]' / '[EVENTS]' / '[Event 1, 1 condition · 1 action]' / '[Move up]' / '[Move down]' / '[Add an event]' / '[Counters, 0 counters]' / '[Images, 0 images]' / '[Save]' / '[Event 1, Event name, Cooldown (ms), Event is on, Events higher in the list are checked first., Conditions, Then do]' / 'Event 1' / 'Event 1' / '0' / '0' / '[Event is on]' / '[Time >= 1 s]' / '[Add a condition]' / '[Stop the run]' / '[Move up]' / '[Move down]' / '[Add an action]' / '[Delete event]' / '[Done]'
-        at org.junit.Assert.fail(Assert.java:89)
-        at org.junit.Assert.assertTrue(Assert.java:42)
-        at com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenUiTest.checkpoint(SmartEditorScreenUiTest.kt:150)
-        at com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenUiTest.anEventWithAnActionCanBeSavedAsASmartScript(SmartEditorScreenUiTest.kt:169)
+SmartEditorScreenUiTest > aColourPickedFromTheScreenShowsInTheTypedFields FAILED
+    java.lang.AssertionError: Failed: assertExists.
+    Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains '200' (ignoreCase: false))
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists(SemanticsNodeInteraction.kt:125)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists$default(SemanticsNodeInteraction.kt:124)
+        at com.zdmgold.autoclickernega.ui.editor.SmartEditorScreenUiTest.aColourPickedFromTheScreenShowsInTheTypedFields(SmartEditorScreenUiTest.kt:181)
 
-866 tests completed, 4 failed
+884 tests completed, 4 failed
 
 > Task :app:testDebugUnitTest FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/test-1798476854820.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/test-1798772458740.json
 
 FAILURE: Build failed with an exception.
 
@@ -411,5 +419,5 @@ Caused by: org.gradle.api.internal.exceptions.MarkedVerificationException: There
 	... 30 more
 
 
-BUILD FAILED in 1m 15s
+BUILD FAILED in 1m 4s
 31 actionable tasks: 11 executed, 1 from cache, 19 up-to-date
