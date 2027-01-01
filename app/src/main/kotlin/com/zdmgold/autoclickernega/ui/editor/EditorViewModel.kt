@@ -213,7 +213,7 @@ class EditorViewModel(
                         keepCrop(saved, cut.box.width, cut.box.height, cut.png)
                     } else if (pickFor != null) {
                         val pick = ScreenPick(pickFor, cut.box, cut.png, screen)
-                        mutable.update { it.copy(pick = pick, picks = it.picks + 1) }
+                        mutable.update { it.copy(pick = pick) }
                     }
                 }
             }
@@ -251,7 +251,15 @@ class EditorViewModel(
         if (owner.isNotBlank()) viewModelScope.launch { deps.templates.delete(owner, id) }
     }
 
-    fun clearCapture() = mutable.update { it.copy(capturedTemplate = null, pick = null) }
+    /**
+     * A capture has been put to use. After a screen pick the typed fields are counted on to be filled afresh, and
+     * that happens here, once the new values are in the script, not when the box arrives.
+     */
+    fun clearCapture() =
+        mutable.update {
+            val picks = if (it.pick != null) it.picks + 1 else it.picks
+            it.copy(capturedTemplate = null, pick = null, picks = picks)
+        }
 
     /** The PNG of an image target, for the thumbnail. Null when the script is not stored yet or the file is gone. */
     suspend fun templatePng(id: String): ByteArray? {
