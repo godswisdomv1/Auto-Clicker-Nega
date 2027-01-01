@@ -163,7 +163,9 @@ class FakeOverlay : OverlayPort {
         return Outcome.Success(Unit)
     }
 
-    override suspend fun captureCrop(): Outcome<CropResult?> = Outcome.Success(null)
+    var crop: CropResult? = null
+
+    override suspend fun captureCrop(): Outcome<CropResult?> = Outcome.Success(crop)
 
     override fun startRecording(): Outcome<Unit> = Outcome.Success(Unit)
 

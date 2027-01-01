@@ -19,8 +19,10 @@ import androidx.compose.ui.test.printToString
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zdmgold.autoclickernega.R
+import com.zdmgold.autoclickernega.core.model.Rect
 import com.zdmgold.autoclickernega.core.model.ScreenSpec
 import com.zdmgold.autoclickernega.core.model.ScriptBody
+import com.zdmgold.autoclickernega.core.port.CropResult
 import com.zdmgold.autoclickernega.data.ScriptFileGateway
 import com.zdmgold.autoclickernega.testing.FakeDraftStore
 import com.zdmgold.autoclickernega.testing.FakeOverlay
@@ -59,10 +61,12 @@ open class SmartEditorScreenUiTest {
     private val screen = ScreenSpec(1080, 2400, 420)
 
     private val store = FakeScriptStore()
+    private val overlay = FakeOverlay()
+    private val main = UnconfinedTestDispatcher()
 
     @Before
     fun setUp() {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
+        Dispatchers.setMain(main)
     }
 
     @After
@@ -94,7 +98,7 @@ open class SmartEditorScreenUiTest {
                 drafts = FakeDraftStore(),
                 settings = FakeSettingsStore(),
                 templates = FakeTemplateStore(),
-                overlay = FakeOverlay(),
+                overlay = overlay,
                 deleted = MutableStateFlow(null),
                 files = ScriptFileGateway(context),
                 appVersion = "test",
@@ -162,6 +166,20 @@ open class SmartEditorScreenUiTest {
         assertEquals(1, body.events.size)
         val event = body.events.single()
         assertEquals(1, event.actions.size)
+    }
+
+    @Test
+    fun aColourPickedFromTheScreenShowsInTheTypedFields() {
+        overlay.crop = CropResult(Rect(100, 200, 300, 600), byteArrayOf(1))
+        show()
+        entry(text(R.string.smart_add_event)).performClick()
+        clickTopmost(text(R.string.event_add_condition))
+        clickTopmost(text(R.string.cond_color))
+        clickTopmost(text(R.string.pick_colour))
+        main.scheduler.advanceUntilIdle()
+        rule.waitForIdle()
+        entry("200").assertExists()
+        entry("400").assertExists()
     }
 
     @Test
