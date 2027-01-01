@@ -644,6 +644,10 @@ def screen_pick_test():
     adb("shell", "am", "start", "-n", MAIN)
     time.sleep(3)
     shot("pick_colour_form")
+    # The typed fields themselves, not only what is stored: they once kept their old values after a pick.
+    fields = dump()
+    for value in ("500", "900", expected[1:]):
+        verify(f"pick: the form shows {value}", find(value, nodes=fields) is not None, value)
     step("pick: colour done", lambda: tap("Done", scroll=True, last=True))
     step("pick: open text condition", lambda: tap('Text "Network"', scroll=True))
     step("pick: tap draw area", lambda: tap_when_bound("Draw the area on screen"))
@@ -664,6 +668,40 @@ def screen_pick_test():
         verify("pick: colour is the pixel that was there", str(colour.get("rgb", "")).upper() == expected and expected != "#000000", (colour.get("rgb"), expected))
         region = text.get("region") or []
         verify("pick: text area is the dragged box", len(region) == 4 and all(abs(a - b) <= 6 for a, b in zip(region, [200, 600, 800, 1100])), region)
+
+
+def record_lab_test():
+    """Gate T6's tool: record twenty gestures on its pad, replay them, and read its verdict."""
+    adb("shell", "am", "start", "-n", f"{PKG}/com.zdmgold.autoclickernega.lab.RecordLabActivity")
+    time.sleep(3)
+    step("record lab: start", lambda: tap_when_bound("Start recording"))
+    time.sleep(3)
+    shot("recordlab_recording")
+    # Sixteen taps and four swipes, clear of the panel and the screen edges, and far enough apart to pass through.
+    for n in range(20):
+        x, y = 150 + (n % 4) * 180, 900 + (n // 4) * 180
+        if n % 5 == 4:
+            adb("shell", "input", "swipe", str(x), str(y), str(x + 60), str(y + 240), "400")
+        else:
+            adb("shell", "input", "tap", str(x), str(y))
+        time.sleep(1.5)
+    bcast("nega.RECORD_STOP")
+    time.sleep(3)
+    shot("recordlab_recorded")
+    step("record lab: replay", lambda: tap_when_bound("Replay and compare"))
+    end = time.time() + 120
+    while time.time() < end and not last_log("recordlab:"):
+        time.sleep(5)
+    result = last_log("recordlab:")
+    log(result)
+    shot("recordlab_report")
+    verify("record lab: twenty recorded", "gestures recorded: 20" in result, result)
+    verify("record lab: all reached the page while recording", "while recording: 20" in result, result)
+    verify("record lab: all reached the page on replay", "on replay: 20" in result, result)
+    # Positions and timing are the measurement itself. The emulator's verdict is logged, and the phone's is the gate.
+    verify("record lab: a verdict was given", "T6: " in result, result)
+    position = re.search(r"position error: (\d+) px", result)
+    verify("record lab: positions within 12 px", bool(position) and int(position.group(1)) <= 12, result)
 
 
 def service_tests():
@@ -783,6 +821,7 @@ def service_tests():
 
     panel_image_test()
     screen_pick_test()
+    record_lab_test()
 
 
 SINK = f"{PKG}/com.zdmgold.autoclickernega.sink.TapSinkActivity"

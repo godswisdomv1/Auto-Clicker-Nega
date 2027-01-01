@@ -62,6 +62,12 @@ fun DetectionLabScreen(
             SecondaryButton("Repeat test (100 captures)", viewModel::runRepeat, Modifier.fillMaxWidth(), enabled = idle)
             SecondaryButton("Screenshot rate probe", viewModel::runRateProbe, Modifier.fillMaxWidth(), enabled = idle)
             if (!idle) SecondaryButton("Cancel", viewModel::cancel, Modifier.fillMaxWidth(), destructive = true)
+            SecondaryButton(
+                "Record fidelity (T6)",
+                { context.startActivity(Intent(context, RecordLabActivity::class.java)) },
+                Modifier.fillMaxWidth(),
+                enabled = idle,
+            )
             SectionHeader("Report")
             SecondaryButton(
                 "Share report",

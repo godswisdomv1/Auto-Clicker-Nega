@@ -11,5 +11,10 @@
         android:name="com.zdmgold.autoclickernega.sink.TapSinkActivity"
         android:exported="true"
         android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
+    <!-- Debug builds only: gate T6, record and replay fidelity. -->
+    <activity
+        android:name="com.zdmgold.autoclickernega.lab.RecordLabActivity"
+        android:exported="true"
+        android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
   </application>
 </manifest>
