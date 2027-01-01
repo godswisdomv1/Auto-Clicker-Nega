@@ -27,6 +27,10 @@ on:
         description: "Onboard, then run only the editor items test"
         type: boolean
         default: false
+      typing_only:
+        description: "Onboard, then replace a name many times and count lost keystrokes"
+        type: boolean
+        default: false
       picker_only:
         description: "Onboard, then run only the file-picker import test"
         type: boolean
@@ -67,6 +71,7 @@ jobs:
           EMU_RECORD_ONLY: ${{ inputs.record_only && '1' || '0' }}
           EMU_SERVICE_ONLY: ${{ inputs.service_only && '1' || '0' }}
           EMU_RUN_ONLY: ${{ inputs.run_only && '1' || '0' }}
+          EMU_TYPING_ONLY: ${{ inputs.typing_only && '1' || '0' }}
           EMU_PICKER_ONLY: ${{ inputs.picker_only && '1' || '0' }}
           EMU_ITEMS_ONLY: ${{ inputs.items_only && '1' || '0' }}
           EMU_LOOK_ONLY: ${{ inputs.look_only && '1' || '0' }}

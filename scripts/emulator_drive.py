@@ -1282,7 +1282,7 @@ def hide_keyboard():
         time.sleep(1)
 
 
-def type_field(label, value, dy=95, last=False):
+def type_field(label, value, dy=95, last=False, deletes=14):
     """Taps the field under a label, replaces its text, and hides the keyboard. Refuses to send delete keys unless
     the keyboard really is up, because a delete key with nothing focused acts as Back."""
     node = find(label, last=last)
@@ -1293,11 +1293,42 @@ def type_field(label, value, dy=95, last=False):
     if not keyboard_shown():
         return False
     adb("shell", "input", "keyevent", "KEYCODE_MOVE_END")
-    adb("shell", "input", "keyevent", *(["KEYCODE_DEL"] * 14))
+    adb("shell", "input", "keyevent", *(["KEYCODE_DEL"] * deletes))
     adb("shell", "input", "text", value.replace(" ", "%s"))
     time.sleep(0.5)
     hide_keyboard()
     return True
+
+
+def typing_test(rounds=20):
+    """Replaces a script's name many times in a row, with the keys sent as fast as adb can, and counts how often
+    the field ends up holding something else. This is what separates a lost keystroke from a one-off."""
+    script = {
+        "schema": 1, "name": "Typing", "mode": "simple", "screen": {"w": 1080, "h": 2400, "density": 420},
+        "run": {"loops": 1, "globalTimerMs": 0, "startDelayMs": 0, "countdownSec": 3},
+        "steps": [{"type": "wait", "ms": 1000}],
+    }
+    answer = import_bytes(json.dumps(script).encode())
+    verify("typing: script imported", answer.startswith("ok"), answer)
+    go_home()
+    step("typing: open script", lambda: tap("Typing", scroll=True))
+    step("typing: editor", lambda: wait_for("Add a step", scroll=True) or find("Name"))
+    for _ in range(3):
+        scroll_up()
+    wrong = []
+    for n in range(rounds):
+        value = f"Typing round {n:02d}"
+        typed = type_field("Name", value, deletes=30)
+        time.sleep(1.5)
+        nodes = dump()
+        label = find("Name", nodes=nodes)
+        held = [x["text"] for x in nodes if label and x["text"] and 40 < x["cy"] - label["cy"] < 160]
+        if not typed or value not in held:
+            wrong.append((value, held))
+            log(f"typing: wanted {value!r}, field held {held}")
+    log(f"typing: {len(wrong)} of {rounds} rounds wrong")
+    shot("typing_done")
+    verify(f"typing: all {rounds} names held", not wrong, f"{len(wrong)} wrong: {wrong[:4]}")
 
 
 def simple_edit_test():
@@ -2403,6 +2434,9 @@ def main():
         return
     if os.environ.get("EMU_LOOK_ONLY") == "1":
         look_test()
+        return
+    if os.environ.get("EMU_TYPING_ONLY") == "1":
+        typing_test()
         return
     # The Simple editor: a new script with a tap and a wait, saved, then found on Home.
     step("new script row", lambda: tap("New script"))
