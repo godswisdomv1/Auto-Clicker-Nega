@@ -1282,7 +1282,7 @@ def hide_keyboard():
         time.sleep(1)
 
 
-def type_field(label, value, dy=95, last=False, deletes=14):
+def type_field(label, value, dy=95, last=False, deletes=14, retry=True):
     """Taps the field under a label, replaces its text, and hides the keyboard. Refuses to send delete keys unless
     the keyboard really is up, because a delete key with nothing focused acts as Back."""
     node = find(label, last=last)
@@ -1297,6 +1297,15 @@ def type_field(label, value, dy=95, last=False, deletes=14):
     adb("shell", "input", "text", value.replace(" ", "%s"))
     time.sleep(0.5)
     hide_keyboard()
+    time.sleep(0.5)
+    nodes = dump()
+    field = find(label, nodes=nodes, last=last)
+    held = [x["text"] for x in nodes if field and x["text"] and 40 < x["cy"] - field["cy"] < 160]
+    if held and value not in held:
+        # Never silently: a mismatch here is either a dropped emulator key or the app losing input.
+        log(f"TYPING MISMATCH: wanted {value!r}, field held {held}, retry={retry}")
+        if retry:
+            return type_field(label, value, dy, last, deletes=max(deletes, 40), retry=False)
     return True
 
 
@@ -1312,13 +1321,13 @@ def typing_test(rounds=20):
     verify("typing: script imported", answer.startswith("ok"), answer)
     go_home()
     step("typing: open script", lambda: tap("Typing", scroll=True))
-    step("typing: editor", lambda: wait_for("Add a step", scroll=True) or find("Name"))
+    step("typing: editor", lambda: wait_for("Name"))
     for _ in range(3):
         scroll_up()
     wrong = []
     for n in range(rounds):
         value = f"Typing round {n:02d}"
-        typed = type_field("Name", value, deletes=30)
+        typed = type_field("Name", value, deletes=30, retry=False)
         time.sleep(1.5)
         nodes = dump()
         label = find("Name", nodes=nodes)
