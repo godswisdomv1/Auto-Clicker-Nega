@@ -44,9 +44,9 @@ system "isn't responding" dialog, because one boot flake made an entire run inva
 ## Open items, kept in one list
 
 Can be closed now:
-1. Typing into the name field: in editor run 53082940164 "Simple edit" replaced by "Simple edited" stored
-   "SiSimple edited" (363 passes, 45 failures, the later ones following from it). Not yet known whether the emulator
-   dropped delete keys or the app lost fast input.
+1. Typing fault, cause not established: editor run 53082940164 stored "SiSimple edited" (363 passes, 45 failures).
+   Not reproduced in 20 renames in a row (run 53204212877) or in the next full editor run (53205178481, 452 passes,
+   0 failures, no typing mismatch). The driver now logs any mismatch. The app is unchanged.
 2. Screen tests for the Detection lab.
 3. The search-area picker component (RegionPicker) is unused; areas are drawn with the crop overlay instead.
 
