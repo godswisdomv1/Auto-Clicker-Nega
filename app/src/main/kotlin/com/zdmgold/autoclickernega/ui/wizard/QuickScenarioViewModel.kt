@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.zdmgold.autoclickernega.AppGraph
+import com.zdmgold.autoclickernega.core.error.AppError
 import com.zdmgold.autoclickernega.core.model.EngineState
 import com.zdmgold.autoclickernega.core.model.Rect
 import com.zdmgold.autoclickernega.core.model.ScreenSpec

@@ -62,7 +62,7 @@ class DebugControlReceiver : BroadcastReceiver() {
             }
 
             LAB_CROP -> {
-                lab.captureReference(wait = 0)
+                lab.captureReference()
             }
 
             LAB_FRAME -> {
