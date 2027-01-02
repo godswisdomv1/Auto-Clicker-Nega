@@ -51,7 +51,7 @@ class WizardRulesTest {
 
     @Test
     fun capturingIsBlockedWhileACountdownRuns() {
-        val state = WizardUiState(kind = WizardKind.Image, countdown = 3)
+        val state = WizardUiState(kind = WizardKind.Image, capturing = true)
         assertTrue(state.busy)
         assertFalse(state.canCapture)
     }

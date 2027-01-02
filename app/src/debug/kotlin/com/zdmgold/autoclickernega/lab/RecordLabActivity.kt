@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.util.Log
 import android.view.MotionEvent
 import android.view.View
+import android.view.WindowInsets
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -54,6 +55,12 @@ class RecordLabActivity : Activity() {
         column.addView(button("Share report", ::share))
         column.addView(status)
         column.addView(pad(), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        // Keep every button clear of the status bar, the camera cut-out and the navigation buttons.
+        column.setOnApplyWindowInsetsListener { view, insets ->
+            val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
         setContentView(column)
     }
 
@@ -100,7 +107,7 @@ class RecordLabActivity : Activity() {
         }
         record.isEnabled = false
         replay.isEnabled = false
-        say("Recording. Use the pad only, then press the stop button on the floating panel.")
+        say("Recording. Wait for the red border before each gesture. Then press stop on the panel.")
         scope.launch {
             // The panel's stop button adds the recorded steps to the draft, which is how this page hears of it.
             val draft = graph.drafts.draft.first { (it?.body as? ScriptBody.Simple)?.steps?.isNotEmpty() == true }

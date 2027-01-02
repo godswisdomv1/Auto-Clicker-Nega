@@ -115,9 +115,8 @@
   <string name="wizard_name_image">Tap when image appears</string>
   <string name="wizard_name_text">Tap when text appears</string>
   <string name="wizard_name_every">Tap repeatedly</string>
-  <string name="wizard_hint_image">Press Start, switch to the app, and within 5 seconds drag a box around the thing to tap.</string>
-  <string name="wizard_hint_every">Press Start, switch to the app, and within 5 seconds drag a box over the spot to tap. The tap lands in the middle of the box.</string>
-  <string name="wizard_countdown">Switch to the app now: %1$d</string>
+  <string name="wizard_hint_image">Press Start, then go to the screen you want. Take your time. Tap Capture, then drag a box around the thing to tap.</string>
+  <string name="wizard_hint_every">Press Start, then go to the screen you want. Tap Capture, then drag a box over the spot to tap. The tap lands in the middle of the box.</string>
   <string name="wizard_start">Start</string>
   <string name="wizard_interval_label">Milliseconds between taps</string>
   <string name="wizard_text_label">Text to look for</string>
@@ -386,8 +385,7 @@
   <string name="counter_remove">Remove counter</string>
   <string name="images_title">Images</string>
   <string name="image_capture">Capture a new image</string>
-  <string name="image_capture_hint">Leave this app, open the screen to look at, and wait. After the countdown, drag over what to find.</string>
-  <string name="image_capturing">Switch to the app now. Capturing in %1$d</string>
+  <string name="image_capture_hint">Go to the screen to look at, tap the floating Capture button, then drag over what to find.</string>
   <string name="image_none">No images yet.</string>
   <string name="image_used">Used by %1$d conditions</string>
   <string name="image_remove">Remove image</string>
@@ -421,5 +419,9 @@
   <string name="msg_duplicated">Saved a copy named %1$s</string>
   <string name="pick_colour">Pick from screen</string>
   <string name="pick_area">Draw the area on screen</string>
-  <string name="pick_countdown">Switch to the app: %1$d</string>
+  <string name="capture_now">Capture</string>
+  <string name="capture_cancel">Cancel</string>
+  <string name="capture_waiting">Go to the screen you want, then tap Capture.</string>
+  <string name="error_blank_picture">That box is one plain colour, so it could never be found. Draw it around something with detail.</string>
+  <string name="panel_image_blank">Blank</string>
 </resources>

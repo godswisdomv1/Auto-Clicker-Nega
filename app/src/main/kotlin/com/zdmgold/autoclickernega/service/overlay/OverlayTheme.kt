@@ -25,6 +25,7 @@ class OverlayTheme(
     val textSecondary = colors.textSecondary.toArgb()
     val textTertiary = colors.textTertiary.toArgb()
     val error = colors.error.toArgb()
+    val warning = colors.warning.toArgb()
     val markerTap = colors.markerTap.toArgb()
     val markerSwipe = colors.markerSwipe.toArgb()
     val markerImage = colors.markerImage.toArgb()

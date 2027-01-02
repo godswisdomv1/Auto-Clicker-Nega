@@ -9,6 +9,8 @@ sealed class AppError(
     val recoverable: Boolean,
     val retriable: Boolean,
 ) {
+    data object BlankPicture : AppError("blank_picture", recoverable = true, retriable = true)
+
     data object ServiceNotEnabled : AppError("service_not_enabled", recoverable = true, retriable = false)
 
     data object ServiceKilled : AppError("service_killed", recoverable = true, retriable = false)

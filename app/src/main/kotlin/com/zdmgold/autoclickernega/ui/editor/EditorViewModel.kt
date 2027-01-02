@@ -25,7 +25,6 @@ import com.zdmgold.autoclickernega.core.script.ScriptExporter
 import com.zdmgold.autoclickernega.core.script.ScriptValidator
 import com.zdmgold.autoclickernega.data.ScriptExportFile
 import com.zdmgold.autoclickernega.data.ScriptFileGateway
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -181,12 +180,12 @@ class EditorViewModel(
     }
 
     /**
-     * After a countdown, to switch to the app, the crop overlay opens over the screen. With no [pickFor], the
+     * A floating Capture button is offered; when it is tapped the crop overlay opens over the screen. With no [pickFor], the
      * cut-out becomes a new image target; the script is stored first, because images are kept beside a stored
      * script. With [pickFor], the box is handed to that condition and nothing is stored.
      */
     fun capture(pickFor: String? = null) {
-        if (mutable.value.countdown != null) return
+        if (mutable.value.capturing) return
         viewModelScope.launch {
             val saved = if (pickFor == null) store(announce = false) ?: return@launch else null
             if (saved != null && !SmartEditing.canAddTemplate(saved)) {
@@ -197,19 +196,19 @@ class EditorViewModel(
                 }
                 return@launch
             }
-            for (left in CAPTURE_COUNTDOWN_SECONDS downTo 1) {
-                mutable.update { it.copy(countdown = left) }
-                delay(MS_PER_SECOND)
-            }
-            mutable.update { it.copy(countdown = null) }
-            when (val crop = deps.overlay.captureCrop()) {
+            mutable.update { it.copy(capturing = true) }
+            val result = deps.overlay.captureCrop()
+            mutable.update { it.copy(capturing = false) }
+            when (val crop = result) {
                 is Outcome.Failure -> {
                     mutable.update { it.copy(message = EditorMessage.Failed(crop.error)) }
                 }
 
                 is Outcome.Success -> {
                     val cut = crop.value ?: return@launch
-                    if (saved != null) {
+                    if (saved != null && cut.blank) {
+                        mutable.update { it.copy(message = EditorMessage.Failed(AppError.BlankPicture)) }
+                    } else if (saved != null) {
                         keepCrop(saved, cut.box.width, cut.box.height, cut.png)
                     } else if (pickFor != null) {
                         val pick = ScreenPick(pickFor, cut.box, cut.png, screen)
@@ -364,8 +363,6 @@ class EditorViewModel(
 
     companion object {
         private const val STOP_TIMEOUT_MS = 5_000L
-        private const val CAPTURE_COUNTDOWN_SECONDS = 5
-        private const val MS_PER_SECOND = 1000L
         private const val MIME_JSON = "application/json"
         private const val MIME_BUNDLE = "application/octet-stream"
 

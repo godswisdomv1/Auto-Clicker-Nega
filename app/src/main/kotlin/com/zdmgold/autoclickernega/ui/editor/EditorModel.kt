@@ -38,7 +38,7 @@ data class EditorUiState(
     val share: ShareRequest? = null,
     val finished: Boolean = false,
     val defaults: AppSettings = AppSettings(),
-    val countdown: Int? = null,
+    val capturing: Boolean = false,
     val capturedTemplate: String? = null,
     val pick: ScreenPick? = null,
     /** Counts screen picks, so that the typed fields are filled afresh after one. */

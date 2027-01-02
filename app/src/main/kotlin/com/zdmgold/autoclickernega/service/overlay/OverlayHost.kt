@@ -19,6 +19,7 @@ import com.zdmgold.autoclickernega.core.result.Outcome
 import com.zdmgold.autoclickernega.core.script.RecordToSteps
 import com.zdmgold.autoclickernega.core.vision.DetectionLog
 import com.zdmgold.autoclickernega.core.vision.MissReason
+import com.zdmgold.autoclickernega.core.vision.PictureCheck
 import com.zdmgold.autoclickernega.service.capture.ScreenshotFrameSource
 import com.zdmgold.autoclickernega.service.record.RecordLayer
 import kotlinx.coroutines.CoroutineScope
@@ -172,6 +173,13 @@ class OverlayHost(
 
     override suspend fun captureCrop(): Outcome<CropResult?> {
         val c = controller ?: createController().also { controller = it }
+        // One capture at a time. The panel is kept out of the way while the user gets to the right screen.
+        if (c.isAwaitingReady || !c.awaitReady()) return Outcome.Success(null)
+        return cropNow()
+    }
+
+    private suspend fun cropNow(): Outcome<CropResult?> {
+        val c = controller ?: createController().also { controller = it }
         c.setHiddenForCapture(true)
         delay(HIDE_SETTLE_MS)
         val shot = frames.captureBitmap()
@@ -197,12 +205,15 @@ class OverlayHost(
     ): Outcome<CropResult?> {
         val kept = OverlayGeometry.cropArea(area, bitmap.width, bitmap.height)
         val piece = Bitmap.createBitmap(bitmap, kept.l, kept.t, kept.width, kept.height)
+        val pixels = IntArray(piece.width * piece.height)
+        piece.getPixels(pixels, 0, piece.width, 0, 0, piece.width, piece.height)
+        val blank = PictureCheck.isBlank(pixels)
         val out = ByteArrayOutputStream()
         val ok = piece.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, out)
         piece.recycle()
         return if (ok) {
             Outcome.Success(
-                CropResult(kept, out.toByteArray()),
+                CropResult(kept, out.toByteArray(), blank),
             )
         } else {
             Outcome.Failure(AppError.Storage("could not encode the image"))
@@ -248,7 +259,8 @@ class OverlayHost(
     }
 
     private suspend fun takePanelCrop() {
-        val result = captureCrop()
+        // The panel button is pressed over the screen already wanted, so there is nothing to wait for.
+        val result = cropNow()
         val crop = (result as? Outcome.Success)?.value ?: return
         crops.emit(crop)
     }

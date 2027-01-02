@@ -29,6 +29,7 @@ class OverlayController(
 
     val markers = MarkerLayer(service, theme, metrics)
     private val crop = CropOverlay(service, theme, metrics)
+    private val ready = ReadyOverlay(service, theme)
 
     val isPanelShown: Boolean get() = panel != null
 
@@ -139,7 +140,21 @@ class OverlayController(
             if (!crop.isShown && cont.isActive) cont.resume(null)
         }
 
+    /** Waits, with the screen left usable, until the user taps Capture. False means they cancelled. */
+    suspend fun awaitReady(): Boolean =
+        suspendCancellableCoroutine { cont ->
+            ready.show { go ->
+                ready.hide()
+                if (cont.isActive) cont.resume(go)
+            }
+            cont.invokeOnCancellation { ready.hide() }
+            if (!ready.isShown && cont.isActive) cont.resume(false)
+        }
+
+    val isAwaitingReady: Boolean get() = ready.isShown
+
     fun release() {
+        ready.hide()
         crop.hide()
         markers.hide()
         hidePanel()

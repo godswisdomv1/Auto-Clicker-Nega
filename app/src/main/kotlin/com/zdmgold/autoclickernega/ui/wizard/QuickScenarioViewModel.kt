@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.zdmgold.autoclickernega.AppGraph
+import com.zdmgold.autoclickernega.core.model.EngineState
 import com.zdmgold.autoclickernega.core.model.Rect
 import com.zdmgold.autoclickernega.core.model.ScreenSpec
 import com.zdmgold.autoclickernega.core.model.Script
@@ -17,7 +18,6 @@ import com.zdmgold.autoclickernega.core.result.Outcome
 import com.zdmgold.autoclickernega.core.script.PictureScenario
 import com.zdmgold.autoclickernega.core.script.QuickScenarioFactory
 import com.zdmgold.autoclickernega.core.script.ScenarioSaver
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -41,7 +41,7 @@ class WizardDependencies(
 
 /**
  * Builds one of the three Quick Scenario scripts. Taking a picture or a tap point follows the editor's pattern: a
- * short countdown to switch to the other app, then the crop overlay.
+ * floating Capture button to press when the other app is showing, then the crop overlay.
  */
 class QuickScenarioViewModel(
     private val deps: WizardDependencies,
@@ -52,6 +52,18 @@ class QuickScenarioViewModel(
     private val mutable = MutableStateFlow(WizardUiState())
     val state: StateFlow<WizardUiState> = mutable.asStateFlow()
     private var savedScript: Script? = null
+
+    init {
+        viewModelScope.launch {
+            deps.engine.state.collect { engine ->
+                mutable.update { it.copy(running = engine !is EngineState.Idle && engine !is EngineState.Blocked) }
+            }
+        }
+    }
+
+    fun stop() {
+        deps.engine.stop()
+    }
 
     fun choose(kind: WizardKind) = mutable.update { it.copy(kind = kind, error = null) }
 
@@ -76,15 +88,22 @@ class QuickScenarioViewModel(
         val current = mutable.value
         if (!current.canCapture) return
         viewModelScope.launch {
-            for (left in COUNTDOWN_SECONDS downTo 1) {
-                mutable.update { it.copy(countdown = left) }
-                delay(MS_PER_SECOND)
-            }
-            mutable.update { it.copy(countdown = null) }
+            mutable.update { it.copy(capturing = true, error = null) }
             when (val crop = deps.overlay.captureCrop()) {
-                is Outcome.Failure -> mutable.update { it.copy(error = crop.error) }
-                is Outcome.Success -> crop.value?.let { build(current.kind, it.box, it.png) }
+                is Outcome.Failure -> {
+                    mutable.update { it.copy(error = crop.error) }
+                }
+
+                is Outcome.Success -> {
+                    val cut = crop.value
+                    if (cut != null && cut.blank && current.kind == WizardKind.Image) {
+                        mutable.update { it.copy(error = AppError.BlankPicture) }
+                    } else if (cut != null) {
+                        build(current.kind, cut.box, cut.png)
+                    }
+                }
             }
+            mutable.update { it.copy(capturing = false) }
         }
     }
 
@@ -144,9 +163,6 @@ class QuickScenarioViewModel(
     }
 
     companion object {
-        private const val COUNTDOWN_SECONDS = 5
-        private const val MS_PER_SECOND = 1000L
-
         fun factory(
             graph: AppGraph,
             screen: ScreenSpec,

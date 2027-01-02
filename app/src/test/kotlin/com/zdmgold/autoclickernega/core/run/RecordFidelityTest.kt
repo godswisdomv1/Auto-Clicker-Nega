@@ -42,6 +42,22 @@ class RecordFidelityTest {
     }
 
     @Test
+    fun oneLostGestureDoesNotSpoilTheFiguresForTheRest() {
+        val report = RecordFidelity.compare(steps, 20, replay().filterIndexed { index, _ -> index != 5 })
+        assertEquals(listOf(6), report.missing)
+        assertEquals(0, report.worstPositionPx)
+        assertEquals(0L, report.worstTimingMs)
+        assertFalse(report.passed)
+    }
+
+    @Test
+    fun losingTheFirstGestureStillLinesTheRestUp() {
+        val report = RecordFidelity.compare(steps, 20, replay().drop(1))
+        assertEquals(listOf(1), report.missing)
+        assertEquals(0L, report.worstTimingMs)
+    }
+
+    @Test
     fun fewerThanTwentyGesturesIsNotAResult() {
         val report = RecordFidelity.compare(steps.take(5), 5, replay(count = 5))
         assertFalse(report.enough)

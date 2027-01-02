@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.StateFlow
 class CropResult(
     val box: Rect,
     val png: ByteArray,
+    /** One flat colour: as a picture to look for, it could never be found. */
+    val blank: Boolean = false,
 )
 
 /** What the app can ask of the floating overlay, which lives inside the accessibility service. */
@@ -23,7 +25,7 @@ interface OverlayPort {
     fun hidePanel(): Outcome<Unit>
 
     /**
-     * Dims the screen and lets the user drag a rectangle over what to find. Returns the cut-out image, or null when
+     * Offers a floating Capture button, then dims the screen and lets the user drag a rectangle. Returns the cut-out image, or null when
      * the user cancels. The picture is taken from the screen as it was before the dimming.
      */
     suspend fun captureCrop(): Outcome<CropResult?>

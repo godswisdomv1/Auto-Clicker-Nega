@@ -40,8 +40,10 @@ class StrokeReplayer(
                     setTouchable(false)
                     delay(settleMs)
                     gestures.dispatch(action)
-                    setTouchable(true)
+                    // Still letting touches pass while the replay settles: a touch caught now would be thrown
+                    // away, reaching neither the recording nor the app.
                     delay(settleMs)
+                    setTouchable(true)
                 } finally {
                     replaying = false
                 }

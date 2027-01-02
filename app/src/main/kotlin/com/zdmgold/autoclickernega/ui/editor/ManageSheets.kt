@@ -110,15 +110,15 @@ fun ImagesSheet(
                     )
                 }
             }
-            state.countdown?.let { left ->
-                NegaText(stringResource(R.string.image_capturing, left), color = NegaTheme.colors.accentText)
+            if (state.capturing) {
+                NegaText(stringResource(R.string.capture_waiting), color = NegaTheme.colors.accentText)
             }
             SectionLabel(stringResource(R.string.image_capture_hint))
             PrimaryButton(
                 stringResource(R.string.image_capture),
                 { viewModel.capture() },
                 Modifier.fillMaxWidth(),
-                enabled = state.countdown == null && SmartEditing.canAddTemplate(script),
+                enabled = !state.capturing && SmartEditing.canAddTemplate(script),
             )
         }
     }

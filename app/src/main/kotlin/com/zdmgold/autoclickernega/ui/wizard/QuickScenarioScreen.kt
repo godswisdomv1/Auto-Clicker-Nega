@@ -62,7 +62,7 @@ fun QuickScenarioScreen(
             }
             val saved = state.saved
             when {
-                saved != null -> SavedStep(saved, viewModel::run, viewModel::onBack)
+                saved != null -> SavedStep(saved, state.running, viewModel::stop, viewModel::run, viewModel::onBack)
                 state.kind == null -> ChooseStep(viewModel::choose)
                 state.kind == WizardKind.Text -> TextStep(state, viewModel::setText, viewModel::saveText)
                 else -> CaptureStep(state, viewModel::setInterval, viewModel::capture)
@@ -126,8 +126,8 @@ private fun CaptureStep(
         stringResource(if (every) R.string.wizard_hint_every else R.string.wizard_hint_image),
         color = NegaTheme.colors.textSecondary,
     )
-    state.countdown?.let {
-        NegaText(stringResource(R.string.wizard_countdown, it), style = NegaTheme.typography.title1)
+    if (state.capturing) {
+        NegaText(stringResource(R.string.capture_waiting), color = NegaTheme.colors.accentText)
     }
     PrimaryButton(
         label = stringResource(R.string.wizard_start),
@@ -164,14 +164,19 @@ private fun TextStep(
 @Composable
 private fun SavedStep(
     saved: SavedScenario,
+    running: Boolean,
+    onStop: () -> Unit,
     onRun: () -> Unit,
     onDone: () -> Unit,
 ) {
     NegaText(stringResource(R.string.wizard_saved_title), style = NegaTheme.typography.title1)
     NegaText(stringResource(R.string.wizard_saved_message, saved.name), color = NegaTheme.colors.textSecondary)
+    if (running) {
+        NegaText(stringResource(R.string.run_running), style = NegaTheme.typography.title1)
+    }
     PrimaryButton(
-        label = stringResource(R.string.wizard_run),
-        onClick = onRun,
+        label = stringResource(if (running) R.string.run_stop else R.string.wizard_run),
+        onClick = if (running) onStop else onRun,
         modifier = Modifier.fillMaxWidth(),
         icon = AppIcons.Play,
     )

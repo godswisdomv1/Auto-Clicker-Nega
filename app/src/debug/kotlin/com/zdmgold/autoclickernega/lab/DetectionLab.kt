@@ -74,9 +74,8 @@ class DetectionLab(
     private var frame: Frame? = null
     private var job: Job? = null
 
-    fun captureReference(wait: Int = COUNTDOWN_SECONDS) =
+    fun captureReference() =
         launchAction("Capture reference") {
-            countdown(wait)
             when (val crop = overlay.captureCrop()) {
                 is Outcome.Failure -> {
                     say(describe(crop.error))
@@ -234,14 +233,30 @@ class DetectionLab(
     fun runQuickTest(wait: Int = COUNTDOWN_SECONDS) =
         launchAction("Quick test") {
             countdown(wait)
-            val captured =
-                when (val first = probe.captureFrame()) {
-                    is Outcome.Failure -> return@launchAction say(describe(first.error))
-                    is Outcome.Success -> first.value
+            var tries = 0
+            var found: Pair<Frame, Rect>? = null
+            while (found == null && tries < PICK_TRIES) {
+                tries += 1
+                val first =
+                    probe.captureFrame() as? Outcome.Success
+                        ?: return@launchAction say("The screen could not be captured.")
+                val box =
+                    TemplatePicker.pick(first.value, SMALL_W, SMALL_H, verticalMarginPx = BAR_MARGIN_PX)
+                        ?: return@launchAction say("The screen is too small for a test patch.")
+                delay(SETTLE_MS)
+                val second =
+                    probe.captureFrame() as? Outcome.Success
+                        ?: return@launchAction say("The screen could not be captured.")
+                if (first.value
+                        .crop(box)
+                        .px
+                        .contentEquals(second.value.crop(box).px)
+                ) {
+                    found = first.value to box
                 }
-            val box =
-                TemplatePicker.pick(captured, SMALL_W, SMALL_H, verticalMarginPx = BAR_MARGIN_PX)
-                    ?: return@launchAction say("The screen is too small for a test patch.")
+            }
+            val (captured, box) =
+                found ?: return@launchAction say("The screen kept changing. Open a still screen and try again.")
             val ref = LabReference(captured.crop(box), box)
             mutable.update {
                 it.copy(
@@ -519,6 +534,8 @@ class DetectionLab(
         private const val RATE_ATTEMPTS = 100
         private const val RATE_SPACING_MS = 100L
         private const val TIMING_RUNS = 5
+        const val PICK_TRIES = 3
+        const val SETTLE_MS = 800L
         private const val SMALL_W = 96
         private const val SMALL_H = 64
         private const val REGION_MARGIN = 300

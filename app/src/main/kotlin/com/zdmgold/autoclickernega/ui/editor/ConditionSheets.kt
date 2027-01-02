@@ -85,7 +85,7 @@ fun ConditionSheet(
         SheetColumn {
             NegaText(stringResource(condition.conditionKind().titleRes()), style = NegaTheme.typography.title1)
             if (condition !is Condition.Timer && condition !is Condition.Counter) {
-                PickButton(condition is Condition.Color, state.countdown) { viewModel.capture(target) }
+                PickButton(condition is Condition.Color, state.capturing) { viewModel.capture(target) }
             }
             when (condition) {
                 is Condition.Image -> {
@@ -143,12 +143,12 @@ private fun middleColour(png: ByteArray): Int? =
 @Composable
 private fun PickButton(
     colour: Boolean,
-    countdown: Int?,
+    capturing: Boolean,
     onClick: () -> Unit,
 ) {
     val label =
         when {
-            countdown != null -> stringResource(R.string.pick_countdown, countdown)
+            capturing -> stringResource(R.string.capture_waiting)
             colour -> stringResource(R.string.pick_colour)
             else -> stringResource(R.string.pick_area)
         }
@@ -156,7 +156,7 @@ private fun PickButton(
         label,
         onClick,
         Modifier.fillMaxWidth(),
-        enabled = countdown == null,
+        enabled = !capturing,
         icon = if (colour) AppIcons.ColorTarget else AppIcons.ImageTarget,
     )
 }

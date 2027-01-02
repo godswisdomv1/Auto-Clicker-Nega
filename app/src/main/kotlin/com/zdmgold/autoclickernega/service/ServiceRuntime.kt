@@ -132,6 +132,10 @@ class ServiceRuntime(
     /** 'Add image target' on the panel: the picture becomes a stored script, whether or not the app is open. */
     private suspend fun savePanelPicture(crop: CropResult) {
         val deps = dependencies ?: return
+        if (crop.blank) {
+            host?.showNotice(service.getString(R.string.panel_image_blank))
+            return
+        }
         val name = service.getString(R.string.panel_image_name)
         val result =
             PictureScenario.save(name, metrics.current(), crop.box, crop.png, deps.scripts, deps.templates)

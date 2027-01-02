@@ -21,6 +21,7 @@ fun AppError.messageRes(): Int =
         is AppError.MalformedImport -> reason.messageRes()
         is AppError.SchemaTooNew -> R.string.error_schema_new
         is AppError.SdkFailure -> R.string.error_sdk
+        AppError.BlankPicture -> R.string.error_blank_picture
         is AppError.Unexpected -> R.string.error_unexpected
     }
 

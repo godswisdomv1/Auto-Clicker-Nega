@@ -78,6 +78,8 @@ class RecordLayer(
 
     private fun setTouchable(touchable: Boolean) {
         val v = view ?: return
+        // Amber while a gesture is being passed on: a touch made now reaches the app but is not recorded.
+        v.setBusy(!touchable)
         val p = params ?: return
         p.flags = if (touchable) TOUCHABLE_FLAGS else TOUCHABLE_FLAGS or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
         try {
@@ -104,6 +106,8 @@ private class RecordView(
     theme: OverlayTheme,
     private val onStroke: (List<TouchSample>) -> Unit,
 ) : View(context) {
+    private val ready = theme.error
+    private val busy = theme.warning
     private val border =
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
@@ -115,6 +119,11 @@ private class RecordView(
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+
+    fun setBusy(isBusy: Boolean) {
+        border.color = if (isBusy) busy else ready
+        invalidate()
     }
 
     override fun onDraw(canvas: Canvas) {
