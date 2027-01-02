@@ -1,0 +1,754 @@
+14 / Physical size: 1080x2400
+Performing Streamed Install
+Success
+PASS  welcome shows
+PASS  continue
+PASS  disclosure shows
+PASS  agree
+PASS  enable step shows
+PASS  later
+PASS  home shows
+PASS  new script row
+PASS  editor shows
+PASS  add step 1
+PASS  kind sheet
+PASS  pick tap
+PASS  tap step listed
+PASS  add step 2
+PASS  kind sheet again
+PASS  pick wait
+PASS  wait step listed
+PASS  open the start-in sheet
+PASS  start-in sheet shows
+PASS  save
+PASS  saved banner
+PASS  back to home
+PASS  script listed on home
+PASS  verify simple script stored once
+PASS  verify simple schema and screen
+PASS  verify simple step types
+PASS  verify simple tap has coordinates
+PASS  verify simple wait is one second
+PASS  new smart row
+PASS  smart editor shows
+PASS  add event
+PASS  event sheet shows
+PASS  add condition
+PASS  condition kinds
+PASS  pick timer
+PASS  timer form shows
+PASS  condition done
+PASS  event sheet with condition
+PASS  add action
+PASS  action kinds
+PASS  pick stop
+PASS  action done
+PASS  event done
+PASS  event listed
+PASS  smart save
+PASS  smart saved banner
+PASS  smart back to home
+PASS  smart listed on home
+PASS  verify smart script stored once
+PASS  verify smart has one event
+PASS  verify smart conditions are two timers
+PASS  verify smart conditions combine with AND
+PASS  verify smart action is stop
+PASS  open import sheet
+PASS  import sheet shows
+PASS  focus paste field
+PASS  import pasted text
+PASS  pasted import banner
+PASS  verify pasted script stored once
+PASS  verify pasted tap is at 10, 20
+PASS  open pasted script
+PASS  pasted editor shows
+PASS  tap export
+PASS  share sheet shows
+PASS  back from pasted editor
+PASS  home again
+PASS  open smart script
+PASS  smart script reopens
+PASS  back from smart script
+PASS  home after smart
+PASS  open wizard
+PASS  wizard choices
+PASS  choose text scenario
+PASS  text step shows
+PASS  focus text field
+PASS  save scenario
+PASS  scenario saved
+PASS  wizard done
+PASS  scenario on home
+PASS  verify wizard script stored once
+PASS  verify wizard condition is the typed text
+PASS  verify wizard text language is set
+PASS  verify wizard action taps the match
+PASS  verify control: correct simple data passes every check
+PASS  verify control: simple check catches a wrong wait
+PASS  verify control: simple check catches a wrong step type
+PASS  verify control: simple check catches coordinates as text
+PASS  verify control: simple check catches a wrong schema
+PASS  verify control: correct smart data passes every check
+PASS  verify control: smart check catches a wrong condition type
+PASS  verify control: smart check catches a wrong operator
+PASS  verify control: smart check catches a wrong action
+PASS  verify control: correct pasted data passes every check
+PASS  verify control: pasted check catches a wrong x
+PASS  verify control: pasted check catches a wrong y
+PASS  verify control: correct wizard data passes every check
+PASS  verify control: wizard check catches wrong typed text
+PASS  verify control: wizard check catches a missing language
+PASS  verify control: wizard check catches an action not at the match
+PASS  verify fixture imported
+PASS  verify fixture stored once
+PASS  verify fixture events keep their ids and order
+PASS  verify fixture e1 conditions
+PASS  verify fixture e1 operator
+PASS  verify fixture e1 actions
+PASS  verify fixture e1 priority and cooldown
+PASS  verify fixture e2 conditions
+PASS  verify fixture e2 operator
+PASS  verify fixture e2 actions
+PASS  verify fixture e2 priority and cooldown
+PASS  verify fixture counters survive
+PASS  verify fixture template reference survives
+PASS  fixture row on home
+PASS  open fixture script
+PASS  fixture editor shows
+PASS  focus name field
+PASS  move second event up
+PASS  fixture save
+PASS  fixture saved banner
+PASS  verify edited script stored once under the new name
+PASS  verify old name is gone, so it was updated not copied
+PASS  verify same events after the edit
+PASS  verify event e2 conditions and actions unchanged by the edit
+PASS  verify event e1 conditions and actions unchanged by the edit
+PASS  verify counters unchanged by the edit
+PASS  verify templates unchanged by the edit
+PASS  verify run settings unchanged by the edit
+PASS  verify second event now has the higher priority
+PASS  back from edited fixture
+PASS  edited fixture on home
+PASS  reopen edited fixture
+PASS  delete script
+PASS  delete confirm
+PASS  confirm delete
+PASS  undo offered
+PASS  verify deleted script is gone from storage
+PASS  undo delete
+undo: 1 in storage after 3.1 s
+PASS  verify undo restores the script
+PASS  verify undo restores it unchanged
+PASS  forms: new smart script
+PASS  forms: editor shows
+PASS  forms: script name
+PASS  forms: open counters
+PASS  forms: add a counter
+PASS  forms: counter added
+PASS  forms: counters done
+PASS  forms: add an event
+PASS  forms: event sheet
+PASS  forms: event name
+PASS  verify forms: no operator toggle with one condition
+PASS  forms: open the default timer
+PASS  forms: timer form
+PASS  forms: timer wait 2500
+PASS  forms: timer done
+PASS  forms: add a colour condition
+PASS  forms: condition kinds
+PASS  forms: pick colour
+PASS  forms: colour form
+PASS  forms: colour x
+PASS  forms: colour y
+PASS  forms: colour hex
+PASS  forms: colour done
+PASS  forms: operator toggle appears with two conditions
+PASS  forms: operator Any of these
+PASS  forms: add a counter condition
+PASS  forms: condition kinds again
+PASS  forms: pick counter
+PASS  forms: counter form
+PASS  forms: choose the counter
+PASS  forms: counter value 5
+PASS  forms: counter condition done
+PASS  forms: back on the event sheet
+PASS  verify forms: the disabled 4th add opens nothing
+PASS  verify forms: the limit is explained
+PASS  forms: add a tap action
+PASS  forms: action kinds
+PASS  forms: pick tap
+PASS  forms: tap x
+PASS  forms: tap y
+PASS  forms: tap done
+PASS  forms: add a wait action
+PASS  forms: pick wait
+PASS  forms: wait 700
+PASS  forms: wait done
+PASS  forms: add a counter action
+PASS  forms: pick change a counter
+PASS  forms: counter action value
+PASS  forms: counter action done
+PASS  forms: add a stop action
+PASS  forms: pick stop
+PASS  forms: stop done
+PASS  forms: event done
+PASS  forms: save
+PASS  forms: saved banner
+PASS  verify forms: script stored once
+PASS  verify forms: one counter exists
+PASS  verify forms: one event named as typed
+PASS  verify forms: Any of these stored as OR
+PASS  verify forms: three conditions of the chosen kinds
+PASS  verify forms: timer wait is 2500
+PASS  verify forms: colour spot is 300, 500
+PASS  verify forms: colour is FF8800
+PASS  verify forms: counter condition uses the counter and value 5
+PASS  verify forms: four actions of the chosen kinds
+PASS  verify forms: tap is at 100, 200
+PASS  verify forms: wait is 700
+PASS  verify forms: counter action adds 2
+PASS  verify simple: imported once
+PASS  verify simple: imported steps are tap, wait, tap
+PASS  simple: back to home
+PASS  simple: home settled
+PASS  simple: open the script
+PASS  simple: editor shows
+PASS  simple: rename
+PASS  simple: open the first step
+PASS  simple: step form
+PASS  simple: x is 111
+PASS  simple: step done
+PASS  simple: back on the list
+PASS  simple: move the third step up
+PASS  simple: save
+PASS  simple: saved banner
+PASS  verify simple: stored once under the new name
+PASS  verify simple: old name is gone, so it was updated not copied
+PASS  verify simple: step order is tap, tap, wait
+PASS  verify simple: edited tap is at 111, 1200
+PASS  verify simple: moved tap is unchanged at 300, 400
+PASS  verify simple: wait is unchanged at 1000
+PASS  verify simple: run settings unchanged
+PASS  simple: back from editor
+PASS  simple: edited on home
+PASS  simple: reopen
+PASS  simple: delete
+PASS  simple: delete confirm
+PASS  simple: confirm delete
+PASS  simple: undo offered
+PASS  verify simple: deleted script is gone from storage
+PASS  simple: undo
+PASS  verify simple: undo restores the script
+PASS  verify simple: undo restores it unchanged
+PASS  gform: new script
+PASS  gform: editor shows
+PASS  gform: name
+PASS  gform: repeat up to 2
+PASS  gform: add a swipe
+PASS  gform: swipe kind sheet
+PASS  gform: pick swipe
+PASS  gform: swipe listed
+PASS  gform: open the swipe
+PASS  gform: swipe form
+PASS  gform: swipe from x 123
+PASS  gform: swipe to y 456
+PASS  gform: swipe done
+PASS  gform: add a curve
+PASS  gform: curve kind sheet
+PASS  gform: pick curve
+PASS  gform: open the curve
+PASS  gform: curve form
+PASS  gform: curve first x 222
+PASS  gform: curve add a point
+PASS  gform: curve done
+PASS  gform: add a multi-finger step
+PASS  gform: multi kind sheet
+PASS  gform: pick multi
+PASS  gform: open the multi-finger step
+PASS  gform: multi form
+PASS  gform: finger one from x 333
+PASS  gform: multi add a finger
+PASS  gform: multi done
+PASS  gform: save
+PASS  gform: saved banner
+PASS  verify gform: stored once
+PASS  verify gform: steps are swipe, curve, multi
+PASS  verify gform: Repeat 2 is stored as loops 2
+PASS  verify gform: swipe from x 123
+PASS  verify gform: swipe to y 456
+PASS  verify gform: curve has four points
+PASS  verify gform: curve first point x 222
+PASS  verify gform: multi has three fingers
+PASS  verify gform: finger one from x 333
+PASS  gform: repeat down to 1
+PASS  gform: repeat down to forever
+PASS  gform: forever is shown
+PASS  gform: save again
+PASS  gform: saved again
+PASS  verify gform: forever is stored as loops 0
+PASS  verify gform: steps unchanged by the Repeat edit
+PASS  gform: back
+PASS  sform: new smart script
+PASS  sform: editor shows
+PASS  sform: script name
+PASS  sform: add an event
+PASS  sform: event sheet
+PASS  sform: event name
+PASS  sform: add a text condition
+PASS  sform: condition kinds
+PASS  sform: pick text
+PASS  sform: text form
+PASS  sform: text typed
+PASS  sform: equals
+PASS  sform: match case on
+PASS  sform: text done
+PASS  sform: back on the event sheet
+PASS  sform: add a number condition
+PASS  sform: kinds again
+PASS  sform: pick number
+PASS  sform: number form
+PASS  sform: number region left 11
+PASS  sform: number compare >=
+PASS  sform: number value 7
+PASS  sform: number done
+PASS  sform: back on the event sheet again
+PASS  sform: add a swipe action
+PASS  sform: action kinds
+PASS  sform: pick swipe
+PASS  sform: swipe from x 123
+PASS  sform: swipe to y 456
+PASS  sform: swipe done
+PASS  sform: add a curve action
+PASS  sform: pick curve
+PASS  sform: curve first x 222
+PASS  sform: curve add a point
+PASS  sform: curve done
+PASS  sform: add a multi action
+PASS  sform: pick multi
+PASS  sform: finger one from x 333
+PASS  sform: multi add a finger
+PASS  sform: multi done
+PASS  sform: event done
+PASS  sform: save
+PASS  sform: saved banner
+PASS  verify sform: stored once
+PASS  verify sform: one event named as typed
+sform conditions: [{"type": "timer", "since": "run", "cmp": ">=", "ms": 1000, "negate": false}, {"type": "text", "text": "Collect", "kind": "equals", "caseSensitive": true, "lang": "en", "negate": false}, {"type": "number", "region": [11, 1080, 810, 1320], "cmp": ">=", "value": 7.0, "lang": "en", "negate": false}]
+PASS  verify sform: conditions are timer, text, number
+PASS  verify sform: text is Collect
+PASS  verify sform: text kind is equals
+PASS  verify sform: match case is on
+PASS  verify sform: number compares >=
+PASS  verify sform: number value is 7
+PASS  verify sform: number region left is 11
+sform actions: [{"type": "swipe", "from": [123, 1680], "to": [540, 456], "durationMs": 300, "intervalMs": 500, "timingJitterMs": 0}, {"type": "curve", "points": [[222, 1800], [648, 1320], [540, 720], [540, 620]], "durationMs": 400, "intervalMs": 500, "timingJitterMs": 0}, {"type": "multi", "strokes": [{"from": [333, 1200], "to": [270, 1200]}, {"from": [669, 1200], "to": [810, 1200]}, {"from": [669, 1300], "to": [810, 1300]}], "durationMs": 300, "intervalMs": 500, "timingJitterMs": 0}]
+PASS  verify sform: actions are swipe, curve, multi
+PASS  verify sform: swipe from x 123 to y 456
+PASS  verify sform: curve has four points, first x 222
+PASS  verify sform: multi has three fingers, first from x 333
+PASS  sform: back
+PASS  verify image forms: imported once
+PASS  image forms: home settled
+PASS  image forms: open the script
+PASS  image forms: editor shows
+PASS  image forms: open event e1
+PASS  image forms: event sheet
+PASS  image forms: open the image condition
+PASS  image forms: image form
+PASS  image forms: fast mode
+PASS  image forms: not on
+PASS  image forms: image done
+PASS  image forms: event done
+PASS  image forms: save
+PASS  image forms: saved banner
+PASS  verify image forms: still stored once
+image before: {"type": "image", "template": "t1", "confidence": 0.85, "mode": "safe", "negate": false, "region": [0, 1600, 1080, 2400]} after: {"type": "image", "template": "t1", "confidence": 0.85, "mode": "fast", "negate": true, "region": [0, 1600, 1080, 2400]}
+PASS  verify image forms: mode is now fast
+PASS  verify image forms: negate is now on
+PASS  verify image forms: template, confidence and region unchanged
+PASS  verify image forms: the other conditions and the template list are unchanged
+PASS  image forms: back
+bundle import: ok Pic bundle
+PASS  verify import: a valid .nega bundle is accepted
+PASS  verify import: it is stored once with its template reference
+PASS  verify import: its picture is on the device, byte for byte
+PASS  verify refused: a picture whose hash does not match
+PASS  verify refused: a picture whose hash does not match stores nothing
+PASS  verify refused: a template that is not a PNG
+PASS  verify refused: a template that is not a PNG stores nothing
+PASS  verify refused: a missing picture
+PASS  verify refused: a missing picture stores nothing
+PASS  verify refused: an unexpected extra file
+PASS  verify refused: an unexpected extra file stores nothing
+PASS  verify refused: a path that climbs out of the folder
+PASS  verify refused: a path that climbs out of the folder stores nothing
+PASS  verify refused: a bundle made by a newer version
+PASS  verify refused: a bundle made by a newer version stores nothing
+PASS  verify refused: one picture over 2 MB once unpacked
+PASS  verify refused: one picture over 2 MB once unpacked stores nothing
+PASS  verify refused: a script.json over 256 KB
+PASS  verify refused: a script.json over 256 KB stores nothing
+PASS  verify refused: a bundle that unpacks past 16 MB
+PASS  verify refused: a bundle that unpacks past 16 MB stores nothing
+PASS  verify refused: a zip header with garbage after it
+PASS  verify refused: a zip header with garbage after it stores nothing
+PASS  verify refused: text that is not JSON
+PASS  verify refused: text that is not JSON stores nothing
+PASS  verify refused: JSON cut off half way
+PASS  verify refused: JSON cut off half way stores nothing
+PASS  verify refused: JSON that is not a script
+PASS  verify refused: JSON that is not a script stores nothing
+PASS  verify refused: a file holding only a blank line
+PASS  verify refused: a file holding only a blank line stores nothing
+PASS  verify refused: JSON nested 40 levels deep
+PASS  verify refused: JSON nested 40 levels deep stores nothing
+PASS  verify refused: a script with 501 steps
+PASS  verify refused: a script with 501 steps stores nothing
+PASS  verify refused: a script made by a newer version
+PASS  verify refused: a script made by a newer version stores nothing
+PASS  verify refused: a script with a number where the name goes
+PASS  verify refused: a script with a number where the name goes stores nothing
+PASS  verify refused: an unknown step type
+PASS  verify refused: an unknown step type stores nothing
+PASS  export: home
+PASS  export: open the bundle script
+PASS  export: editor
+PASS  export: tap export
+PASS  export: the private-content warning
+PASS  export: share
+exported file: Pic_bundle.nega
+PASS  verify export: one .nega file was written
+PASS  verify export: the file holds script, manifest and the picture
+PASS  verify export: the picture is byte for byte the original
+PASS  verify export: the manifest hash matches the picture
+PASS  verify export: the script is the stored one
+round trip import: ok Pic bundle
+PASS  verify export: the exported file imports again
+PASS  verify export: the copy has the same events and template list
+PASS  verify export: both copies keep the picture byte for byte
+PASS  verify export: nothing else was stored by the refused imports
+PASS  duplicate: tap
+PASS  duplicate: confirmation shows
+PASS  verify duplicate: one copy is stored
+PASS  verify duplicate: same events and template list
+PASS  verify duplicate: the copy has its own picture on the device
+PASS  export: leave the editor
+PASS  export: back on home
+PASS  picker: home
+PASS  picker: open the import sheet
+PASS  picker: choose a file
+PASS  picker: the file is listed
+PASS  picker: pick the file
+PASS  picker: imported banner
+PASS  verify picker: the import confirmation dismissed itself
+PASS  verify picker: the chosen script is stored once
+PASS  verify picker: with its tap at 321, 654
+PASS  picker: home
+PASS  picker: open the import sheet
+PASS  picker: choose a file
+PASS  picker: the file is listed
+PASS  picker: pick the file
+PASS  picker: the broken file is explained
+PASS  verify picker: the broken file stores nothing
+PASS  picker: home
+PASS  picker: open the import sheet
+PASS  picker: choose a file
+PASS  picker: the file is listed
+PASS  picker: pick the file
+PASS  picker: bundle banner
+PASS  verify picker: the chosen bundle is stored once
+PASS  verify picker: its picture arrived byte for byte
+FAIL  open lab
+   on screen: 8:21  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Nega | Zq forms | 2 events · Smart | Run Zq forms | Cond forms | 1 event · Smart | Run Cond forms | Gestures | 3 steps · Simple | Run Gestures | Simple edited | 3 steps · Simple | Run Simple edited | Forms | 1 event · Smart | Run Forms | Edited fixture | 2 events · Smart | Run Edited fixture | Tap when text appears | 1 event · Smart | Run Tap when text appears | Pasted | 1 step · Simple | Run Pasted | My script | 1 event · Smart | Run My script | My script | 2 steps · Simple | Run 
+FAIL  lab shows
+   on screen: 8:22  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Nega | Zq forms | 2 events · Smart | Run Zq forms | Cond forms | 1 event · Smart | Run Cond forms | Gestures | 3 steps · Simple | Run Gestures | Simple edited | 3 steps · Simple | Run Simple edited | Forms | 1 event · Smart | Run Forms | Edited fixture | 2 events · Smart | Run Edited fixture | Tap when text appears | 1 event · Smart | Run Tap when text appears | Pasted | 1 step · Simple | Run Pasted | My script | 1 event · Smart | Run My script | My script | 2 steps · Simple | Run 
+
+accessibility dump lines mentioning the app: ['Enabled services:{{com.zdmgold.autoclickernega.debug/com.zdmgold.autoclickernega.service.NegaAccessibilityService}}', '[com.zdmgold.autoclickernega.debug][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.android.systemui][com.google.android.googlequicksearchbox][com.google.android.youtube][com.google.android.as][com.google.android.inputmethod.latin]}]']
+PASS  reference region
+01-02 20:22:25.277  2652  2652 I NegaLab : done: Capture reference region | Reference captured.
+01-02 20:22:25.278  2652  2652 I NegaLab : Nega Detection lab report
+01-02 20:22:25.278  2652  2652 I NegaLab : Device: Google sdk_gphone64_x86_64
+01-02 20:22:25.278  2652  2652 I NegaLab : Android: Android 14 (API 34)
+01-02 20:22:25.278  2652  2652 I NegaLab : App: debug
+01-02 20:22:25.278  2652  2652 I NegaLab : Reference image: 600x180 px, cut at (100, 120)
+01-02 20:22:25.278  2652  2652 I NegaLab :
+PASS  test frame
+01-02 20:22:25.848  2652  2652 I NegaLab : done: Capture test frame | Test frame captured.
+01-02 20:22:25.848  2652  2652 I NegaLab : Nega Detection lab report
+01-02 20:22:25.848  2652  2652 I NegaLab : Device: Google sdk_gphone64_x86_64
+01-02 20:22:25.848  2652  2652 I NegaLab : Android: Android 14 (API 34)
+01-02 20:22:25.848  2652  2652 I NegaLab : App: debug
+01-02 20:22:25.848  2652  2652 I NegaLab : Reference image: 600x180 px, cut at (100, 120)
+01-02 20:22:25.848  2652  2652 I NegaLab :
+PASS  match
+01-02 20:22:28.007  2652  2652 I NegaLab : done: Match | Match finished.
+01-02 20:22:28.007  2652  2652 I NegaLab : Nega Detection lab report
+01-02 20:22:28.007  2652  2652 I NegaLab : Device: Google sdk_gphone64_x86_64
+01-02 20:22:28.007  2652  2652 I NegaLab : Android: Android 14 (API 34)
+01-02 20:22:28.008  2652  2652 I NegaLab : App: debug
+01-02 20:22:28.008  2652  2652 I NegaLab : Reference image: 600x180 px, cut at (100, 120)
+01-02 20:22:28.008  2652  2652 I NegaLab :
+01-02 20:22:28.008  2652  2652 I NegaLab : Single frame match
+01-02 20:22:28.008  2652  2652 I NegaLab :   best score 1.00 at (100, 120, 700, 300)
+01-02 20:22:28.008  2652  2652 I NegaLab :   time per search: Safe 174 ms, Fast 121 ms (median)
+01-02 20:22:28.008  2652  2652 I NegaLab :   confidence 0.60: found
+01-02 20:22:28.008  2652  2652 I NegaLab :   confidence 0.70: found
+01-02 20:22:28.008  2652  2652 I NegaLab :   confidence 0.80: found
+01-02 20:22:28.008  2652  2652 I NegaLab :   confidence 0.85: found
+01-02 20:22:28.008  2652  2652 I NegaLab :   confidence 0.90: found
+01-02 20:22:28.008  2652  2652 I NegaLab :   confidence 0.95: found
+01-02 20:22:28.008  2652  2652 I NegaLab :   typical script: 96x64 px template in a 496x484 px region, score 0.00
+01-02 20:22:28.008  2652  2652 I NegaLab :   time per search: Safe 0 ms, Fast 1 ms (median)
+01-02 20:22:28.008  2652  2652 I NegaLab :
+PASS  leak probe 1
+01-02 20:22:51.169  2652  2652 I NegaLab : done: Leak probe | leak probe heap MB after a forced collection: start 28, after 40 captures 22, after 40 searches 25
+01-02 20:22:51.170  2652  2652 I NegaLab : Nega Detection lab report
+01-02 20:22:51.170  2652  2652 I NegaLab : Device: Google sdk_gphone64_x86_64
+01-02 20:22:51.170  2652  2652 I NegaLab : Android: Android 14 (API 34)
+01-02 20:22:51.170  2652  2652 I NegaLab : App: debug
+01-02 20:22:51.170  2652  2652 I NegaLab : Reference image: 600x180 px, cut at (100, 120)
+01-02 20:22:51.170  2652  2652 I NegaLab :
+01-02 20:22:51.170  2652  2652 I NegaLab : Single frame match
+01-02 20:22:51.170  2652  2652 I NegaLab :   best score 1.00 at (100, 120, 700, 300)
+01-02 20:22:51.170  2652  2652 I NegaLab :   time per search: Safe 174 ms, Fast 121 ms (median)
+01-02 20:22:51.170  2652  2652 I NegaLab :   confidence 0.60: found
+01-02 20:22:51.170  2652  2652 I NegaLab :   confidence 0.70: found
+01-02 20:22:51.170  2652  2652 I NegaLab :   confidence 0.80: found
+01-02 20:22:51.170  2652  2652 I NegaLab :   confidence 0.85: found
+01-02 20:22:51.170  2652  2652 I NegaLab :   confidence 0.90: found
+01-02 20:22:51.170  2652  2652 I NegaLab :   confidence 0.95: found
+01-02 20:22:51.170  2652  2652 I NegaLab :   typical script: 96x64 px template in a 496x484 px region, score 0.00
+01-02 20:22:51.170  2652  2652 I NegaLab :   time per search: Safe 0 ms, Fast 1 ms (median)
+01-02 20:22:51.170  2652  2652 I NegaLab :
+PASS  rate probe
+01-02 20:23:06.230  2652  2652 I NegaLab : done: Capture rate probe | Rate probe finished.
+01-02 20:23:06.231  2652  2652 I NegaLab : Nega Detection lab report
+01-02 20:23:06.231  2652  2652 I NegaLab : Device: Google sdk_gphone64_x86_64
+01-02 20:23:06.231  2652  2652 I NegaLab : Android: Android 14 (API 34)
+01-02 20:23:06.231  2652  2652 I NegaLab : App: debug
+01-02 20:23:06.231  2652  2652 I NegaLab : Reference image: 600x180 px, cut at (100, 120)
+01-02 20:23:06.231  2652  2652 I NegaLab :
+01-02 20:23:06.231  2652  2652 I NegaLab : Single frame match
+01-02 20:23:06.231  2652  2652 I NegaLab :   best score 1.00 at (100, 120, 700, 300)
+01-02 20:23:06.231  2652  2652 I NegaLab :   time per search: Safe 174 ms, Fast 121 ms (median)
+01-02 20:23:06.231  2652  2652 I NegaLab :   confidence 0.60: found
+01-02 20:23:06.231  2652  2652 I NegaLab :   confidence 0.70: found
+01-02 20:23:06.231  2652  2652 I NegaLab :   confidence 0.80: found
+01-02 20:23:06.231  2652  2652 I NegaLab :   confidence 0.85: found
+01-02 20:23:06.231  2652  2652 I NegaLab :   confidence 0.90: found
+01-02 20:23:06.231  2652  2652 I NegaLab :   confidence 0.95: found
+01-02 20:23:06.231  2652  2652 I NegaLab :   typical script: 96x64 px template in a 496x484 px region, score 0.00
+01-02 20:23:06.231  2652  2652 I NegaLab :   time per search: Safe 0 ms, Fast 1 ms (median)
+01-02 20:23:06.231  2652  2652 I NegaLab :
+01-02 20:23:06.231  2652  2652 I NegaLab : Screenshot rate probe (one request every 100 ms)
+01-02 20:23:06.231  2652  2652 I NegaLab :   requests 100, accepted 34, refused 66
+01-02 20:23:06.231  2652  2652 I NegaLab :   gap between accepted captures ms: min 359, median 363
+01-02 20:23:06.231  2652  2652 I NegaLab :
+PASS  repeat test
+01-02 20:23:08.123  2652  2652 I NegaLab : sample after 0 frames: heap 22 MB, frames alive 0
+01-02 20:23:12.232  2652  2652 I NegaLab : sample after 8 frames: heap 21 MB, frames alive 2
+01-02 20:23:16.740  2652  2652 I NegaLab : sample after 18 frames: heap 25 MB, frames alive 3
+01-02 20:23:21.251  2652  2652 I NegaLab : sample after 28 frames: heap 21 MB, frames alive 2
+01-02 20:23:25.762  2652  2652 I NegaLab : sample after 38 frames: heap 25 MB, frames alive 3
+01-02 20:23:30.272  2652  2652 I NegaLab : sample after 48 frames: heap 16 MB, frames alive 1
+01-02 20:23:34.783  2652  2652 I NegaLab : sample after 58 frames: heap 21 MB, frames alive 2
+01-02 20:23:39.292  2652  2652 I NegaLab : sample after 68 frames: heap 25 MB, frames alive 3
+01-02 20:23:43.803  2652  2652 I NegaLab : sample after 78 frames: heap 16 MB, frames alive 1
+01-02 20:23:48.312  2652  2652 I NegaLab : sample after 88 frames: heap 21 MB, frames alive 2
+01-02 20:23:52.322  2652  2652 I NegaLab : done: Repeat test | Repeat test finished.
+01-02 20:23:52.325  2652  2652 I NegaLab : Nega Detection lab report
+01-02 20:23:52.325  2652  2652 I NegaLab : Device: Google sdk_gphone64_x86_64
+01-02 20:23:52.325  2652  2652 I NegaLab : Android: Android 14 (API 34)
+01-02 20:23:52.325  2652  2652 I NegaLab : App: debug
+01-02 20:23:52.325  2652  2652 I NegaLab : Reference image: 600x180 px, cut at (100, 120)
+01-02 20:23:52.325  2652  2652 I NegaLab :
+01-02 20:23:52.325  2652  2652 I NegaLab : Single frame match
+01-02 20:23:52.325  2652  2652 I NegaLab :   best score 1.00 at (100, 120, 700, 300)
+01-02 20:23:52.325  2652  2652 I NegaLab :   time per search: Safe 174 ms, Fast 121 ms (median)
+01-02 20:23:52.325  2652  2652 I NegaLab :   confidence 0.60: found
+01-02 20:23:52.325  2652  2652 I NegaLab :   confidence 0.70: found
+01-02 20:23:52.325  2652  2652 I NegaLab :   confidence 0.80: found
+01-02 20:23:52.325  2652  2652 I NegaLab :   confidence 0.85: found
+01-02 20:23:52.325  2652  2652 I NegaLab :   confidence 0.90: found
+01-02 20:23:52.325  2652  2652 I NegaLab :   confidence 0.95: found
+01-02 20:23:52.325  2652  2652 I NegaLab :   typical script: 96x64 px template in a 496x484 px region, score 0.00
+01-02 20:23:52.325  2652  2652 I NegaLab :   time per search: Safe 0 ms, Fast 1 ms (median)
+01-02 20:23:52.325  2652  2652 I NegaLab :
+01-02 20:23:52.325  2652  2652 I NegaLab : Repeat test at confidence 0.85
+01-02 20:23:52.325  2652  2652 I NegaLab :   attempts 100, captured 98, refused for rate 2
+01-02 20:23:52.325  2652  2652 I NegaLab :   other capture failures 0
+01-02 20:23:52.325  2652  2652 I NegaLab :   detections 98 of 98 captured frames
+01-02 20:23:52.325  2652  2652 I NegaLab :   match time ms: median 75, p95 79
+01-02 20:23:52.325  2652  2652 I NegaLab :   capture to result ms: median 133, p95 142
+01-02 20:23:52.325  2652  2652 I NegaLab :   searches per second 2.2
+01-02 20:23:52.325  2652  2652 I NegaLab :   learned minimum gap 400 ms
+01-02 20:23:52.325  2652  2652 I NegaLab :   best score per frame: first 1.00, min 1.00, median 1.00, max 1.00
+01-02 20:23:52.325  2652  2652 I NegaLab :   best match at the place the reference was cut: 98 of 98 frames
+01-02 20:23:52.325  2652  2652 I NegaLab :   frames scoring below 0.85: 0
+01-02 20:23:52.325  2652  2652 I NegaLab :   first scores: 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+01-02 20:23:52.325  2652  2652 I NegaLab :   Java heap MB every 10 attempts (limit 192): 22 21 25 21 25 16 21 25 16 21
+01-02 20:23:52.325  2652  2652 I NegaLab :
+01-02 20:23:52.325  2652  2652 I NegaLab : Screenshot rate probe (one request every 100 ms)
+01-02 20:23:52.325  2652  2652 I NegaLab :   requests 100, accepted 34, refused 66
+01-02 20:23:52.326  2652  2652 I NegaLab :   gap between accepted captures ms: min 359, median 363
+01-02 20:23:52.326  2652  2652 I NegaLab :
+PASS  leak probe 2
+01-02 20:24:14.419  2652  2652 I NegaLab : done: Leak probe | leak probe heap MB after a forced collection: start 25, after 40 captures 22, after 40 searches 26
+01-02 20:24:14.423  2652  2652 I NegaLab : Nega Detection lab report
+01-02 20:24:14.423  2652  2652 I NegaLab : Device: Google sdk_gphone64_x86_64
+01-02 20:24:14.423  2652  2652 I NegaLab : Android: Android 14 (API 34)
+01-02 20:24:14.423  2652  2652 I NegaLab : App: debug
+01-02 20:24:14.423  2652  2652 I NegaLab : Reference image: 600x180 px, cut at (100, 120)
+01-02 20:24:14.423  2652  2652 I NegaLab :
+01-02 20:24:14.423  2652  2652 I NegaLab : Single frame match
+01-02 20:24:14.423  2652  2652 I NegaLab :   best score 1.00 at (100, 120, 700, 300)
+01-02 20:24:14.423  2652  2652 I NegaLab :   time per search: Safe 174 ms, Fast 121 ms (median)
+01-02 20:24:14.423  2652  2652 I NegaLab :   confidence 0.60: found
+01-02 20:24:14.423  2652  2652 I NegaLab :   confidence 0.70: found
+01-02 20:24:14.423  2652  2652 I NegaLab :   confidence 0.80: found
+01-02 20:24:14.423  2652  2652 I NegaLab :   confidence 0.85: found
+01-02 20:24:14.423  2652  2652 I NegaLab :   confidence 0.90: found
+01-02 20:24:14.423  2652  2652 I NegaLab :   confidence 0.95: found
+01-02 20:24:14.423  2652  2652 I NegaLab :   typical script: 96x64 px template in a 496x484 px region, score 0.00
+01-02 20:24:14.423  2652  2652 I NegaLab :   time per search: Safe 0 ms, Fast 1 ms (median)
+01-02 20:24:14.423  2652  2652 I NegaLab :
+01-02 20:24:14.423  2652  2652 I NegaLab : Repeat test at confidence 0.85
+01-02 20:24:14.423  2652  2652 I NegaLab :   attempts 100, captured 98, refused for rate 2
+01-02 20:24:14.423  2652  2652 I NegaLab :   other capture failures 0
+01-02 20:24:14.423  2652  2652 I NegaLab :   detections 98 of 98 captured frames
+01-02 20:24:14.423  2652  2652 I NegaLab :   match time ms: median 75, p95 79
+01-02 20:24:14.423  2652  2652 I NegaLab :   capture to result ms: median 133, p95 142
+01-02 20:24:14.423  2652  2652 I NegaLab :   searches per second 2.2
+01-02 20:24:14.423  2652  2652 I NegaLab :   learned minimum gap 400 ms
+01-02 20:24:14.423  2652  2652 I NegaLab :   best score per frame: first 1.00, min 1.00, median 1.00, max 1.00
+01-02 20:24:14.423  2652  2652 I NegaLab :   best match at the place the reference was cut: 98 of 98 frames
+01-02 20:24:14.423  2652  2652 I NegaLab :   frames scoring below 0.85: 0
+01-02 20:24:14.423  2652  2652 I NegaLab :   first scores: 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+01-02 20:24:14.423  2652  2652 I NegaLab :   Java heap MB every 10 attempts (limit 192): 22 21 25 21 25 16 21 25 16 21
+01-02 20:24:14.423  2652  2652 I NegaLab :
+01-02 20:24:14.423  2652  2652 I NegaLab : Screenshot rate probe (one request every 100 ms)
+01-02 20:24:14.423  2652  2652 I NegaLab :   requests 100, accepted 34, refused 66
+01-02 20:24:14.423  2652  2652 I NegaLab :   gap between accepted captures ms: min 359, median 363
+01-02 20:24:14.423  2652  2652 I NegaLab :
+PASS  quick test on Settings
+01-02 20:24:22.705  2652  2652 I NegaLab : sample after 0 frames: heap 16 MB, frames alive 0
+01-02 20:24:26.815  2652  2652 I NegaLab : sample after 8 frames: heap 18 MB, frames alive 2
+01-02 20:24:31.329  2652  2652 I NegaLab : sample after 18 frames: heap 22 MB, frames alive 3
+01-02 20:24:35.838  2652  2652 I NegaLab : sample after 28 frames: heap 22 MB, frames alive 3
+01-02 20:24:40.348  2652  2652 I NegaLab : sample after 38 frames: heap 22 MB, frames alive 3
+01-02 20:24:44.859  2652  2652 I NegaLab : sample after 48 frames: heap 15 MB, frames alive 1
+01-02 20:24:49.368  2652  2652 I NegaLab : sample after 58 frames: heap 15 MB, frames alive 1
+01-02 20:24:53.875  2652  2652 I NegaLab : sample after 68 frames: heap 15 MB, frames alive 1
+01-02 20:24:58.388  2652  2652 I NegaLab : sample after 78 frames: heap 15 MB, frames alive 1
+01-02 20:25:02.899  2652  2652 I NegaLab : sample after 88 frames: heap 18 MB, frames alive 2
+01-02 20:25:06.909  2652  2652 I NegaLab : done: Quick test | Repeat test finished.
+01-02 20:25:06.912  2652  2652 I NegaLab : Nega Detection lab report
+01-02 20:25:06.912  2652  2652 I NegaLab : Device: Google sdk_gphone64_x86_64
+01-02 20:25:06.912  2652  2652 I NegaLab : Android: Android 14 (API 34)
+01-02 20:25:06.912  2652  2652 I NegaLab : App: debug
+01-02 20:25:06.912  2652  2652 I NegaLab : Reference image: 96x64 px, cut at (128, 444)
+01-02 20:25:06.912  2652  2652 I NegaLab :
+01-02 20:25:06.912  2652  2652 I NegaLab : Repeat test at confidence 0.85
+01-02 20:25:06.912  2652  2652 I NegaLab :   attempts 100, captured 98, refused for rate 2
+01-02 20:25:06.912  2652  2652 I NegaLab :   other capture failures 0
+01-02 20:25:06.912  2652  2652 I NegaLab :   detections 98 of 98 captured frames
+01-02 20:25:06.912  2652  2652 I NegaLab :   match time ms: median 18, p95 19
+01-02 20:25:06.912  2652  2652 I NegaLab :   capture to result ms: median 76, p95 84
+01-02 20:25:06.912  2652  2652 I NegaLab :   searches per second 2.2
+01-02 20:25:06.912  2652  2652 I NegaLab :   learned minimum gap 400 ms
+01-02 20:25:06.912  2652  2652 I NegaLab :   best score per frame: first 1.00, min 1.00, median 1.00, max 1.00
+01-02 20:25:06.912  2652  2652 I NegaLab :   best match at the place the reference was cut: 98 of 98 frames
+01-02 20:25:06.912  2652  2652 I NegaLab :   frames scoring below 0.85: 0
+01-02 20:25:06.912  2652  2652 I NegaLab :   first scores: 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+01-02 20:25:06.912  2652  2652 I NegaLab :   Java heap MB every 10 attempts (limit 192): 16 18 22 22 22 15 15 15 15 18
+01-02 20:25:06.912  2652  2652 I NegaLab :
+01-02 20:25:06.912  2652  2652 I NegaLab : Screenshot rate probe (one request every 100 ms)
+01-02 20:25:06.912  2652  2652 I NegaLab :   requests 100, accepted 34, refused 66
+01-02 20:25:06.912  2652  2652 I NegaLab :   gap between accepted captures ms: min 359, median 363
+01-02 20:25:06.912  2652  2652 I NegaLab :
+panel: 01-02 20:25:14.058  2652  2652 I NegaLab : panel: Success(value=kotlin.Unit)
+run: 01-02 20:25:17.482  2652 14306 I NegaLab : run: Success(value=kotlin.Unit)
+record start: 01-02 20:25:26.262  2652  2652 I NegaLab : record start: Success(value=kotlin.Unit)
+record result: 01-02 20:25:38.592  2652  2652 I NegaLab : record stop: Success(value=2) || 01-02 20:25:38.593  2652  2652 I NegaLab : record draft: {"schema":1,"name":"New script","mode":"simple","screen":{"w":1080,"h":2400,"density":420},"run":{"loops":1,"globalTimerMs":0,"startDelayMs":0,"countdownSec":3,"searchRate":"auto"},"templates":{},"counters":[],"steps":[{"type":"tap","x":540,"y":884,"holdMs":40,"jitterPx":0,"intervalMs":4238,"timingJitterMs":0},{"type":"swipe","from":[540,1700],"to":[540,700],"durationMs":408,"intervalMs":100,"timingJitterMs":0}]}
+PASS  verify lab: the floating Capture button is up
+PASS  crop confirmed
+01-02 20:25:58.283  2652  2652 I NegaLab : done: Capture reference | Reference captured.
+01-02 20:25:58.283  2652  2652 I NegaLab : Nega Detection lab report
+01-02 20:25:58.283  2652  2652 I NegaLab : Device: Google sdk_gphone64_x86_64
+01-02 20:25:58.283  2652  2652 I NegaLab : Android: Android 14 (API 34)
+01-02 20:25:58.284  2652  2652 I NegaLab : App: debug
+01-02 20:25:58.284  2652  2652 I NegaLab : Reference image: 500x400 px, cut at (150, 700)
+01-02 20:25:58.284  2652  2652 I NegaLab :
+01-02 20:25:58.284  2652  2652 I NegaLab : Screenshot rate probe (one request every 100 ms)
+01-02 20:25:58.284  2652  2652 I NegaLab :   requests 100, accepted 34, refused 66
+01-02 20:25:58.284  2652  2652 I NegaLab :   gap between accepted captures ms: min 359, median 363
+01-02 20:25:58.284  2652  2652 I NegaLab :
+PASS  test frame after crop
+01-02 20:26:02.024  2652  2652 I NegaLab : done: Capture test frame | Test frame captured.
+01-02 20:26:02.025  2652  2652 I NegaLab : Nega Detection lab report
+01-02 20:26:02.025  2652  2652 I NegaLab : Device: Google sdk_gphone64_x86_64
+01-02 20:26:02.025  2652  2652 I NegaLab : Android: Android 14 (API 34)
+01-02 20:26:02.025  2652  2652 I NegaLab : App: debug
+01-02 20:26:02.025  2652  2652 I NegaLab : Reference image: 500x400 px, cut at (150, 700)
+01-02 20:26:02.025  2652  2652 I NegaLab :
+01-02 20:26:02.025  2652  2652 I NegaLab : Screenshot rate probe (one request every 100 ms)
+01-02 20:26:02.025  2652  2652 I NegaLab :   requests 100, accepted 34, refused 66
+01-02 20:26:02.025  2652  2652 I NegaLab :   gap between accepted captures ms: min 359, median 363
+01-02 20:26:02.025  2652  2652 I NegaLab :
+PASS  match after crop
+01-02 20:26:05.798  2652  2652 I NegaLab : done: Match | Match finished.
+01-02 20:26:05.799  2652  2652 I NegaLab : Nega Detection lab report
+01-02 20:26:05.799  2652  2652 I NegaLab : Device: Google sdk_gphone64_x86_64
+01-02 20:26:05.799  2652  2652 I NegaLab : Android: Android 14 (API 34)
+01-02 20:26:05.799  2652  2652 I NegaLab : App: debug
+01-02 20:26:05.799  2652  2652 I NegaLab : Reference image: 500x400 px, cut at (150, 700)
+01-02 20:26:05.799  2652  2652 I NegaLab :
+01-02 20:26:05.799  2652  2652 I NegaLab : Single frame match
+01-02 20:26:05.799  2652  2652 I NegaLab :   best score 0.87 at (150, 700, 650, 1100)
+01-02 20:26:05.799  2652  2652 I NegaLab :   time per search: Safe 343 ms, Fast 241 ms (median)
+01-02 20:26:05.799  2652  2652 I NegaLab :   confidence 0.60: found
+01-02 20:26:05.799  2652  2652 I NegaLab :   confidence 0.70: found
+01-02 20:26:05.799  2652  2652 I NegaLab :   confidence 0.80: found
+01-02 20:26:05.799  2652  2652 I NegaLab :   confidence 0.85: found
+01-02 20:26:05.799  2652  2652 I NegaLab :   confidence 0.90: not found
+01-02 20:26:05.799  2652  2652 I NegaLab :   confidence 0.95: not found
+01-02 20:26:05.799  2652  2652 I NegaLab :   typical script: 96x64 px template in a 546x664 px region, score 1.00
+01-02 20:26:05.799  2652  2652 I NegaLab :   time per search: Safe 29 ms, Fast 26 ms (median)
+01-02 20:26:05.799  2652  2652 I NegaLab :
+01-02 20:26:05.800  2652  2652 I NegaLab : Screenshot rate probe (one request every 100 ms)
+01-02 20:26:05.800  2652  2652 I NegaLab :   requests 100, accepted 34, refused 66
+01-02 20:26:05.800  2652  2652 I NegaLab :   gap between accepted captures ms: min 359, median 363
+01-02 20:26:05.800  2652  2652 I NegaLab :
+fatal or app error lines: 55
+01-02 20:02:38.762  2652  2652 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.zdmgold.autoclickernega.debug>
+01-02 20:03:00.920  2652  2652 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.zdmgold.autoclickernega.debug>
+01-02 20:03:41.689  2652  2652 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.zdmgold.autoclickernega.debug>
+01-02 20:03:46.369  2652  2652 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.zdmgold.autoclickernega.debug>
+01-02 20:04:12.291  2652  2652 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.zdmgold.autoclickernega.debug>
+01-02 20:04:18.607  2652  2652 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.zdmgold.autoclickernega.debug>
+01-02 20:05:03.189  2652  2652 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.zdmgold.autoclickernega.debug>
+01-02 20:05:06.675  2652  2652 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.zdmgold.autoclickernega.debug>
+01-02 20:05:29.188  2652  2652 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.zdmgold.autoclickernega.debug>
+01-02 20:05:33.304  2652  2652 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.zdmgold.autoclickernega.debug>
+01-02 20:05:45.935  2652  2652 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.zdmgold.autoclickernega.debug>
+01-02 20:05:47.734  2652  2652 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.zdmgold.autoclickernega.debug>
+01-02 20:06:06.390  2652  2652 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.zdmgold.autoclickernega.debug>
+01-02 20:06:12.216  2652  2652 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.zdmgold.autoclickernega.debug>
+01-02 20:06:14.402  2652  2652 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.zdmgold.autoclickernega.debug>
+01-02 20:06:20.590  2652  2652 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.zdmgold.autoclickernega.debug>
+01-02 20:06:22.681  2652  2652 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.zdmgold.autoclickernega.debug>
+01-02 20:06:46.198  2652  2652 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.zdmgold.autoclickernega.debug>
+01-02 20:06:47.951  2652  2652 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.zdmgold.autoclickernega.debug>
+01-02 20:07:15.375  2652  2652 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.zdmgold.autoclickernega.debug>
+01-02 20:07:17.558  2652  2652 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.zdmgold.autoclickernega.debug>
+01-02 20:07:23.483  2652  2652 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.zdmgold.autoclickernega.debug>
+01-02 20:07:25.746  2652  2652 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.zdmgold.autoclickernega.debug>
+01-02 20:07:41.726  2652  2652 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.zdmgold.autoclickernega.debug>
+01-02 20:07:43.769  2652  2652 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.zdmgold.autoclickernega.debug>
+01-02 20:07:59.813  2652  2652 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.zdmgold.autoclickernega.debug>
+01-02 20:08:01.471  2652  2652 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.zdmgold.autoclickernega.debug>
+01-02 20:08:53.140  2652  2652 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.zdmgold.autoclickernega.debug>
+01-02 20:08:57.637  2652  2652 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.zdmgold.autoclickernega.debug>
+01-02 20:09:07.819  2652  2652 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.zdmgold.autoclickernega.debug>
