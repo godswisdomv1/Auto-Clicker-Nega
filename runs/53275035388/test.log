@@ -35,8 +35,8 @@
 > Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processDebugUnitTestJavaRes
 > Task :app:testDebugUnitTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/test-1798747871816.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/test-1798880209027.json
 
-BUILD SUCCESSFUL in 55s
+BUILD SUCCESSFUL in 1m 2s
 31 actionable tasks: 11 executed, 1 from cache, 19 up-to-date
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.1/userguide/configuration_cache_enabling.html
