@@ -71,6 +71,18 @@ Service run 53082924905 (79 passes, 0 failures): 20 gestures recorded, 20 reache
 replay, worst position error 0 px, worst timing error 1 ms. Emulator figures only. It compares the replay with the
 recording; it does not measure the delay of the pass-through while recording.
 
+## After the first phone test (2 January 2027)
+
+Fixed: a floating Capture button replaces the 5-second timer; blank picture targets are refused; the wizard shows
+Running and Stop, and a lost service is not a run; touches are no longer swallowed while a replay settles; the T6
+tool survives a missing gesture and sits below the status bar; the quick test checks its patch on a second frame.
+
+Evidence: 897 tests; service run 53281527747 (83 passes, 0 failures); full run 53350032713 (464 passes, 2
+failures, both "open lab" with Home scrolled down; test step changed afterwards and not rerun).
+
+Open from the phone: one gesture missing on the T6 replay (cause unknown); touches made while a gesture is being
+passed on are not recorded; the quick test scored 0 detections twice on the phone (cause unknown).
+
 ## Driver facts that affect how the emulator tests can be written
 
 - Reading the screen suspends the accessibility service for a few seconds. While it is suspended, Home shows the

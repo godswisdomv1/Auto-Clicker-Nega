@@ -2585,7 +2585,9 @@ def main():
     if os.environ.get("EMU_EDITOR_ONLY") == "1":
         log("editor-only run: stopping before the lab")
         return
-    step("open lab", lambda: tap("Detection lab"))
+    for _ in range(6):
+        scroll_up()
+    step("open lab", lambda: tap("Detection lab", scroll=True))
     step("lab shows", lambda: wait_for("Capture reference image"))
     shot("lab_service_off")
 
