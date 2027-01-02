@@ -35,7 +35,7 @@
 > Task :app:processDebugJavaRes
 > Task :app:processDebugUnitTestJavaRes
 > Task :app:testDebugUnitTest FROM-CACHE
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/test-1798748241512.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/test-1798880447221.json
 
 BUILD SUCCESSFUL in 2s
 31 actionable tasks: 8 executed, 4 from cache, 19 up-to-date
