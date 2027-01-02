@@ -6,7 +6,6 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.zdmgold.autoclickernega.AppGraph
 import com.zdmgold.autoclickernega.core.error.AppError
-import com.zdmgold.autoclickernega.core.model.EngineState
 import com.zdmgold.autoclickernega.core.model.Rect
 import com.zdmgold.autoclickernega.core.model.ScreenSpec
 import com.zdmgold.autoclickernega.core.model.Script
@@ -19,6 +18,7 @@ import com.zdmgold.autoclickernega.core.result.Outcome
 import com.zdmgold.autoclickernega.core.script.PictureScenario
 import com.zdmgold.autoclickernega.core.script.QuickScenarioFactory
 import com.zdmgold.autoclickernega.core.script.ScenarioSaver
+import com.zdmgold.autoclickernega.ui.home.HomeModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -57,7 +57,7 @@ class QuickScenarioViewModel(
     init {
         viewModelScope.launch {
             deps.engine.state.collect { engine ->
-                mutable.update { it.copy(running = engine !is EngineState.Idle && engine !is EngineState.Blocked) }
+                mutable.update { it.copy(running = HomeModel.isActive(engine)) }
             }
         }
     }

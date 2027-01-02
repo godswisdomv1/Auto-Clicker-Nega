@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zdmgold.autoclickernega.R
+import com.zdmgold.autoclickernega.core.model.EngineState
 import com.zdmgold.autoclickernega.core.model.ScreenSpec
 import com.zdmgold.autoclickernega.testing.FakeOverlay
 import com.zdmgold.autoclickernega.testing.FakeScriptStore
@@ -137,6 +138,22 @@ open class QuickScenarioScreenUiTest {
         entry(text(R.string.wizard_run)).performClick()
         rule.waitForIdle()
         assertEquals(1, bridge.started.size)
+    }
+
+    @Test
+    fun aLostServiceIsNotShownAsARunButARunIs() {
+        show()
+        entry(text(R.string.wizard_choose_text)).performClick()
+        entry(text(R.string.wizard_text_placeholder)).performTextInput("Collect")
+        entry(text(R.string.wizard_text_save)).performClick()
+        bridge.setState(EngineState.ServiceLost)
+        rule.waitForIdle()
+        entry(text(R.string.wizard_run)).assertExists()
+        entry(text(R.string.run_running)).assertDoesNotExist()
+        bridge.setState(EngineState.Running("s", 0L, null))
+        rule.waitForIdle()
+        entry(text(R.string.run_stop)).performClick()
+        assertEquals(1, bridge.stops)
     }
 
     @Test
