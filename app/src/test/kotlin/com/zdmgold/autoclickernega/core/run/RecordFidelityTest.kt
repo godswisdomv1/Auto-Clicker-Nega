@@ -9,14 +9,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RecordFidelityTest {
-    private val steps: List<Action> = List(20) { Action.Tap(at = Target.At(Point(100, 200)), intervalMs = 500) }
+    private val steps: List<Action> = List(20) { Action.Tap(at = Target.At(spot(it)), intervalMs = 500) }
+
+    private fun spot(index: Int) = Point(100 + index * 40, 200)
 
     private fun replay(
         late: Long = 0,
         off: Int = 0,
         count: Int = 20,
     ) = List(count) {
-        val point = Point(100 + if (it == 7) off else 0, 200)
+        val point = Point(spot(it).x + if (it == 7) off else 0, spot(it).y)
         Received(point, point, 10_000 + it * 500L + if (it == 7) late else 0)
     }
 

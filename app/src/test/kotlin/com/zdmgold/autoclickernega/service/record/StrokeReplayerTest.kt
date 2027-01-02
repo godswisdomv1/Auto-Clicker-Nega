@@ -66,10 +66,12 @@ class StrokeReplayerTest {
             assertEquals(listOf("touch=false"), rig.log)
             advanceTimeBy(1)
             runCurrent()
-            assertEquals(listOf("touch=false", "dispatch", "touch=true"), rig.log)
+            // Touch stays off while the replay settles, so that no touch is caught only to be thrown away.
+            assertEquals(listOf("touch=false", "dispatch"), rig.log)
             assertTrue(rig.replayer.isReplaying)
             advanceTimeBy(150)
             runCurrent()
+            assertEquals(listOf("touch=false", "dispatch", "touch=true"), rig.log)
             assertFalse(rig.replayer.isReplaying)
             val played = rig.dispatched.single() as Action.Tap
             assertEquals(Target.At(Point(300, 700)), played.at)
