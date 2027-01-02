@@ -1,0 +1,96 @@
+14 / Physical size: 1080x2400
+Performing Streamed Install
+Success
+PASS  welcome shows
+PASS  continue
+PASS  disclosure shows
+PASS  agree
+PASS  enable step shows
+PASS  later
+PASS  home shows
+PASS  verify service connected
+PASS  open the wizard
+PASS  choose every
+PASS  every step shows
+PASS  focus interval
+PASS  start every capture
+PASS  verify every: the floating Capture button is up
+PASS  every scenario saved
+PASS  verify every scenario stored once
+PASS  verify every scenario is one tap
+PASS  verify every tap is in the middle of the box
+PASS  verify every interval is the typed 750 ms
+PASS  verify every scenario repeats until stopped
+FAIL  run every scenario
+   on screen: 9:04  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Back | Quick scenario | Scenario saved | Tap repeatedly is now in your scripts. | Running | Stop | Done
+FAIL  verify run now starts the run
+   Idle
+PASS  verify stop ends the run
+PASS  every done
+FAIL  open the wizard again
+   on screen: 9:04  | Android System notification:  | Wifi signal full. | Phone three bars. | Battery charging, 100 percent. | Back | Quick scenario | Scenario saved | Tap repeatedly is now in your scripts. | Running | Stop | Done
+FAIL  choose image
+   on screen: 9:05  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Back | Quick scenario | Scenario saved | Tap repeatedly is now in your scripts. | Running | Stop | Done
+FAIL  image step shows
+   on screen: 9:06  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Back | Quick scenario | Scenario saved | Tap repeatedly is now in your scripts. | Running | Stop | Done
+FAIL  start image capture
+   on screen: 9:06  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Back | Quick scenario | Scenario saved | Tap repeatedly is now in your scripts. | Running | Stop | Done
+FAIL  verify image: the floating Capture button is up
+   None
+PASS  image scenario saved
+FAIL  verify image scenario stored once
+   0 found
+FAIL  run image scenario
+   on screen: 9:07  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Back | Quick scenario | Scenario saved | Tap repeatedly is now in your scripts. | Running | Stop | Done
+resumed before: topResumedActivity=ActivityRecord{c3e75de u0 com.android.settings/.homepage.SettingsHomepageActivity t11}
+resumed after: topResumedActivity=ActivityRecord{c3e75de u0 com.android.settings/.homepage.SettingsHomepageActivity t11}
+FAIL  verify the run detected the image and tapped it
+   topResumedActivity=ActivityRecord{c3e75de u0 com.android.settings/.homepage.SettingsHomepageActivity t11} -> topResumedActivity=ActivityRecord{c3e75de u0 com.android.settings/.homepage.SettingsHomepageActivity t11}
+PASS  image done
+PASS  verify service connected for recording
+PASS  verify recording started
+PASS  verify recording stopped with two steps
+FAIL  recorded editor shows
+   on screen: 9:09  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Nega | Accessibility service | Turned on but not running. Turn it off and on again in accessibility settings. | Open accessibility settings | Open floating panel | Place taps and targets over any app | Script from the floating panel | 2 steps, not saved yet | New Smart script | React to what appears on screen | Quick scenario | A working automation in under a minute | Detection lab | Measure detection and capture speed on this phone | YOUR SCRIPTS | Tap repeatedly | 1 step · Simple
+FAIL  save recorded script
+   on screen: 9:10  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Nega | Accessibility service | Turned on but not running. Turn it off and on again in accessibility settings. | Open accessibility settings | Open floating panel | Place taps and targets over any app | Script from the floating panel | 2 steps, not saved yet | New Smart script | React to what appears on screen | Quick scenario | A working automation in under a minute | Detection lab | Measure detection and capture speed on this phone | YOUR SCRIPTS | Tap repeatedly | 1 step · Simple
+FAIL  recorded script saved
+   on screen: 9:11  | Android System notification:  | Wifi signal full. | Phone signal full. | Battery charging, 100 percent. | Nega | Accessibility service | Turned on but not running. Turn it off and on again in accessibility settings. | Open accessibility settings | Open floating panel | Place taps and targets over any app | Script from the floating panel | 2 steps, not saved yet | New Smart script | React to what appears on screen | Quick scenario | A working automation in under a minute | Detection lab | Measure detection and capture speed on this phone | YOUR SCRIPTS | Tap repeatedly | 1 step · Simple
+FAIL  verify recorded script stored once
+   0 found
+PASS  verify service connected for the panel
+PASS  verify no panel picture script yet
+PASS  verify image button found on the panel
+PASS  verify panel picture stored as one script
+PASS  verify panel script condition is its picture
+PASS  verify panel script taps the match
+PASS  verify panel picture has the dragged size
+PASS  verify pick: script imported
+PASS  pick: open script
+PASS  pick: open event
+PASS  pick: open colour condition
+PASS  pick: tap pick from screen
+PASS  verify pick_colour: the floating Capture button is up
+PASS  verify pick: the form shows 500
+PASS  verify pick: the form shows 900
+PASS  verify pick: the form shows F0F0F3
+PASS  pick: colour done
+PASS  pick: open text condition
+PASS  pick: tap draw area
+PASS  verify pick_area: the floating Capture button is up
+PASS  pick: area done
+PASS  pick: event done
+PASS  pick: save
+PASS  pick: saved
+PASS  verify pick: stored once
+PASS  verify pick: colour point is the middle of the box
+PASS  verify pick: colour is the pixel that was there
+PASS  verify pick: text area is the dragged box
+PASS  record lab: start
+PASS  record lab: replay
+01-02 09:15:07.318  3425  3425 I NegaLab : recordlab: T6: PASS;gestures recorded: 20 (T6 needs 20);reached the app while recording: 20;reached the app on replay: 20;worst position error: 0 px (limit 12);worst timing error: 2 ms (limit 50)
+PASS  verify record lab: twenty recorded
+PASS  verify record lab: all reached the page while recording
+PASS  verify record lab: all reached the page on replay
+PASS  verify record lab: a verdict was given
+PASS  verify record lab: positions within 12 px
