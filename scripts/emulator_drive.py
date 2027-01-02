@@ -521,10 +521,24 @@ def tap_when_bound(label, **kwargs):
     return True
 
 
+def tap_capture(tag):
+    """Taps the floating Capture button, found by its colour in the lower part of the screen."""
+    button = find_colour((0x12, 0xC7, 0x9C), top=1700)
+    verify(f"{tag}: the floating Capture button is up", button is not None, button)
+    shot(f"{tag}_capture_button")
+    if button:
+        adb("shell", "input", "tap", str(button[0]), str(button[1]))
+        time.sleep(3)
+
+
 def drag_crop(box, tag):
+    # Leave with the Home key, as a person would, and take longer than any old countdown before capturing.
+    adb("shell", "input", "keyevent", "KEYCODE_HOME")
+    time.sleep(2)
     adb("shell", "am", "force-stop", "com.android.settings")
     adb("shell", "am", "start", "-a", "android.settings.SETTINGS")
-    time.sleep(8)
+    time.sleep(10)
+    tap_capture(tag)
     shot(f"{tag}_crop_overlay")
     adb("shell", "input", "swipe", *[str(v) for v in box], "600")
     time.sleep(1)
@@ -538,13 +552,13 @@ def open_wizard():
     return wait_for("What should it do?", timeout=15)
 
 
-def find_colour(rgb, tolerance=24):
+def find_colour(rgb, tolerance=24, top=0):
     """The middle of every pixel close to a colour, from a raw screenshot. None when there are too few to be an icon."""
     raw = subprocess.run(["adb", "exec-out", "screencap"], capture_output=True, timeout=60).stdout
     width, height = int.from_bytes(raw[0:4], "little"), int.from_bytes(raw[4:8], "little")
     start = len(raw) - width * height * 4
     hits = []
-    for y in range(0, height, 2):
+    for y in range(top, height, 2):
         for x in range(0, width, 2):
             at = start + (y * width + x) * 4
             if all(abs(raw[at + i] - rgb[i]) <= tolerance for i in range(3)):
@@ -2631,6 +2645,8 @@ def main():
     shot("home_before_crop")
     before = lab_lines()
     bcast("nega.LAB_CROP")
+    time.sleep(2)
+    tap_capture("lab")
     time.sleep(4)
     shot("crop_overlay")
     adb("shell", "input", "swipe", "150", "700", "650", "1100", "600")

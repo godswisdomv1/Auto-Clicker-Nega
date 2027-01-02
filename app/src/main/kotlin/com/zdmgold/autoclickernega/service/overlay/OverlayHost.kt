@@ -173,7 +173,7 @@ class OverlayHost(
 
     override suspend fun captureCrop(): Outcome<CropResult?> {
         val c = controller ?: createController().also { controller = it }
-        // One capture at a time. The panel is kept out of the way while the user gets to the right screen.
+        // One capture at a time.
         if (c.isAwaitingReady || !c.awaitReady()) return Outcome.Success(null)
         return cropNow()
     }
